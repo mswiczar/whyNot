@@ -11,9 +11,11 @@
 ¿Cuántos primos se pueden obtener al redistribuir las mismas letras hebreas? Los estudios incluyen los datos y los programas para repetir las comprobaciones. La aplicación trabaja hasta nueve cifras. Los cálculos de mayor longitud se hicieron por separado.
 
 - [Tres dimensiones](investigacion/hipercubos/tres-dimensiones/por-que-se-rompe-el-cubo.md) · Los 9.720 cubos de seis cifras y las reglas de intercambio.
-- [Cuatro dimensiones](investigacion/hipercubos/INFORME.md) · El censo de hasta diez cifras y los movimientos de letras.
-- [Cinco dimensiones](investigacion/hipercubos/quinta-dimension/CINCO.md) · Las 32 sumas, la prueba de existencia por bloques y el ensayo con dos álef.
+- [Cuatro dimensiones](investigacion/hipercubos/INFORME.md) · El censo de hasta diez cifras y el teseracto 16/16 con diez letras fijas (`823.251.199` → `1.999.020.253`).
+- [Cinco dimensiones](investigacion/hipercubos/quinta-dimension/CINCO.md) · Las 32 sumas, la prueba de existencia por bloques (`135` cifras) y el ensayo con dos álef.
 - [Revisión de cuartetos primos `400k + {1,3,7,9}`](investigacion/cuartetos/REVISION-CARBON.md) · Auditoría independiente del ensayo 8.032, aceleración exacta (`0,34 ms`) y prueba ciega de señal de letras.
+- [Doce primos simultáneos (`k·ת` + dos letras)](investigacion/doce-primos/INFORME.md) · Demostración del techo máximo de 3 cuartetos por módulo 21 y censo hasta 20 billones de `ת`: 7 casos y [84 primos verificados](investigacion/doce-primos/PRIMOS.md) (hasta `7.892.638.744.630.309`).
+- [Dieciséis primos simultáneos (`k·ת` + tres letras)](investigacion/tres-letras/INFORME.md) · Hallazgo de 4 cuartetos simultáneos en `k = 3.215.009.637.779` (`20, 140, 260, 470`), techo modular de 6 cuartetos (`24` primos), [23 parejas espejo alrededor de `1.050`](investigacion/tres-letras/EJEMPLOS.md) y demostración de que todo primo `> 401` se escribe como `k` letras `ת` seguidas de exactamente tres letras hebreas.
 
 Para una revisión independiente, empezá por el [prompt para Claude](investigacion/hipercubos/PROMPT-CLAUDE.md) en una conversación nueva, antes de leer el informe.
 

@@ -1,0 +1,7 @@
+familia 3 bases 70 100 400 inicio 16769444852160 limite 20000000000000
+periodo 646969323 residuos 176256 menor 939
+hasta 17638971622271 pasan127 3343451 pasan397 290763 completos 0 segundos 1.04153
+hasta 18674122539071 pasan127 7323316 pasan397 636936 completos 0 segundos 2.05421
+hasta 19709273455871 pasan127 11305718 pasan397 983067 completos 0 segundos 3.19393
+hasta 20000000000000 pasan127 12423039 pasan397 1080219 completos 0 segundos 3.55124
+Sin soluciones en el intervalo.

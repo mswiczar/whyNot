@@ -1,0 +1,33 @@
+Combinaciones 2024 sumas 577 sufijos 215 bases 53
+Distribución módulo 21 Counter({7: 9, 8: 9, 9: 2, 6: 1})
+Distribución módulo 231 Counter({5: 110, 4: 57, 6: 41, 3: 18, 7: 5})
+Distribución módulo 3003 Counter({3: 1126, 4: 947, 2: 473, 5: 317, 1: 104, 6: 36})
+Cuartetos 4 admisibles 738 sin tav 191 sin acarreo 120
+Cuartetos 5 admisibles 267 sin tav 32 sin acarreo 12
+Cuartetos 6 admisibles 28 sin tav 2 sin acarreo 0
+Bases para el ejemplo de 16
+hasta 3 [20, 50, 80, 110, 140, 170, 200, 230, 260, 290, 320, 350, 380, 410, 440, 470, 500, 800]
+hasta 7 [20, 50, 140, 230, 260, 350, 440, 470]
+hasta 11 [20, 140, 260, 350, 440, 470]
+hasta 13 [20, 140, 260, 350, 470]
+hasta 17 [20, 140, 260, 470]
+hasta 19 [20, 140, 260, 470]
+hasta 23 [20, 140, 260, 470]
+Imágenes de las bases [(20, (10, 10), 'י י'), (140, (40, 100), 'מ ק'), (260, (60, 200), 'ס ר'), (470, (70, 400), 'ע ת')]
+Filtro individual 3 conjuntos de al menos 98 3 máximo 144
+Filtro individual 7 conjuntos de al menos 98 21 máximo 124
+Filtro individual 11 conjuntos de al menos 98 231 máximo 115
+Filtro individual 13 conjuntos de al menos 98 3003 máximo 109
+Filtro individual 17 conjuntos de al menos 98 20746 máximo 105
+Filtro individual 19 conjuntos de al menos 98 3889 máximo 102
+Filtro individual 23 conjuntos de al menos 98 464 máximo 101
+Filtro individual 29 conjuntos de al menos 98 135 máximo 99
+Filtro individual 31 conjuntos de al menos 98 20 máximo 99
+Filtro individual 37 conjuntos de al menos 98 7 máximo 98
+k 1 primos 80 cuartetos [420] mejores centros [(630, 22), (660, 22), (615, 20)]
+k 2 primos 79 cuartetos [20] mejores centros [(1050, 23), (1035, 19), (1092, 19)]
+k 39 primos 57 cuartetos [40, 130, 460] mejores centros [(15855, 15), (15852, 13), (15870, 13)]
+k 3215009637779 primos 30 cuartetos [20, 140, 260, 470] mejores centros [(1286003855111745, 6), (1286003855111850, 6), (1286003855111916, 6)]
+Primer millón, cantidad de cuartetos Counter({0: 982039, 1: 17834, 2: 125, 3: 2}) {1: (1, [420]), 2: (4, [270, 480]), 0: (6, []), 3: (39, [40, 130, 460])}
+Récord individual 80 en 1 veces 1
+Total apariciones de primos 28671052

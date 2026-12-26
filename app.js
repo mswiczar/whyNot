@@ -1,8 +1,8 @@
 // app.js — Coordinador del Observatorio whyNot (1 a 9 Cifras · 50.847.534 primos · Cero Mentiras)
 
-import { ALEFBET_KEYS, PrimeCosmosDB, misparKatan, parseUserQuery, terminalFamily, digitCount } from "./gematria.js?v=2.0.1";
-import { HarmonicEngine } from "./audio.js?v=2.0.1";
-import { Planetarium4D } from "./planetarium.js?v=2.0.1";
+import { ALEFBET_KEYS, PrimeCosmosDB, misparKatan, parseUserQuery, terminalFamily, digitCount } from "./gematria.js?v=2.1.0";
+import { HarmonicEngine } from "./audio.js?v=2.1.0";
+import { Planetarium4D } from "./planetarium.js?v=2.1.0";
 
 const DIGIT_CUMULATIVE = {
   3: 168,
@@ -44,7 +44,7 @@ class WhyNotApp {
     this.db.init();
     const elapsed = (performance.now() - t0).toFixed(0);
 
-    const resp = await fetch("./data/discoveries.json?v=2.0.1");
+    const resp = await fetch("./data/discoveries.json?v=2.1.0");
     this.discoveries = await resp.json();
 
     for (const entries of Object.values(this.discoveries.lexicon)) {
@@ -65,6 +65,7 @@ class WhyNotApp {
     this.renderFeaturedList();
     this.renderAlefBetKeyboard();
     this.renderTowerTable();
+    this.renderResearchModal();
     this.bindUI();
     this.initGuidedTour();
     this.updateAxesFormulaText();
@@ -88,7 +89,7 @@ class WhyNotApp {
 
   ensureWorker() {
     if (this.worker9d) return this.worker9d;
-    this.worker9d = new Worker("./primes9dWorker.js?v=2.0.1", { type: "module" });
+    this.worker9d = new Worker("./primes9dWorker.js?v=2.1.0", { type: "module" });
     this.worker9d.onmessage = (ev) => {
       const msg = ev.data;
       const status = document.getElementById("statusCounter");
@@ -273,18 +274,25 @@ class WhyNotApp {
       dialog.showModal();
     });
 
+    const researchDialog = document.getElementById("researchModal");
+    document.getElementById("btnOpenResearchModal").addEventListener("click", () => {
+      researchDialog.showModal();
+    });
+
     if (!("closedBy" in HTMLDialogElement.prototype)) {
-      dialog.addEventListener("click", (event) => {
-        if (event.target !== dialog) return;
-        const rect = dialog.getBoundingClientRect();
-        const isDialogContent = (
-          rect.top <= event.clientY &&
-          event.clientY <= rect.top + rect.height &&
-          rect.left <= event.clientX &&
-          event.clientX <= rect.left + rect.width
-        );
-        if (!isDialogContent) dialog.close();
-      });
+      for (const dlg of [dialog, researchDialog]) {
+        dlg.addEventListener("click", (event) => {
+          if (event.target !== dlg) return;
+          const rect = dlg.getBoundingClientRect();
+          const isDialogContent = (
+            rect.top <= event.clientY &&
+            event.clientY <= rect.top + rect.height &&
+            rect.left <= event.clientX &&
+            event.clientX <= rect.left + rect.width
+          );
+          if (!isDialogContent) dlg.close();
+        });
+      }
     }
   }
 
@@ -445,6 +453,10 @@ class WhyNotApp {
       ? `${info.digitSiblings.length}+ hallados`
       : `${info.digitSiblings.length} ${info.digitSiblings.length === 1 && info.isPrime ? "(Solitario)" : "en familia"}`;
 
+    const blocksDisplay = n <= 999999999
+      ? `${Math.floor(n / 1000000)} · ${Math.floor(n / 1000) % 1000} · ${n % 1000}`
+      : n.toLocaleString("es-ES").replace(/\./g, " · ");
+
     let html = `
       <div class="insp-hero">
         <div>
@@ -467,11 +479,25 @@ class WhyNotApp {
           <strong>${sibCountLabel}</strong>
         </div>
         <div class="meta-box">
-          <span>Bloques (״ · ׳ · U)</span>
-          <strong>${Math.floor(n / 1000000)} · ${Math.floor(n / 1000) % 1000} · ${n % 1000}</strong>
+          <span>Bloques de Miles</span>
+          <strong>${blocksDisplay}</strong>
         </div>
       </div>
     `;
+
+    if (info.tavThree) {
+      const t3 = info.tavThree;
+      const lettersStr = t3.letters.map((l) => `${l.char} (${l.val})`).join(" + ");
+      const hebOnly = t3.letters.map((l) => l.char).join(" ");
+      const prefixLabel = t3.k > 0
+        ? `<strong>${t3.k.toLocaleString("es-ES")} × <bdi dir="rtl">ת</bdi></strong> (${(t3.k * 400).toLocaleString("es-ES")}) + `
+        : `<strong>0 × <bdi dir="rtl">ת</bdi></strong> + `;
+      html += `
+        <div class="tav3-banner">
+          Escritura <code>k·ת + 3 letras</code>: ${prefixLabel}<strong dir="rtl">${hebOnly}</strong> [${lettersStr} = ${t3.suffixSum}]
+        </div>
+      `;
+    }
 
     if (customInsight) {
       const safeInsight = customInsight.replace(/([\u0590-\u05FF׳״]+)/g, '<bdi dir="rtl">$1</bdi>');
@@ -639,10 +665,305 @@ class WhyNotApp {
     }
   }
 
+  renderResearchModal() {
+    const res = this.discoveries?.research;
+    if (!res) return;
+
+    const dialog = document.getElementById("researchModal");
+    const tabs = Array.from(dialog.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(dialog.querySelectorAll('[role="tabpanel"]'));
+
+    const activateTab = (targetTab, moveFocus = false) => {
+      tabs.forEach((tab, idx) => {
+        const selected = tab === targetTab;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        const panel = panels[idx];
+        if (selected) {
+          panel.removeAttribute("hidden");
+          panel.tabIndex = 0;
+        } else {
+          panel.setAttribute("hidden", "until-found");
+          panel.removeAttribute("tabindex");
+        }
+      });
+      if (moveFocus) {
+        targetTab.focus();
+      }
+      targetTab.scrollIntoView({ block: "nearest", inline: "nearest" });
+    };
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => activateTab(tab, false));
+      tab.addEventListener("keydown", (e) => {
+        let nextIdx = null;
+        if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+        else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === "Home") nextIdx = 0;
+        else if (e.key === "End") nextIdx = tabs.length - 1;
+        if (nextIdx !== null) {
+          e.preventDefault();
+          activateTab(tabs[nextIdx], true);
+        }
+      });
+      panels[idx].addEventListener("beforematch", () => activateTab(tab, false));
+    });
+
+    const jumpToPrimeFromModal = (num) => {
+      dialog.close();
+      if (this.guidedActive) {
+        document.getElementById("btnExitGuide").click();
+      }
+      this.setUnflattenUI(1.0);
+      this.inspectValue(num, null, null, true);
+    };
+
+    const projectFeatFromModal = (featId) => {
+      const feat = this.discoveries.featured.find((f) => f.id === featId);
+      if (!feat) return;
+      dialog.close();
+      if (this.guidedActive) {
+        document.getElementById("btnExitGuide").click();
+      }
+      this.selectFeaturedConstellation(feat);
+    };
+
+    // Panel 1: 16 Primos (k·ת + 3 Letras)
+    const p16 = res.sixteenPrimes;
+    const rows16Html = p16.rows.map((r) => `
+      <tr>
+        <th><bdi dir="rtl">${r.letters}</bdi> (${r.val})</th>
+        ${r.primes.map((p) => `<td><button type="button" class="prime-cell-btn" data-jump-prime="${p}">${p.toLocaleString("es-ES")}</button></td>`).join("")}
+      </tr>
+    `).join("");
+
+    const admHtml = p16.admissibility.map((a) => `
+      <tr>
+        <td><strong>${a.primes} primos</strong> (${a.quartets} cuartetos)</td>
+        <td>${a.admissible.toLocaleString("es-ES")}</td>
+        <td>${a.scannedK}</td>
+        <td>${a.result}</td>
+      </tr>
+    `).join("");
+
+    const p16Body = document.getElementById("researchPanel16Body");
+    p16Body.innerHTML = `
+      <div class="research-lead">
+        <p>
+          Con <strong>k = ${p16.k.toLocaleString("es-ES")}</strong> letras <bdi dir="rtl">ת</bdi> (prefijo <code>${p16.prefix400.toLocaleString("es-ES")}</code>) y tres letras finales aparecen
+          <strong>16 primos simultáneos en 4 cuartetos completos</strong> (y 30 primos en toda la fila). Los primeros 12 primos (<code>20, 140, 260</code>, paso <code>+120</code>) son simétricos alrededor de <code>${p16.symmetryCenter12.toLocaleString("es-ES")}</code>; la cuarta fila salta <code>+210</code> (<code>470 = ע + ת</code>, equivalente a un puente hacia <code>k + 1</code> letras <bdi dir="rtl">ת</bdi> + dos letras).
+        </p>
+        <div class="research-actions-row">
+          <button type="button" class="btn-accent" data-proj-feat="sixteen_primes_3letters">✦ Ver los 16 Primos en 3D</button>
+          <button type="button" class="btn-ghost" data-proj-feat="twelve_primes_k39">Ver 12 Primos en k = 39</button>
+          <button type="button" class="btn-ghost" data-proj-feat="mirror_23_pairs_1050">Ver 23 Parejas Espejo (1.050)</button>
+        </div>
+      </div>
+
+      <div tabindex="0" role="region" aria-label="Tabla de los 16 primos simultáneos" class="table-wrap">
+        <table class="tower-table">
+          <thead>
+            <tr>
+              <th>Dos letras (Base)</th>
+              <th><bdi dir="rtl">א</bdi> (+1)</th>
+              <th><bdi dir="rtl">ג</bdi> (+3)</th>
+              <th><bdi dir="rtl">ז</bdi> (+7)</th>
+              <th><bdi dir="rtl">ט</bdi> (+9)</th>
+            </tr>
+          </thead>
+          <tbody>${rows16Html}</tbody>
+        </table>
+      </div>
+
+      <div tabindex="0" role="region" aria-label="Límites matemáticos por divisibilidad para tres letras" class="table-wrap">
+        <table class="tower-table">
+          <thead>
+            <tr>
+              <th>Objetivo</th>
+              <th>Familias admisibles</th>
+              <th>Prefijos k explorados</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>${admHtml}</tbody>
+        </table>
+      </div>
+
+      <div class="modal-insights">
+        <div class="insight-card">
+          <h3>Teorema de Representación (&gt; 401)</h3>
+          <p>Todo número primo mayor que <strong>401</strong> se escribe con <code>k ≥ 1</code> copias de <bdi dir="rtl">ת</bdi> seguidas de exactamente 3 letras hebreas (y con <code>k = 0</code> entran todos los primos impares desde el 3). Puedes verlo en vivo en el panel derecho al tocar cualquier primo.</p>
+        </div>
+        <div class="insight-card">
+          <h3>Por qué las 3 letras solas no filtran compuestos</h3>
+          <p>Para cualquier entero <code>&gt; 1.200</code>, las colas posibles de 3 letras dependen solo del resto módulo <code>400</code>. Por el Teorema de Dirichlet, cada una de las 215 colas produce infinitos primos e infinitos compuestos al variar <code>k</code>.</p>
+        </div>
+        <div class="insight-card">
+          <h3>Por qué sí disparan primos simultáneos</h3>
+          <p>En <code>k = 2</code>, 46 primos forman 23 parejas alrededor de <code>1.050</code> (suma <code>2.100 = 10 × 210</code>): si un miembro esquiva <code>2, 3, 5 y 7</code>, su espejo también los esquiva gratis. En <code>k = 1</code> aparecen 80 primos sueltos (cota universal: 98).</p>
+        </div>
+      </div>
+    `;
+
+    // Panel 2: 12 Primos (k·ת + 2 Letras · 7 casos = 84 primos)
+    const p12 = res.twelvePrimes;
+    const p12Body = document.getElementById("researchPanel12Body");
+    let activeCaseIdx = 0;
+
+    const render12Case = (idx) => {
+      activeCaseIdx = idx;
+      const c = p12.cases[idx];
+      const pills = p12.cases.map((item, i) => `
+        <button type="button" class="case-pill ${i === idx ? "is-selected" : ""}" data-case12-idx="${i}">
+          Caso ${item.caseNum} (<bdi dir="rtl">${item.familyLetters}</bdi>)
+        </button>
+      `).join("");
+
+      const rowsHtml = c.bases.map((b) => `
+        <tr>
+          <th><bdi dir="rtl">${b.letter}</bdi> (${b.val})</th>
+          ${b.primes.map((p) => `<td><button type="button" class="prime-cell-btn" data-jump-prime="${p}">${p.toLocaleString("es-ES")}</button></td>`).join("")}
+        </tr>
+      `).join("");
+
+      p12Body.innerHTML = `
+        <div class="research-lead">
+          <p>
+            Con dos letras después de <bdi dir="rtl">ת</bdi>, módulo 21 demuestra que <strong>3 cuartetos simultáneos (12 primos) es el máximo absoluto posible</strong> (solo sobreviven <code>k ≡ 0, 4, 15 mod 21</code>).
+            Hasta 20 billones de <bdi dir="rtl">ת</bdi> aparecen exactamente <strong>7 casos (84 primos verificados</strong>, máximo <code>${p12.maxPrime.toLocaleString("es-ES")}</code>).
+          </p>
+          <button type="button" class="btn-accent" id="btnProjectCurrent12Case">✦ Proyectar Caso ${c.caseNum} en 3D</button>
+        </div>
+
+        <div class="case-pill-row" role="group" aria-label="Seleccionar uno de los 7 casos verificados">
+          ${pills}
+        </div>
+
+        <div class="tav3-banner">
+          <strong>Caso ${c.caseNum}</strong> · Prefijo: <strong>${c.k.toLocaleString("es-ES")} × <bdi dir="rtl">ת</bdi></strong> = <code>${c.prefix400.toLocaleString("es-ES")}</code> · Familia: <strong dir="rtl">${c.familyLetters}</strong>
+        </div>
+
+        <div tabindex="0" role="region" aria-label="Matriz de 12 primos del caso seleccionado" class="table-wrap">
+          <table class="tower-table">
+            <thead>
+              <tr>
+                <th>1ª Letra</th>
+                <th><bdi dir="rtl">א</bdi> (+1)</th>
+                <th><bdi dir="rtl">ג</bdi> (+3)</th>
+                <th><bdi dir="rtl">ז</bdi> (+7)</th>
+                <th><bdi dir="rtl">ט</bdi> (+9)</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+
+      p12Body.querySelectorAll("[data-case12-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => render12Case(Number(btn.dataset.case12Idx)));
+      });
+      p12Body.querySelectorAll("[data-jump-prime]").forEach((btn) => {
+        btn.addEventListener("click", () => jumpToPrimeFromModal(Number(btn.dataset.jumpPrime)));
+      });
+      document.getElementById("btnProjectCurrent12Case").addEventListener("click", () => {
+        dialog.close();
+        if (this.guidedActive) document.getElementById("btnExitGuide").click();
+        const customFeat = {
+          id: `twelve_case_${c.caseNum}`,
+          title: `12 Primos · Caso ${c.caseNum} (${c.k.toLocaleString("es-ES")} × ת + ${c.familyLetters})`,
+          layout: "quartet_grid",
+          prefix400: c.prefix400,
+          primes: c.primes,
+          missing: [],
+          insight: `Caso ${c.caseNum} de los 7 hallados hasta 20 billones de ת: prefijo 400k = ${c.prefix400.toLocaleString("es-ES")} con bases ${c.bases.map((b) => `${b.letter}=${b.val}`).join(", ")}. Los 12 números son primos comprobados por división exacta.`
+        };
+        this.setUnflattenUI(1.0);
+        this.planetarium.focusConstellation(customFeat);
+        this.inspectValue(c.primes[0], null, customFeat.insight, false, customFeat);
+      });
+    };
+    render12Case(activeCaseIdx);
+
+    // Panel 3: Teseracto 4D (823.251.199 -> 1.999.020.253) y 5D (32 primos)
+    const hc = res.hypercube4D;
+    const hcPairsHtml = [];
+    for (let i = 0; i < 8; i++) {
+      const v0 = hc.vertices[i];
+      const v1 = hc.vertices[i + 8];
+      hcPairsHtml.push(`
+        <tr>
+          <td><code>A=${v0.A} B=${v0.B} C=${v0.C}</code></td>
+          <td><button type="button" class="prime-cell-btn" data-jump-prime="${v0.number}">${v0.number.toLocaleString("es-ES")}</button></td>
+          <td><button type="button" class="prime-cell-btn" data-jump-prime="${v1.number}">${v1.number.toLocaleString("es-ES")}</button></td>
+        </tr>
+      `);
+    }
+    const p4DBody = document.getElementById("researchPanel4DBody");
+    p4DBody.innerHTML = `
+      <div class="research-lead">
+        <p>
+          Al agrupar en bloques posicionales de tres cifras, el origen <strong>823.251.199</strong> genera un <strong>hipercubo aditivo 4D perfecto de 16 primos</strong> usando exactamente las mismas 10 letras hebreas (<strong dir="rtl">${hc.letters}</strong>) en sus 16 vértices. Además, por conteo de Cauchy–Schwarz se demostró la existencia de hipercubos 5D de <strong>32 primos con inventario fijo</strong> en 135 cifras.
+        </p>
+        <button type="button" class="btn-accent" data-proj-feat="hypercube_4d_823251199">✦ Ver Teseracto 4D en 3D</button>
+      </div>
+
+      <div tabindex="0" role="region" aria-label="Los 16 vértices primos del teseracto de diez letras fijas" class="table-wrap">
+        <table class="tower-table">
+          <thead>
+            <tr>
+              <th>Decisiones A · B · C</th>
+              <th>Eje D = 0 (9 cifras · <bdi dir="rtl">א</bdi> en miles)</th>
+              <th>Eje D = 1 (10 cifras · +999.999.000)</th>
+            </tr>
+          </thead>
+          <tbody>${hcPairsHtml.join("")}</tbody>
+        </table>
+      </div>
+    `;
+
+    // Panel 4: Cuarteto 8.032 & Síntesis Honesta
+    const q8 = res.quartet8032;
+    const p8032Body = document.getElementById("researchPanel8032Body");
+    p8032Body.innerHTML = `
+      <div class="research-lead">
+        <p>
+          Auditoría independiente de los cuartetos <code>400k + {1, 3, 7, 9}</code> (ensayo #8.032 en <code>k = ${q8.k.toLocaleString("es-ES")}</code>, centro <code>400k + 5 = ${q8.center.toLocaleString("es-ES")}</code>) y separación estricta entre lo que es estructura aritmética real y lo que no predice primos.
+        </p>
+        <div class="research-actions-row">
+          ${q8.primes.map((p) => `<button type="button" class="prime-cell-btn" data-jump-prime="${p}">${p.toLocaleString("es-ES")}</button>`).join("")}
+        </div>
+      </div>
+
+      <div class="modal-insights">
+        <div class="insight-card">
+          <h3>Simetría del Centro (400k + 5)</h3>
+          <p>Filtrar <code>k mod 21 ∈ {1, 10, 16}</code> descarta 6 de cada 7 posiciones, y evaluar un solo resto en el centro <code>C = 400k + 5</code> frente a <code>±2, ±4</code> acelera la búsqueda exacta a <code>0,34 ms</code> en Python con criba modular.</p>
+        </div>
+        <div class="insight-card">
+          <h3>Control Ciego (200 tramos)</h3>
+          <p>A igualdad de información modular, el inventario de letras no adivina dónde cae el próximo primo aislado en la recta: en bloques de 3 cifras las letras fijan la suma de bloques y por lo tanto <code>N mod 999</code> (<code>27 × 37</code>).</p>
+        </div>
+        <div class="insight-card">
+          <h3>Lo que SÍ sobrevive y vale oro</h3>
+          <p>1) Los <strong>hipercubos por movimiento de letras entre bloques</strong> (8, 16 y 32 primos invisibles en base 10), y 2) Las <strong>constelaciones simultáneas</strong> sincronizadas por saltos múltiplos de <code>30</code> y <code>210</code> (12 y 16 primos simultáneos).</p>
+        </div>
+      </div>
+    `;
+
+    for (const container of [p16Body, p4DBody, p8032Body]) {
+      container.querySelectorAll("[data-jump-prime]").forEach((btn) => {
+        btn.addEventListener("click", () => jumpToPrimeFromModal(Number(btn.dataset.jumpPrime)));
+      });
+      container.querySelectorAll("[data-proj-feat]").forEach((btn) => {
+        btn.addEventListener("click", () => projectFeatFromModal(btn.dataset.projFeat));
+      });
+    }
+  }
+
   initGuidedTour() {
     const steps = [
       {
-        title: "Paso 1 de 5 · La Recta Numérica Real (sin comprimir ni trucar)",
+        title: "Paso 1 de 6 · La Recta Numérica Real (sin comprimir ni trucar)",
         text: "Aquí están los primos sobre la recta 1D con escala lineal 100% real (la distancia entre 0 y 50.000 mide exactamente lo mismo que entre 50.000 y 100.000; cero logaritmo oculto). Pulsa «Desaplanar al Cubo Real» para abrir sus coordenadas verdaderas.",
         nextLabel: "Desaplanar al Cubo Real →",
         enter: () => {
@@ -652,7 +973,7 @@ class WhyNotApp {
         }
       },
       {
-        title: "Paso 2 de 5 · El Espacio Real del Número (cero esfera inventada)",
+        title: "Paso 2 de 6 · El Espacio Real del Número (cero esfera inventada)",
         text: "Eliminamos la esfera artificial. Ahora cada punto está clavado en su coordenada exacta: Eje X = bloque Unidades (0..999), Eje Z = bloque Miles ׳ (0..999), y Eje Y (altura) = cuántos primos hermanos reales tiene al permutarse (los solitarios rojos quedan todos abajo en el piso). Y si activas 7, 8 o 9 cifras, el Eje Y pasa a ser el bloque Millones ״ (0..999), armando el cubo real de las 3 vueltas de Guematría.",
         nextLabel: "Ver las 9 Hojas sin cuadrados falsos →",
         enter: () => {
@@ -662,7 +983,7 @@ class WhyNotApp {
         }
       },
       {
-        title: "Paso 3 de 5 · Las 9 Hojas Finas del Alef-Bet (cero cuadrados falsos)",
+        title: "Paso 3 de 6 · Las 9 Hojas Finas del Alef-Bet (cero cuadrados falsos)",
         text: "Sacamos todo el desparramo artificial: ahora cada primo cae clavado exactamente en el ángulo de su casillero del 1 al 9. Por eso ves 6 hojas finas como cuchillas de luz (1, 2, 4, 5, 7 y 8) y 3 vacíos totales en 3, 6 y 9. La distancia al centro es la raíz cúbica del número y la altura mide cuántos primos hermanos tiene.",
         nextLabel: "Ver el Cubo 2×2×2 y el Tiempo →",
         enter: () => {
@@ -672,7 +993,7 @@ class WhyNotApp {
         }
       },
       {
-        title: "Paso 4 de 5 · El Cubo Real 7/8 y el Tiempo permutando",
+        title: "Paso 4 de 6 · El Cubo Real 7/8 y el Tiempo permutando",
         text: "3 parejas de letras hebreas ({ק,ן}, {י,ל}, {א,ג}) intercambiándose de lado forman de verdad las 8 esquinas de un cubo 2×2×2. 7 esquinas son primos y 1 sola falla (cajita roja 713.131 = 47 × 15.173, donde 47 = אולי, «tal vez»). Activa el sonido abajo para oír cómo salta el Tiempo.",
         nextLabel: "Subir hasta las 9 Cifras (50,8M) →",
         enter: () => {
@@ -682,14 +1003,25 @@ class WhyNotApp {
         }
       },
       {
-        title: "Paso 5 de 5 · Las 9 Cifras en Disco (50.847.534 primos) y Puentes de Guematría",
-        text: "Ya están guardados en disco los 50.847.534 primos hasta 999.999.999 (3 vueltas enteras CDU״CDU׳CDU). Puedes cargar el cubo completo de 9 cifras con el botón de abajo, o abrir el Modo Avanzado para explorar cualquier número de 1 a 9 cifras.",
-        nextLabel: "🎛 Abrir Modo Avanzado",
+        title: "Paso 5 de 6 · Las 9 Cifras en Disco (50.847.534 primos) y Puentes de Guematría",
+        text: "Ya están guardados en disco los 50.847.534 primos hasta 999.999.999 (3 vueltas enteras CDU״CDU׳CDU). Puedes cargar el cubo completo de 9 cifras con el botón de abajo, o pasar al Paso 6 para ver los nuevos récords de 12 y 16 primos simultáneos.",
+        nextLabel: "Ver 12 y 16 Primos Simultáneos →",
         has9DLoader: true,
         enter: () => {
           this.setTopologyUI(0);
           const bridgeFeat = this.discoveries.featured.find((f) => f.id === "t_bridge_12");
           if (bridgeFeat) this.selectFeaturedConstellation(bridgeFeat);
+        }
+      },
+      {
+        title: "Paso 6 de 6 · 16 Primos Simultáneos (k·ת + 3 Letras), 12 Primos y Teseracto 4D",
+        text: "Con 3.215.009.637.779 letras ת seguidas de 3 letras ({20, 140, 260, 470} + {א,ג,ז,ט}) aparecen 16 primos simultáneos en 4 cuartetos completos; además demostramos que todo primo > 401 se escribe con k letras ת + 3 letras. Explóralos aquí en 3D o abre el informe interactivo completo.",
+        nextLabel: "🎛 Abrir Modo Avanzado",
+        hasResearchShortcuts: true,
+        enter: () => {
+          this.setTopologyUI(0);
+          const f16 = this.discoveries.featured.find((f) => f.id === "sixteen_primes_3letters");
+          if (f16) this.selectFeaturedConstellation(f16);
         }
       }
     ];
@@ -758,6 +1090,22 @@ class WhyNotApp {
         document.getElementById("guidedSearchBtn").addEventListener("click", runGuidedSearch);
         document.getElementById("guidedSearchInput").addEventListener("keydown", (e) => {
           if (e.key === "Enter") runGuidedSearch();
+        });
+      } else if (st.hasResearchShortcuts) {
+        extra.innerHTML = `
+          <button type="button" class="btn-go" data-g-feat="sixteen_primes_3letters" style="padding:0.46rem 0.72rem">16 Primos (3 Letras)</button>
+          <button type="button" class="btn-ghost" data-g-feat="twelve_primes_2letters_c1">12 Primos (2 Letras)</button>
+          <button type="button" class="btn-ghost" data-g-feat="hypercube_4d_823251199">Teseracto 4D (10 Letras)</button>
+          <button type="button" class="btn-accent-outline" id="btnGuidedOpenResearch">🔬 Ver Tablas y 84 Primos</button>
+        `;
+        extra.querySelectorAll("[data-g-feat]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const feat = this.discoveries.featured.find((f) => f.id === b.dataset.gFeat);
+            if (feat) this.selectFeaturedConstellation(feat);
+          });
+        });
+        document.getElementById("btnGuidedOpenResearch").addEventListener("click", () => {
+          document.getElementById("researchModal").showModal();
         });
       }
 

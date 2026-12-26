@@ -2,7 +2,7 @@
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { digitCount, misparKatan, terminalFamily, toGematria } from "./gematria.js?v=2.0.1";
+import { digitCount, misparKatan, terminalFamily, toGematria } from "./gematria.js?v=2.1.0";
 
 const FAMILY_COLORS = {
   "א": new THREE.Color("#fbbf24"), // Oro (…1)
@@ -312,20 +312,22 @@ export class Planetarium4D {
     );
   }
 
-  // Coordenada exacta 3D para centrar un primo inspeccionado (incluso de 7..9 cifras)
+  // Coordenada exacta 3D para centrar un primo inspeccionado (de 1 a 16 cifras, manteniéndose siempre dentro del escenario)
   computeExact3DPoint(p) {
-    const maxVal = SCALE_MAX_VAL[Math.max(this.currentDigits, digitCount(p))] || 1000000000;
+    const clampedDigits = Math.min(9, Math.max(this.currentDigits, digitCount(p)));
+    const maxVal = SCALE_MAX_VAL[clampedDigits] || 1000000000;
+    const pMod = p > 999999999 ? (p % 1000000000) : p;
     if (this.topologyTarget > 0.5) {
       const mk = misparKatan(p);
       const angle = ((mk - 1) / 9.0) * Math.PI * 2.0;
-      const rad = 8.0 + Math.cbrt(p / maxVal) * 96.0;
-      const y = ((p / maxVal) - 0.5) * 90.0;
+      const rad = 8.0 + Math.cbrt(pMod / maxVal) * 96.0;
+      const y = ((pMod / maxVal) - 0.5) * 90.0;
       return new THREE.Vector3(Math.cos(angle) * rad, y, Math.sin(angle) * rad);
     }
     const uBlock = p % 1000;
     const kBlock = Math.floor(p / 1000) % 1000;
-    const mBlock = Math.floor(p / 1000000);
-    const maxM = Math.max(1, maxVal / 1000000);
+    const mBlock = Math.floor(p / 1000000) % 1000;
+    const maxM = p > 999999999 ? 999 : Math.max(1, maxVal / 1000000);
     return new THREE.Vector3(
       ((uBlock / 999.0) - 0.5) * 130.0,
       mBlock > 0 ? ((mBlock / maxM) - 0.5) * 130.0 : 0,
@@ -342,6 +344,7 @@ export class Planetarium4D {
     }
     this.labelsContainer.innerHTML = "";
     this.rigNodes = [];
+    this.compactLabels = false;
 
     if (!spec || (!spec.primes?.length && !spec.anchorNumber)) return;
 
@@ -350,14 +353,16 @@ export class Planetarium4D {
     const center = this.computeExact3DPoint(firstP);
 
     const items = [];
+    const layout = spec.layout || "auto";
+    const maxSlice = layout === "mirror_pairs" ? 46 : 24;
     const baseDigitKey = spec.primes?.length ? String(spec.primes[0]).split("").sort().join("") : "";
 
-    for (const p of (spec.primes || []).slice(0, 24)) {
+    for (const p of (spec.primes || []).slice(0, maxSlice)) {
       const dk = String(p).split("").sort().join("");
       items.push({
         number: p,
         isPrime: true,
-        isBridge: dk !== baseDigitKey,
+        isBridge: layout === "quartet_grid" ? false : dk !== baseDigitKey,
         gematria: toGematria(p, false),
         gematriaSofit: toGematria(p, true),
         terminal: terminalFamily(p)
@@ -385,10 +390,53 @@ export class Planetarium4D {
     }
 
     const n = items.length;
-    const scale = n <= 4 ? 5.2 : n === 8 ? 5.8 : 7.8;
+    this.compactLabels = n > 18;
+    const scale = layout === "hypercube_4d" ? 9.2 : layout === "quartet_grid" ? 8.8 : layout === "mirror_pairs" ? 11.0 : (n <= 4 ? 5.2 : n === 8 ? 5.8 : 7.8);
     const localPositions = [];
 
-    if (n === 8) {
+    if (layout === "hypercube_4d" && n === 16) {
+      // Proyección exacta de Schlegel del teseracto 2×2×2×2: cubo interior (D=0, 9 cifras) y cubo exterior (D=1, +999.999.000, 10 cifras)
+      for (let idx = 0; idx < 16; idx++) {
+        const bx = (idx & 1) ? 1 : -1;
+        const by = (idx & 2) ? 1 : -1;
+        const bz = (idx & 4) ? 1 : -1;
+        const dOuter = (idx & 8) ? 1.0 : 0.46;
+        localPositions.push(new THREE.Vector3(
+          bx * scale * dOuter * 0.72,
+          by * scale * dOuter * 0.72,
+          bz * scale * dOuter * 0.72
+        ));
+      }
+    } else if (layout === "quartet_grid" && n >= 8) {
+      // Grilla aritmética real m×4: X = desplazamiento exacto (-4, -2, +2, +4) respecto al centro 400k+b+5; Y/Z = posición proporcional exacta de cada base b
+      items.sort((a, b) => a.number - b.number);
+      const minN = items[0].number;
+      const pref = spec.prefix400 !== undefined ? spec.prefix400 : Math.floor((minN - 1) / 400) * 400;
+      const bases = items.map((it) => Math.floor((it.number - pref) / 10) * 10);
+      const minB = Math.min(...bases);
+      const maxB = Math.max(...bases);
+      const spanB = Math.max(10, maxB - minB);
+      items.forEach((it, idx) => {
+        const b = bases[idx];
+        const rem10 = ((it.number - pref) % 10 + 10) % 10; // 1, 3, 7, 9
+        const xExact = ((rem10 - 5.0) / 4.0) * (scale * 0.85);
+        const yExact = (((b - minB) / spanB) - 0.5) * (scale * 1.15);
+        const zExact = (((b - minB) / spanB) - 0.5) * (scale * 0.55);
+        localPositions.push(new THREE.Vector3(xExact, yExact, zExact));
+      });
+    } else if (layout === "mirror_pairs" && n >= 4) {
+      // Espejo aritmético exacto alrededor de centerVal (ej: 1.050 en k=2, donde cada par suma 2.100 = 10 × 210)
+      items.sort((a, b) => a.number - b.number);
+      const cVal = spec.centerVal || 1050;
+      const maxDist = Math.max(1, ...items.map((it) => Math.abs(it.number - cVal)));
+      const half = Math.floor(n / 2);
+      items.forEach((it, idx) => {
+        const signed = (it.number - cVal) / maxDist; // [-1, +1] exacto
+        const pairRank = idx < half ? idx : (n - 1 - idx);
+        const yRow = ((pairRank / Math.max(1, half - 1)) - 0.5) * (scale * 1.2);
+        localPositions.push(new THREE.Vector3(signed * scale * 0.95, yRow, Math.abs(signed) * 2.2));
+      });
+    } else if (n === 8) {
       // Orden binario exacto de las 3 parejas intercambiadas (cubo 2x2x2 real)
       items.sort((a, b) => a.number - b.number);
       for (let idx = 0; idx < 8; idx++) {
@@ -413,7 +461,7 @@ export class Planetarium4D {
       }
     }
 
-    const sphereGeo = new THREE.SphereGeometry(0.62, 24, 24);
+    const sphereGeo = new THREE.SphereGeometry(this.compactLabels ? 0.44 : 0.62, 24, 24);
     const brokenGeo = new THREE.BoxGeometry(1.15, 1.15, 1.15);
 
     items.forEach((item, idx) => {
@@ -434,10 +482,11 @@ export class Planetarium4D {
       const el = document.createElement("button");
       el.type = "button";
       el.className = `holo-label ${item.isPrime ? (item.isBridge ? "is-bridge" : "is-prime") : "is-broken"}`;
-      el.innerHTML = `<span class="heb" dir="rtl">${item.gematria}</span><span class="num">${item.number.toLocaleString("es-ES")}</span>`;
+      const shortHeb = item.number > 999999999 ? `…${toGematria(item.number % 1000, false)}` : item.gematria;
+      el.innerHTML = `<span class="heb" dir="rtl">${shortHeb}</span><span class="num">${item.number.toLocaleString("es-ES")}</span>`;
       el.title = item.isPrime
-        ? `${item.number} (${item.gematria})`
-        : `Compuesto ${item.number}: ${item.factors || ""}`;
+        ? `${item.number.toLocaleString("es-ES")} (${item.gematria})`
+        : `Compuesto ${item.number.toLocaleString("es-ES")}: ${item.factors || ""}`;
       el.addEventListener("click", (ev) => {
         ev.stopPropagation();
         if (this.onPrimePicked) this.onPrimePicked(item.number);
@@ -451,7 +500,39 @@ export class Planetarium4D {
     const bridgePoints = [];
     const brokenPoints = [];
 
-    if (n === 8) {
+    if (layout === "hypercube_4d" && n === 16) {
+      // Las 32 aristas exactas del teseracto 4D (24 aristas de cubos 3D en oro + 8 puentes del 4º eje א en magenta)
+      for (let i = 0; i < 16; i++) {
+        for (let bit = 0; bit < 4; bit++) {
+          const j = i ^ (1 << bit);
+          if (i < j) {
+            const targetArr = bit === 3 ? bridgePoints : stdPoints;
+            targetArr.push(this.rigNodes[i].pos, this.rigNodes[j].pos);
+          }
+        }
+      }
+    } else if (layout === "quartet_grid" && n >= 8 && n % 4 === 0) {
+      const rows = n / 4;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < 3; c++) {
+          stdPoints.push(this.rigNodes[r * 4 + c].pos, this.rigNodes[r * 4 + c + 1].pos);
+        }
+      }
+      for (let r = 0; r < rows - 1; r++) {
+        for (let c = 0; c < 4; c++) {
+          bridgePoints.push(this.rigNodes[r * 4 + c].pos, this.rigNodes[(r + 1) * 4 + c].pos);
+        }
+      }
+    } else if (layout === "mirror_pairs" && n >= 4) {
+      for (let i = 0; i < Math.floor(n / 2); i++) {
+        const j = n - 1 - i;
+        bridgePoints.push(this.rigNodes[i].pos, this.rigNodes[j].pos);
+        if (i + 1 < Math.floor(n / 2)) {
+          stdPoints.push(this.rigNodes[i].pos, this.rigNodes[i + 1].pos);
+          stdPoints.push(this.rigNodes[j].pos, this.rigNodes[j - 1].pos);
+        }
+      }
+    } else if (n === 8) {
       for (let i = 0; i < 8; i++) {
         for (let bit = 0; bit < 3; bit++) {
           const j = i ^ (1 << bit);
@@ -507,11 +588,16 @@ export class Planetarium4D {
 
   highlightRigStep(stepIdx) {
     if (!this.rigNodes.length) return null;
-    const idx = ((stepIdx % this.rigNodes.length) + this.rigNodes.length) % this.rigNodes.length;
+    const n = this.rigNodes.length;
+    const idx = ((stepIdx % n) + n) % n;
+    this.activeRigIdx = idx;
+    const mirrorIdx = n - 1 - idx;
     this.rigNodes.forEach((node, i) => {
       const active = i === idx;
+      const partner = this.compactLabels && i === mirrorIdx;
       node.labelEl.classList.toggle("is-active", active);
-      node.mesh.scale.setScalar(active ? 1.75 : 1.0);
+      node.labelEl.dataset.keepVisible = (active || partner || i === 0 || i === n - 1) ? "1" : "0";
+      node.mesh.scale.setScalar(active ? 1.85 : partner ? 1.45 : 1.0);
     });
     if (this.timeOrb) this.timeOrb.position.copy(this.rigNodes[idx].pos);
     return this.rigNodes[idx].data;
@@ -611,6 +697,10 @@ export class Planetarium4D {
     const v = new THREE.Vector3();
 
     for (const node of this.rigNodes) {
+      if (this.compactLabels && node.labelEl.dataset.keepVisible !== "1") {
+        node.labelEl.style.display = "none";
+        continue;
+      }
       v.copy(node.pos).project(this.camera);
       if (v.z > 1.0) {
         node.labelEl.style.display = "none";

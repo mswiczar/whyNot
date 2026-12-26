@@ -1,0 +1,11 @@
+4 grupos, 738 combinaciones, 1 a 20000000000000 soluciones: [((20, 140, 260, 470), 3215009637779)]
+4 grupos, 56 combinaciones, 20000000000001 a 1000000000000000 soluciones: []
+5 grupos, 267 combinaciones, 1 a 100000000000000 soluciones: []
+5 grupos, 267 combinaciones, 100000000000001 a 1000000000000000 soluciones: []
+6 grupos, 28 combinaciones, 1 a 1000000000000000 soluciones: []
+Recuento por cuaterna tras el divisor 397 y todas las soluciones verificados por segunda criba.
+1 primos 80 grupos [420]
+2 primos 79 grupos [20]
+39 primos 57 grupos [40, 130, 460]
+3215009637779 primos 30 grupos [20, 140, 260, 470]
+Datos consistentes.

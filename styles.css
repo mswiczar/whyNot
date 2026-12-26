@@ -918,21 +918,162 @@ body {
   width: 90px;
 }
 
-/* Dialog Modal (Light-dismiss) */
-dialog#towerModal {
+/* Dialog Modals (Light-dismiss) */
+dialog#towerModal,
+dialog#researchModal {
   border: 1px solid rgba(148, 163, 184, 0.28);
   border-radius: 16px;
   background: #0b1022;
   color: var(--text-main);
-  max-width: 880px;
+  max-width: 960px;
   width: calc(100% - 2rem);
+  max-height: min(88vh, 880px);
   padding: 0;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
 }
 
-dialog#towerModal::backdrop {
+dialog#towerModal::backdrop,
+dialog#researchModal::backdrop {
   background-color: rgba(2, 4, 12, 0.72);
   backdrop-filter: blur(4px);
+}
+
+.research-modal-inner {
+  max-height: min(88vh, 880px);
+  overflow-y: auto;
+}
+
+/* Tablist accesible de una sola fila con subrayado por borde (Modern Web Guidance / WCAG 1.4.1) */
+.research-tablist {
+  display: flex;
+  overflow-x: auto;
+  white-space: nowrap;
+  gap: 0.25rem;
+  border-block-end: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.research-tablist [role="tab"] {
+  flex: none;
+  position: relative;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.6rem 0.9rem;
+}
+
+.research-tablist [role="tab"]:hover {
+  color: var(--text-main);
+}
+
+.research-tablist [role="tab"][aria-selected="true"] {
+  color: var(--brand-color);
+}
+
+.research-tablist [role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--brand-color);
+}
+
+.research-panels {
+  display: grid;
+}
+
+.research-panels > [role="tabpanel"] {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.tabpanel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding-block-start: 0.25rem;
+}
+
+.research-lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 11px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(251, 191, 36, 0.26);
+}
+
+.research-lead p {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #e2e8f0;
+  max-width: 68ch;
+}
+
+.research-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.case-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.case-pill {
+  cursor: pointer;
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  background: rgba(15, 23, 42, 0.78);
+  color: var(--text-main);
+  border-radius: 8px;
+  padding: 0.34rem 0.62rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.case-pill.is-selected {
+  border-color: var(--brand-color);
+  background: rgba(251, 191, 36, 0.16);
+  color: #fef3c7;
+}
+
+.prime-cell-btn {
+  cursor: pointer;
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  background: rgba(16, 185, 129, 0.08);
+  color: #ecfdf5;
+  border-radius: 6px;
+  padding: 0.24rem 0.48rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.prime-cell-btn:hover {
+  border-color: var(--brand-color);
+  color: var(--brand-color);
+}
+
+.tav3-banner {
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.24);
+  border-radius: 9px;
+  padding: 0.45rem 0.62rem;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: #fef3c7;
+}
+
+.tav3-banner strong {
+  color: var(--brand-color);
 }
 
 .modal-inner {
@@ -973,6 +1114,14 @@ dialog#towerModal::backdrop {
 
 .table-wrap {
   overflow-x: auto;
+  max-inline-size: 100%;
+}
+
+.tower-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  background: #0b1022;
+  z-index: 1;
 }
 
 .tower-table {

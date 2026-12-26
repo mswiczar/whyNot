@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>whyNot · Observatorio 4D de Primos, Guematría y Permutaciones</title>
-  <link rel="stylesheet" href="./styles.css?v=2.0.1">
+  <link rel="stylesheet" href="./styles.css?v=2.1.0">
   <script type="importmap">
     {
       "imports": {
@@ -25,7 +25,7 @@
     <div class="brand-block">
       <div class="brand-mark">א׳</div>
       <div>
-        <h1 class="brand-title">whyNot <span class="badge-4d">9 Cifras · Cero Azar</span></h1>
+        <h1 class="brand-title">whyNot <span class="badge-4d">9 Cifras · 16 Primos · 4D</span></h1>
         <p class="brand-sub" id="statusCounter">Cargando primos exactos…</p>
       </div>
     </div>
@@ -62,6 +62,9 @@
       </button>
       <button type="button" id="btnAudio" class="btn-ghost" aria-pressed="false" title="Activar sonido armónico cuando una permutación toca un primo">
         🔇 Audio
+      </button>
+      <button type="button" id="btnOpenResearchModal" class="btn-accent-outline" title="Explorar los hallazgos verificados: 16 primos (3 letras), 12 primos (2 letras, 84 primos), Teseracto 4D y Cuartetos">
+        🔬 Hallazgos 12·16·4D
       </button>
       <button type="button" id="btnOpenTowerModal" class="btn-ghost" title="Ver tabla exacta de 1 a 9 cifras (50.847.534 primos)">
         📊 Torre 1–9
@@ -135,7 +138,7 @@
         <input
           type="text"
           id="oracleInput"
-          placeholder="1 a 9 cifras o hebreo: 97, 101001001, קא״א׳א, זמן…"
+          placeholder="1 a 16 cifras o hebreo: 97, 823251199, 1286003855111621, זמן…"
           aria-label="Escribir número o letras hebreas"
         >
         <button type="submit" class="btn-go">Explorar</button>
@@ -147,10 +150,10 @@
         <span>Probar:</span>
         <button type="button" class="seed-pill" data-query="47">47 אולי</button>
         <button type="button" class="seed-pill" data-query="97">97 זמן</button>
-        <button type="button" class="seed-pill" data-query="281">281 רפא</button>
+        <button type="button" class="seed-pill" data-query="15641">15.641 (39ת)</button>
         <button type="button" class="seed-pill" data-query="347969">347969 ת</button>
-        <button type="button" class="seed-pill" data-query="97654321">97.654.321</button>
-        <button type="button" class="seed-pill" data-query="101001001">101.001.001</button>
+        <button type="button" class="seed-pill" data-query="823251199">823.251.199 4D</button>
+        <button type="button" class="seed-pill" data-query="1286003855111621">16 Primos (3L)</button>
       </div>
     </section>
 
@@ -245,6 +248,43 @@
     </div>
   </dialog>
 
-  <script type="module" src="./app.js?v=2.0.1"></script>
+  <!-- Modal Light-Dismiss: Investigaciones Verificadas (16 Primos · 12 Primos · Teseracto 4D · Cuartetos) -->
+  <dialog id="researchModal" closedby="any" aria-labelledby="researchModalTitle">
+    <div class="modal-inner research-modal-inner">
+      <div class="modal-header">
+        <div>
+          <h2 id="researchModalTitle">Investigaciones Reproducibles whyNot · Cero Mentiras</h2>
+          <p class="modal-sub">Todos los enteros verificados por división exacta / test determinista y doble criba independiente en <code>investigacion/</code></p>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="btn-close" aria-label="Cerrar ventana">✕</button>
+        </form>
+      </div>
+
+      <div class="research-tablist" role="tablist" aria-label="Investigaciones verificadas de whyNot">
+        <button type="button" role="tab" id="tab-16p" aria-selected="true" tabindex="0">16 Primos (k·ת + 3 Letras)</button>
+        <button type="button" role="tab" id="tab-12p" aria-selected="false" tabindex="-1">12 Primos (k·ת + 2 Letras · 84)</button>
+        <button type="button" role="tab" id="tab-4d" aria-selected="false" tabindex="-1">Teseracto 4D (10 Letras Fijas)</button>
+        <button type="button" role="tab" id="tab-8032" aria-selected="false" tabindex="-1">Cuartetos 8.032 &amp; Qué Funciona</button>
+      </div>
+
+      <div class="research-panels">
+        <div role="tabpanel" id="panel-16p" aria-labelledby="tab-16p" tabindex="0">
+          <div class="tabpanel-body" id="researchPanel16Body"></div>
+        </div>
+        <div role="tabpanel" id="panel-12p" aria-labelledby="tab-12p" hidden="until-found">
+          <div class="tabpanel-body" id="researchPanel12Body"></div>
+        </div>
+        <div role="tabpanel" id="panel-4d" aria-labelledby="tab-4d" hidden="until-found">
+          <div class="tabpanel-body" id="researchPanel4DBody"></div>
+        </div>
+        <div role="tabpanel" id="panel-8032" aria-labelledby="tab-8032" hidden="until-found">
+          <div class="tabpanel-body" id="researchPanel8032Body"></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js?v=2.1.0"></script>
 </body>
 </html>

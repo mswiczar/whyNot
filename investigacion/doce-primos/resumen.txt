@@ -1,0 +1,4 @@
+Coincidencia en familia 1 hasta 20000000000000 sobrevivientes hasta 397 7264405 soluciones [5557512865968, 7733054083398, 12150752452482, 14671133140881]
+Coincidencia en familia 2 hasta 20000000000000 sobrevivientes hasta 397 5722697 soluciones [3925939957153, 19731596861575]
+Coincidencia en familia 3 hasta 20000000000000 sobrevivientes hasta 397 6682961 soluciones [16760051464752]
+7 prefijos y 84 primos distintos comprobados por división exacta.

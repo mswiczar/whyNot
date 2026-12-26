@@ -1,0 +1,8 @@
+familia 2 bases 60 90 300 inicio 1 limite 3925939957152
+periodo 646969323 residuos 142560 menor 760
+hasta 41406036671 pasan127 142462 pasan397 11510 completos 0 segundos 0.01944
+hasta 1076556953471 pasan127 3700761 pasan397 309473 completos 0 segundos 0.577433
+hasta 2111707870271 pasan127 7255986 pasan397 604777 completos 0 segundos 1.0923
+hasta 3146858787071 pasan127 10812985 pasan397 901957 completos 0 segundos 1.59131
+hasta 3925939957152 pasan127 13489871 pasan397 1124317 completos 0 segundos 1.99217
+Sin soluciones en el intervalo.

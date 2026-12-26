@@ -1,0 +1,15 @@
+{
+  "total_primes": 50847534,
+  "max_half_gap": 141,
+  "orders": [
+    {"digits": 1, "count": 4, "families": 4, "max_cluster": 1, "max_key": "2", "max_first": 2, "max_last": 2, "solitaires": 4, "first_solitaire": 2, "ends": {"1": 0, "3": 1, "7": 1, "9": 0}},
+    {"digits": 2, "count": 21, "families": 17, "max_cluster": 2, "max_key": "13", "max_first": 13, "max_last": 31, "solitaires": 13, "first_solitaire": 11, "ends": {"1": 5, "3": 6, "7": 5, "9": 5}},
+    {"digits": 3, "count": 143, "families": 86, "max_cluster": 4, "max_key": "149", "max_first": 149, "max_last": 941, "solitaires": 44, "first_solitaire": 101, "ends": {"1": 35, "3": 35, "7": 40, "9": 33}},
+    {"digits": 4, "count": 1061, "families": 336, "max_cluster": 11, "max_key": "1237", "max_first": 1237, "max_last": 7321, "solitaires": 75, "first_solitaire": 1447, "ends": {"1": 266, "3": 268, "7": 262, "9": 265}},
+    {"digits": 5, "count": 8363, "families": 1109, "max_cluster": 39, "max_key": "13789", "max_first": 13789, "max_last": 98731, "solitaires": 103, "first_solitaire": 10111, "ends": {"1": 2081, "3": 2092, "7": 2103, "9": 2087}},
+    {"digits": 6, "count": 68906, "families": 2967, "max_cluster": 148, "max_key": "123479", "max_first": 123479, "max_last": 974213, "solitaires": 99, "first_solitaire": 100003, "ends": {"1": 17230, "3": 17263, "7": 17210, "9": 17203}},
+    {"digits": 7, "count": 586081, "families": 7041, "max_cluster": 731, "max_key": "1235789", "max_first": 1235789, "max_last": 9875321, "solitaires": 68, "first_solitaire": 1000003, "ends": {"1": 146487, "3": 146565, "7": 146590, "9": 146439}},
+    {"digits": 8, "count": 5096876, "families": 15259, "max_cluster": 4333, "max_key": "12345679", "max_first": 12345769, "max_last": 97654321, "solitaires": 57, "first_solitaire": 20000003, "ends": {"1": 1274194, "3": 1274244, "7": 1274284, "9": 1274154}},
+    {"digits": 9, "count": 45086079, "families": 31013, "max_cluster": 26519, "max_key": "012345679", "max_first": 102345697, "max_last": 976542103, "solitaires": 68, "first_solitaire": 101001001, "ends": {"1": 11271088, "3": 11272025, "7": 11271819, "9": 11271147}}
+  ]
+}

@@ -25,8 +25,8 @@
     <div class="brand-block">
       <div class="brand-mark">א׳</div>
       <div>
-        <h1 class="brand-title">whyNot <span class="badge-4d">4D · Guematría</span></h1>
-        <p class="brand-sub" id="statusCounter">Cargando 78.498 primos (1 a 6 cifras)…</p>
+        <h1 class="brand-title">whyNot <span class="badge-4d">9 Cifras · Cero Azar</span></h1>
+        <p class="brand-sub" id="statusCounter">Cargando primos exactos…</p>
       </div>
     </div>
 
@@ -44,12 +44,12 @@
       </div>
     </div>
 
-    <div class="topology-controls" role="group" aria-label="Geometría espacial">
-      <button type="button" class="seg-btn is-active" data-topology="0" title="Agrupar por familias de permutación y letras hebreas">
-        Constelaciones
+    <div class="topology-controls" role="group" aria-label="Geometría espacial real">
+      <button type="button" class="seg-btn is-active" data-topology="0" title="Coordenadas reales (Unidades, Miles ׳, Millones ״ / Hermandad)">
+        Cubo Real (U · ׳ · ״)
       </button>
-      <button type="button" class="seg-btn" data-topology="1" title="Enrollar en las 9 columnas del Alef-Bet (revela los 3 cañones vacíos 3-6-9)">
-        Torre 9 Arquetipos
+      <button type="button" class="seg-btn" data-topology="1" title="Las 9 hojas finas exactas del Alef-Bet (sin ancho artificial; muestra los 3 vacíos 3-6-9)">
+        9 Hojas Reales (1..9)
       </button>
     </div>
 
@@ -63,8 +63,8 @@
       <button type="button" id="btnAudio" class="btn-ghost" aria-pressed="false" title="Activar sonido armónico cuando una permutación toca un primo">
         🔇 Audio
       </button>
-      <button type="button" id="btnOpenTowerModal" class="btn-ghost" title="Ver tabla completa de la torre de 1 a 6 cifras">
-        📊 Torre 1–6
+      <button type="button" id="btnOpenTowerModal" class="btn-ghost" title="Ver tabla exacta de 1 a 9 cifras (50.847.534 primos)">
+        📊 Torre 1–9
       </button>
       <button type="button" id="btnResetView" class="btn-ghost" title="Volver a la vista general del cosmos">
         ⟲ Vista Global
@@ -79,11 +79,18 @@
         <h2>Escala de Cifras (Octavas)</h2>
         <span id="visibleCountBadge" class="pill-count">9.592 primos</span>
       </div>
-      <div class="chip-row" id="digitScaleRow">
+      <div class="chip-row chip-row-7" id="digitScaleRow">
         <button type="button" class="chip" data-digits="3">1–3 <small>168</small></button>
         <button type="button" class="chip" data-digits="4">1–4 <small>1.229</small></button>
         <button type="button" class="chip is-selected" data-digits="5">1–5 <small>9.592</small></button>
-        <button type="button" class="chip" data-digits="6">1–6 <small>78.498</small></button>
+        <button type="button" class="chip" data-digits="6">1–6 <small>78,5k</small></button>
+        <button type="button" class="chip" data-digits="7">1–7 <small>664k</small></button>
+        <button type="button" class="chip" data-digits="8">1–8 <small>5,76M</small></button>
+        <button type="button" class="chip" data-digits="9">1–9 <small>50,8M</small></button>
+      </div>
+
+      <div id="axesFormulaBox" class="axes-formula">
+        Eje X = valor lineal exacto sobre la recta (Y = 0, Z = 0).
       </div>
 
       <div class="filter-row" id="filterModeRow">
@@ -128,7 +135,7 @@
         <input
           type="text"
           id="oracleInput"
-          placeholder="Ej: 97, 281, 347969, זמן, אולי, רפא…"
+          placeholder="1 a 9 cifras o hebreo: 97, 101001001, קא״א׳א, זמן…"
           aria-label="Escribir número o letras hebreas"
         >
         <button type="submit" class="btn-go">Explorar</button>
@@ -140,10 +147,10 @@
         <span>Probar:</span>
         <button type="button" class="seed-pill" data-query="47">47 אולי</button>
         <button type="button" class="seed-pill" data-query="97">97 זמן</button>
-        <button type="button" class="seed-pill" data-query="137">137 קבלה</button>
         <button type="button" class="seed-pill" data-query="281">281 רפא</button>
         <button type="button" class="seed-pill" data-query="347969">347969 ת</button>
-        <button type="button" class="seed-pill" data-query="713131">713131 cubo</button>
+        <button type="button" class="seed-pill" data-query="97654321">97.654.321</button>
+        <button type="button" class="seed-pill" data-query="101001001">101.001.001</button>
       </div>
     </section>
 
@@ -196,8 +203,8 @@
     <div class="modal-inner">
       <div class="modal-header">
         <div>
-          <h2 id="towerModalTitle">La Torre de 1 a 6 Cifras en Guematría (78.498 Primos)</h2>
-          <p class="modal-sub">Cómo los números primos dejan de ser puntos aislados y se pliegan en familias de permutación</p>
+          <h2 id="towerModalTitle">La Torre Exacta de 1 a 9 Cifras en Guematría (50.847.534 Primos)</h2>
+          <p class="modal-sub">3 vueltas completas del alfabeto hebreo (Millones ״ · Miles ׳ · Unidades) — conteos 100% exactos sin aproximaciones</p>
         </div>
         <form method="dialog">
           <button type="submit" class="btn-close" aria-label="Cerrar ventana">✕</button>

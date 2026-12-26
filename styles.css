@@ -409,6 +409,20 @@ body {
   gap: 0.35rem;
 }
 
+.chip-row-7 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.axes-formula {
+  font-size: 0.7rem;
+  line-height: 1.38;
+  color: #cbd5e1;
+  background: rgba(5, 7, 18, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  border-radius: 8px;
+  padding: 0.4rem 0.55rem;
+}
+
 .filter-row {
   grid-template-columns: repeat(3, 1fr);
 }

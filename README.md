@@ -2,7 +2,7 @@
 
 > *«¿Y si estamos viendo los números enteros en una recta numérica como aplanados, y en realidad viven agrupados en más dimensiones y en el tiempo?»*
 
-**whyNot** desaplaná los **78.498 números primos** menores que `1.000.000` (de 1 a 6 cifras), los escribe en **Guematría** (clásica y matriz *sofit* de 27 letras) y reemplaza la multiplicación posicional por **permutaciones en el espacio-tiempo**.
+**whyNot** desaplaná los **50.847.534 números primos** menores que `1.000.000.000` (**1 a 9 cifras**: las 3 vueltas completas `CDU״CDU׳CDU`), los escribe en **Guematría** y usa **coordenadas 100% reales sin un solo número aleatorio** (cero esferas inventadas, cero `jitter`).
 
 - **En vivo:** https://whynot.moshito.work
 

@@ -1,99 +1,70 @@
-// planetarium.js — Motor WebGL 4D (Three.js + Shaders en GPU) para los 78.498 primos
+// planetarium.js — Motor WebGL 4D 100% Determinista ("Cero Mentiras": sin azar, sin jitter, sin esferas inventadas)
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { digitCount, misparKatan, terminalFamily, toGematria } from "./gematria.js";
 
-// Paleta por familia de letra final (א, ג, ז, ט + chispas ב, ה + solitarios)
 const FAMILY_COLORS = {
-  "א": new THREE.Color("#fbbf24"), // Oro solar (1)
-  "ג": new THREE.Color("#38bdf8"), // Cian celeste (3)
-  "ז": new THREE.Color("#c084fc"), // Violeta místico (7)
-  "ט": new THREE.Color("#34d399"), // Esmeralda (9)
-  "ב": new THREE.Color("#fb7185"), // Chispa rosa-blanca (2)
-  "ה": new THREE.Color("#fde047")  // Chispa ámbar (5)
+  "א": new THREE.Color("#fbbf24"), // Oro (…1)
+  "ג": new THREE.Color("#38bdf8"), // Cian (…3)
+  "ז": new THREE.Color("#c084fc"), // Violeta (…7)
+  "ט": new THREE.Color("#34d399"), // Esmeralda (…9)
+  "ב": new THREE.Color("#fb7185"), // Chispa 2
+  "ה": new THREE.Color("#fde047")  // Chispa 5
 };
 const SOLITAIRE_COLOR = new THREE.Color("#f43f5e");
 const BRIDGE_COLOR = new THREE.Color("#f472b6");
 
-function hashString01(str, salt = 0) {
-  let h = 2166136261 ^ salt;
-  for (let i = 0; i < str.length; i++) {
-    h ^= str.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return ((h >>> 0) % 100000) / 100000;
-}
+const SCALE_MAX_VAL = {
+  3: 1000,
+  4: 10000,
+  5: 100000,
+  6: 1000000,
+  7: 10000000,
+  8: 100000000,
+  9: 1000000000
+};
 
 const VERTEX_SHADER = /* glsl */ `
-  attribute vec3 aPosConstellation;
-  attribute vec3 aPosTower;
+  attribute vec3 aPosCube;
+  attribute vec3 aPosNine;
   attribute vec3 aColor;
   attribute float aSize;
-  attribute float aDigits;
-  attribute float aPhase;
-  attribute float aFlags; // bit0: solitaire, bit1: tBridge
 
   uniform float uUnflatten;
-  uniform float uTopology; // 0 = Constellations, 1 = 9-Archetype Tower
-  uniform float uTime;
-  uniform float uMaxDigits;
-  uniform float uFilterMode; // 0 = all, 1 = solitaires, 2 = t-bridges
+  uniform float uTopology; // 0 = Cubo Real de Guematría, 1 = 9 Hojas Reales del Alef-Bet
   uniform float uPixelRatio;
 
   varying vec3 vColor;
-  varying float vAlpha;
 
   void main() {
-    float visible = 1.0;
-    if (aDigits > uMaxDigits + 0.1) visible = 0.0;
-
-    float isSol = mod(aFlags, 2.0);
-    float isBridge = floor(aFlags / 2.0);
-    if (uFilterMode > 0.5 && uFilterMode < 1.5 && isSol < 0.5) visible = 0.0;
-    if (uFilterMode > 1.5 && isBridge < 0.5) visible = 0.0;
-
-    vec3 target3D = mix(aPosConstellation, aPosTower, uTopology);
-
-    // Transición suave tipo curva S al desaplanar la recta numérica 1D -> 3D
+    vec3 target3D = mix(aPosCube, aPosNine, uTopology);
     float t = smoothstep(0.0, 1.0, uUnflatten);
-    // Pequeño arco helicoidal durante el plegado para que se sienta vivo
-    float foldArc = sin(t * 3.14159265) * 8.0;
-    vec3 midOffset = vec3(0.0, sin(aPhase * 6.2831 + uTime * 0.6) * foldArc, cos(aPhase * 6.2831) * foldArc);
-    vec3 pos = mix(position, target3D, t) + midOffset * (1.0 - abs(2.0 * t - 1.0));
-
-    // Respiración 4D en el tiempo (ondas de resonancia por familia de permutación)
-    float pulse = 0.5 + 0.5 * sin(uTime * 2.2 + aPhase * 6.2831853);
-    float breathe = 1.0 + 0.018 * t * sin(uTime * 0.9 + aPhase * 12.56);
-    pos *= breathe;
+    // Interpolación en línea recta pura: cero curvas falsas
+    vec3 pos = mix(position, target3D, t);
 
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPosition;
 
-    float dist = max(12.0, -mvPosition.z);
-    float pulseBoost = 1.0 + 0.38 * pow(pulse, 3.0) * t;
-    gl_PointSize = visible * aSize * pulseBoost * uPixelRatio * (145.0 / dist);
-    gl_PointSize = clamp(gl_PointSize, 0.0, 36.0);
+    float dist = max(10.0, -mvPosition.z);
+    gl_PointSize = aSize * uPixelRatio * (155.0 / dist);
+    gl_PointSize = clamp(gl_PointSize, 1.1, 32.0);
 
-    vColor = aColor * (0.88 + 0.35 * pow(pulse, 2.0));
-    vAlpha = visible * (0.72 + 0.28 * pulse);
+    vColor = aColor;
   }
 `;
 
 const FRAGMENT_SHADER = /* glsl */ `
   varying vec3 vColor;
-  varying float vAlpha;
 
   void main() {
-    if (vAlpha < 0.02) discard;
     vec2 uv = gl_PointCoord - vec2(0.5);
     float r = length(uv);
     if (r > 0.5) discard;
 
     float core = smoothstep(0.5, 0.05, r);
-    float halo = pow(core, 1.7);
-    vec3 finalCol = mix(vColor, vec3(1.0), smoothstep(0.22, 0.0, r) * 0.55);
-    gl_FragColor = vec4(finalCol, halo * vAlpha);
+    vec3 finalCol = mix(vColor, vec3(1.0), smoothstep(0.2, 0.0, r) * 0.5);
+    gl_FragColor = vec4(finalCol, pow(core, 1.5) * 0.92);
   }
 `;
 
@@ -105,10 +76,10 @@ export class Planetarium4D {
     this.onPrimePicked = onPrimePicked;
 
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.FogExp2(0x050712, 0.0022);
+    this.scene.fog = new THREE.FogExp2(0x050712, 0.0018);
 
-    this.camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.5, 1600);
-    this.camera.position.set(0, 34, 155);
+    this.camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.5, 2200);
+    this.camera.position.set(0, 36, 175);
 
     this.renderer = new THREE.WebGLRenderer({
       canvas,
@@ -123,225 +94,44 @@ export class Planetarium4D {
     this.controls = new OrbitControls(this.camera, this.canvas);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.06;
-    this.controls.maxDistance = 520;
-    this.controls.minDistance = 8;
+    this.controls.maxDistance = 680;
+    this.controls.minDistance = 6;
 
     this.unflattenTarget = 0.0;
     this.unflattenCurrent = 0.0;
     this.topologyTarget = 0.0;
     this.topologyCurrent = 0.0;
     this.timePlaying = true;
-    this.simTime = 0;
+
+    this.currentDigits = 5;
+    this.filterMode = 0; // 0 = todos, 1 = solitarios, 2 = puentes ת
 
     this.pointsMesh = null;
     this.material = null;
-    this.numberLineGuide = null;
-    this.towerGuides = null;
+    this.axesGroup = new THREE.Group();
+    this.scene.add(this.axesGroup);
 
-    // Constelación activa holográfica
     this.rigGroup = new THREE.Group();
     this.scene.add(this.rigGroup);
-    this.rigNodes = []; // { mesh, labelEl, data, pos }
+    this.rigNodes = [];
     this.timeOrb = null;
-    this.activeStepIdx = -1;
-
-    // Animación suave de cámara
     this.camAnim = null;
 
+    // Buffers activos actualmente en GPU para picking exacto
+    this.activePrimes = null;
     this.pos1D = null;
-    this.posConstellation = null;
-    this.posTower = null;
+    this.posCube = null;
+    this.posNine = null;
 
     this.raycaster = new THREE.Raycaster();
-    this.raycaster.params.Points.threshold = 1.6;
     this.pointerDownPos = { x: 0, y: 0 };
 
-    this.buildLightsAndGuides();
-    this.buildPrimeCosmos();
+    this.buildBaseMaterial();
+    this.rebuildLocalScale(5, 0);
     this.bindEvents();
   }
 
-  buildLightsAndGuides() {
-    const amb = new THREE.AmbientLight(0xffffff, 0.9);
-    this.scene.add(amb);
-
-    // Guía sutil de la recta numérica 1D (visible cuando está aplanada)
-    const lineGeo = new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(-135, 0, 0),
-      new THREE.Vector3(135, 0, 0)
-    ]);
-    const lineMat = new THREE.LineBasicMaterial({
-      color: 0x475569,
-      transparent: true,
-      opacity: 0.65
-    });
-    this.numberLineGuide = new THREE.Line(lineGeo, lineMat);
-    this.scene.add(this.numberLineGuide);
-
-    // Anillos de las 6 octavas / órdenes de cifras
-    this.towerGuides = new THREE.Group();
-    const radii = [7, 16, 29, 47, 71, 102];
-    radii.forEach((r, idx) => {
-      const ringGeo = new THREE.RingGeometry(r - 0.12, r + 0.12, 96);
-      ringGeo.rotateX(-Math.PI / 2);
-      const ringMat = new THREE.MeshBasicMaterial({
-        color: idx === 2 || idx === 5 ? 0x38bdf8 : 0x1e293b,
-        side: THREE.DoubleSide,
-        transparent: true,
-        opacity: idx === 2 || idx === 5 ? 0.22 : 0.12
-      });
-      this.towerGuides.add(new THREE.Mesh(ringGeo, ringMat));
-    });
-    this.towerGuides.visible = false;
-    this.scene.add(this.towerGuides);
-  }
-
-  buildPrimeCosmos() {
-    const primes = this.db.primes;
-    const count = primes.length; // 78,498
-
-    const pos1D = new Float32Array(count * 3);
-    const posConst = new Float32Array(count * 3);
-    const posTower = new Float32Array(count * 3);
-    const colors = new Float32Array(count * 3);
-    const sizes = new Float32Array(count);
-    const digitsArr = new Float32Array(count);
-    const phases = new Float32Array(count);
-    const flags = new Float32Array(count);
-
-    // Precalcular centroide 3D por familia de permutación para agrupar hermanos de verdad
-    const familyCentroids = new Map();
-    const shellRadii = [0, 6.5, 16.0, 29.0, 47.0, 71.0, 102.0];
-
-    const FAMILY_BASE_ANGLE = {
-      "א": 0,
-      "ג": Math.PI * 0.5,
-      "ז": Math.PI,
-      "ט": Math.PI * 1.5,
-      "ב": Math.PI * 0.25,
-      "ה": Math.PI * 1.25
-    };
-
-    for (const [dk, members] of this.db.byDigitPerm.entries()) {
-      const first = members[0];
-      const d = digitCount(first);
-      const rBase = shellRadii[d];
-      const h1 = hashString01(dk, 11);
-      const h2 = hashString01(dk, 37);
-      const h3 = hashString01(dk, 73);
-
-      // Ángulo dominante según proporción de terminaciones א, ג, ז, ט en la familia
-      let vx = 0, vz = 0;
-      for (let m = 0; m < members.length; m++) {
-        const tf = terminalFamily(members[m]);
-        const ang = FAMILY_BASE_ANGLE[tf] ?? 0;
-        vx += Math.cos(ang);
-        vz += Math.sin(ang);
-      }
-      let theta = Math.atan2(vz, vx) + (h1 - 0.5) * 0.85;
-      if (d === 1) theta = h1 * Math.PI * 2;
-
-      // Elevación Y: familias grandes suben a las coronas polares; solitarios quedan en el cinturón ecuatorial
-      const multNorm = Math.min(1, Math.log2(members.length) / (d <= 3 ? 2.2 : d === 4 ? 3.5 : d === 5 ? 5.3 : 7.2));
-      const sign = h2 < 0.5 ? -1 : 1;
-      const phi = members.length === 1
-        ? (h3 - 0.5) * 0.14 // cinturón ecuatorial limpio para solitarios
-        : sign * (0.18 + multNorm * 1.05) + (h3 - 0.5) * 0.16;
-
-      const r = rBase + (h2 - 0.5) * (d >= 5 ? 7.5 : 3.2);
-      const cx = r * Math.cos(phi) * Math.cos(theta);
-      const cy = r * Math.sin(phi);
-      const cz = r * Math.cos(phi) * Math.sin(theta);
-
-      familyCentroids.set(dk, { cx, cy, cz, phase: h1, members });
-    }
-
-    // Asignar cada uno de los 78.498 primos
-    const familyLocalIdx = new Map();
-    const logMax = Math.log(1000000);
-
-    for (let i = 0; i < count; i++) {
-      const p = primes[i];
-      const d = digitCount(p);
-      const dk = this.db.digitKeyCache[i];
-      const fam = familyCentroids.get(dk);
-      const kIdx = familyLocalIdx.get(dk) || 0;
-      familyLocalIdx.set(dk, kIdx + 1);
-
-      // 1) Coordenada en la Recta Numérica 1D aplanada (escala logarítmica para ver de 2 a 999.983 sin aplastar las primeras cifras)
-      const x1d = ((Math.log(p) / logMax) - 0.5) * 250.0;
-      pos1D[i * 3] = x1d;
-      pos1D[i * 3 + 1] = 0.0;
-      pos1D[i * 3 + 2] = 0.0;
-
-      // 2) Coordenada 3D en Constelación de Permutaciones
-      const mLen = fam.members.length;
-      let ox = 0, oy = 0, oz = 0;
-      if (mLen > 1) {
-        // Distribuir hermanos en una micro-esfera de Fibonacci alrededor del centroide de la familia
-        const localR = Math.min(4.6, 0.55 + Math.cbrt(mLen) * 0.58);
-        const golden = Math.PI * (3 - Math.sqrt(5));
-        const yNorm = mLen === 2 ? (kIdx === 0 ? -0.6 : 0.6) : 1 - (kIdx / (mLen - 1)) * 2;
-        const radAtY = Math.sqrt(Math.max(0, 1 - yNorm * yNorm));
-        const ang = golden * kIdx;
-        ox = Math.cos(ang) * radAtY * localR;
-        oy = yNorm * localR;
-        oz = Math.sin(ang) * radAtY * localR;
-      }
-      posConst[i * 3] = fam.cx + ox;
-      posConst[i * 3 + 1] = fam.cy + oy;
-      posConst[i * 3 + 2] = fam.cz + oz;
-
-      // 3) Coordenada 3D en la Torre de 9 Arquetipos (Mispar Katán 1..9 × 6 octavas)
-      // Muestra los 3 cañones vacíos en 3, 6 y 9!
-      const mk = misparKatan(p); // 1..9
-      const colAngle = ((mk - 1) / 9) * Math.PI * 2;
-      const withinOctave = (Math.log10(p) - (d - 1)); // 0..1 dentro de la cifra
-      const jitter = (hashString01(String(p), 97) - 0.5) * 0.22;
-      const towerRadius = 18.0 + d * 8.5;
-      const towerY = -58.0 + ((d - 1) + withinOctave) * 21.0;
-      posTower[i * 3] = Math.cos(colAngle + jitter) * towerRadius;
-      posTower[i * 3 + 1] = towerY;
-      posTower[i * 3 + 2] = Math.sin(colAngle + jitter) * towerRadius;
-
-      // Color y tamaño
-      const isSol = this.db.isSolitaire[i] === 1;
-      const isBridge = this.db.hasTBridge[i] === 1;
-      const tf = terminalFamily(p);
-      let col = FAMILY_COLORS[tf] || FAMILY_COLORS["א"];
-      if (isSol && d >= 3) {
-        col = SOLITAIRE_COLOR;
-      } else if (isBridge) {
-        col = col.clone().lerp(BRIDGE_COLOR, 0.45);
-      }
-
-      colors[i * 3] = col.r;
-      colors[i * 3 + 1] = col.g;
-      colors[i * 3 + 2] = col.b;
-
-      sizes[i] = d <= 2 ? 4.4 : d === 3 ? 3.2 : d === 4 ? 2.3 : d === 5 ? 1.55 : 1.05;
-      if (isSol && d >= 3) sizes[i] *= 1.45;
-      if (isBridge) sizes[i] *= 1.25;
-
-      digitsArr[i] = d;
-      phases[i] = fam.phase;
-      flags[i] = (isSol ? 1 : 0) + (isBridge ? 2 : 0);
-    }
-
-    this.pos1D = pos1D;
-    this.posConstellation = posConst;
-    this.posTower = posTower;
-
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(pos1D, 3));
-    geo.setAttribute("aPosConstellation", new THREE.BufferAttribute(posConst, 3));
-    geo.setAttribute("aPosTower", new THREE.BufferAttribute(posTower, 3));
-    geo.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
-    geo.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
-    geo.setAttribute("aDigits", new THREE.BufferAttribute(digitsArr, 1));
-    geo.setAttribute("aPhase", new THREE.BufferAttribute(phases, 1));
-    geo.setAttribute("aFlags", new THREE.BufferAttribute(flags, 1));
-
+  buildBaseMaterial() {
     this.material = new THREE.ShaderMaterial({
       vertexShader: VERTEX_SHADER,
       fragmentShader: FRAGMENT_SHADER,
@@ -351,50 +141,199 @@ export class Planetarium4D {
       uniforms: {
         uUnflatten: { value: 0.0 },
         uTopology: { value: 0.0 },
-        uTime: { value: 0.0 },
-        uMaxDigits: { value: 5.0 }, // 1-5 cifras por defecto (9.592 primos), subible a 6 (78.498) con 1 clic
-        uFilterMode: { value: 0.0 },
         uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
       }
     });
 
-    this.pointsMesh = new THREE.Points(geo, this.material);
-    this.pointsMesh.frustumCulled = false;
-    this.scene.add(this.pointsMesh);
+    // Caja guía sutil del cubo real 130x130x130 y eje de la recta 1D
+    const lineGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-120, 0, 0),
+      new THREE.Vector3(120, 0, 0)
+    ]);
+    this.numberLineGuide = new THREE.Line(
+      lineGeo,
+      new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.7 })
+    );
+    this.scene.add(this.numberLineGuide);
+
+    const boxEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(130, 130, 130));
+    this.cubeWireframe = new THREE.LineSegments(
+      boxEdges,
+      new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.45 })
+    );
+    this.cubeWireframe.visible = false;
+    this.scene.add(this.cubeWireframe);
   }
 
-  getCurrentPrimePosition(idx) {
+  // Construye coordenadas 100% EXACTAS (cero números aleatorios) para 1..6 cifras desde PrimeCosmosDB
+  rebuildLocalScale(maxDigits, filterMode = this.filterMode) {
+    this.currentDigits = maxDigits;
+    this.filterMode = filterMode;
+    const maxVal = SCALE_MAX_VAL[maxDigits] || 100000;
+    const primes = this.db.primes;
+
+    const selectedIndices = [];
+    let maxFam = 1;
+    for (let i = 0; i < primes.length; i++) {
+      const p = primes[i];
+      if (p >= maxVal) break;
+      if (filterMode === 1 && !this.db.isSolitaire[i]) continue;
+      if (filterMode === 2 && !this.db.hasTBridge[i]) continue;
+      selectedIndices.push(i);
+      if (this.db.familySize[i] > maxFam) maxFam = this.db.familySize[i];
+    }
+
+    const count = selectedIndices.length;
+    const pos1D = new Float32Array(count * 3);
+    const posCube = new Float32Array(count * 3);
+    const posNine = new Float32Array(count * 3);
+    const colors = new Float32Array(count * 3);
+    const sizes = new Float32Array(count);
+    const activePrimes = new Uint32Array(count);
+
+    for (let k = 0; k < count; k++) {
+      const idx = selectedIndices[k];
+      const p = primes[idx];
+      const d = digitCount(p);
+      const famSize = this.db.familySize[idx];
+      activePrimes[k] = p;
+
+      // 1) Recta 1D Lineal Real: distancia proporcional exacta al valor p
+      pos1D[k * 3] = ((p / maxVal) - 0.5) * 240.0;
+      pos1D[k * 3 + 1] = 0.0;
+      pos1D[k * 3 + 2] = 0.0;
+
+      // 2) Cubo Real de Guematría (CERO azar, CERO esfera inventada)
+      if (maxDigits <= 3) {
+        // Grilla exacta 10×10×10: X = Unidades (0..9), Y = Decenas (0..9), Z = Centenas (0..9)
+        const u = p % 10;
+        const dec = Math.floor(p / 10) % 10;
+        const cen = Math.floor(p / 100) % 10;
+        posCube[k * 3] = ((u / 9.0) - 0.5) * 120.0;
+        posCube[k * 3 + 1] = ((dec / 9.0) - 0.5) * 120.0;
+        posCube[k * 3 + 2] = ((cen / 9.0) - 0.5) * 120.0;
+      } else {
+        // 4..6 cifras: X = Bloque Unidades (0..999), Z = Bloque Miles ׳ (0..999), Y = Cantidad exacta de primos hermanos!
+        const uBlock = p % 1000;
+        const kBlock = Math.floor(p / 1000);
+        const maxK = Math.max(1, (maxVal / 1000) - 1);
+        posCube[k * 3] = ((uBlock / 999.0) - 0.5) * 130.0;
+        posCube[k * 3 + 1] = (((famSize - 1) / Math.max(1, maxFam - 1)) - 0.5) * 115.0;
+        posCube[k * 3 + 2] = ((kBlock / maxK) - 0.5) * 130.0;
+      }
+
+      // 3) Las 9 Hojas Reales del Alef-Bet (Mispar Katán 1..9 exacto: CERO jitter, CERO cuadrados truchos!)
+      const mk = misparKatan(p); // 1..9
+      const angle = ((mk - 1) / 9.0) * Math.PI * 2.0;
+      const rad = 8.0 + Math.cbrt(p / maxVal) * 96.0;
+      const height = (((famSize - 1) / Math.max(1, maxFam - 1)) - 0.45) * 105.0;
+
+      posNine[k * 3] = Math.cos(angle) * rad;
+      posNine[k * 3 + 1] = height;
+      posNine[k * 3 + 2] = Math.sin(angle) * rad;
+
+      const isSol = this.db.isSolitaire[idx] === 1;
+      const isBridge = this.db.hasTBridge[idx] === 1;
+      const tf = terminalFamily(p);
+      let col = FAMILY_COLORS[tf] || FAMILY_COLORS["א"];
+      if (isSol && d >= 3) col = SOLITAIRE_COLOR;
+      else if (isBridge) col = col.clone().lerp(BRIDGE_COLOR, 0.45);
+
+      colors[k * 3] = col.r;
+      colors[k * 3 + 1] = col.g;
+      colors[k * 3 + 2] = col.b;
+
+      sizes[k] = maxDigits <= 3 ? 4.5 : maxDigits === 4 ? 2.8 : maxDigits === 5 ? 1.8 : 1.1;
+      if (isSol && d >= 3) sizes[k] *= 1.4;
+    }
+
+    this.uploadBuffers(pos1D, posCube, posNine, colors, sizes, activePrimes);
+    return count;
+  }
+
+  // Sube buffers precalculados por primes9dWorker.js (7, 8 y 9 cifras desde archivo de disco)
+  uploadWorkerBuffers(payload) {
+    this.currentDigits = payload.digits;
+    this.uploadBuffers(
+      payload.pos1D,
+      payload.posCube,
+      payload.posNine,
+      payload.colors,
+      payload.sizes,
+      payload.primes
+    );
+  }
+
+  uploadBuffers(pos1D, posCube, posNine, colors, sizes, activePrimes) {
+    this.pos1D = pos1D;
+    this.posCube = posCube;
+    this.posNine = posNine;
+    this.activePrimes = activePrimes;
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos1D, 3));
+    geo.setAttribute("aPosCube", new THREE.BufferAttribute(posCube, 3));
+    geo.setAttribute("aPosNine", new THREE.BufferAttribute(posNine, 3));
+    geo.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
+    geo.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
+
+    if (this.pointsMesh) {
+      this.pointsMesh.geometry.dispose();
+      this.pointsMesh.geometry = geo;
+    } else {
+      this.pointsMesh = new THREE.Points(geo, this.material);
+      this.pointsMesh.frustumCulled = false;
+      this.scene.add(this.pointsMesh);
+    }
+  }
+
+  getCurrentPointPosition(k) {
     const t = THREE.MathUtils.smoothstep(this.unflattenCurrent, 0, 1);
-    const x1 = this.pos1D[idx * 3];
-    const y1 = this.pos1D[idx * 3 + 1];
-    const z1 = this.pos1D[idx * 3 + 2];
+    const x1 = this.pos1D[k * 3];
+    const y1 = this.pos1D[k * 3 + 1];
+    const z1 = this.pos1D[k * 3 + 2];
 
-    const xc = this.posConstellation[idx * 3];
-    const yc = this.posConstellation[idx * 3 + 1];
-    const zc = this.posConstellation[idx * 3 + 2];
+    const xc = this.posCube[k * 3];
+    const yc = this.posCube[k * 3 + 1];
+    const zc = this.posCube[k * 3 + 2];
 
-    const xt = this.posTower[idx * 3];
-    const yt = this.posTower[idx * 3 + 1];
-    const zt = this.posTower[idx * 3 + 2];
+    const xn = this.posNine[k * 3];
+    const yn = this.posNine[k * 3 + 1];
+    const zn = this.posNine[k * 3 + 2];
 
-    const tx = THREE.MathUtils.lerp(xc, xt, this.topologyCurrent);
-    const ty = THREE.MathUtils.lerp(yc, yt, this.topologyCurrent);
-    const tz = THREE.MathUtils.lerp(zc, zt, this.topologyCurrent);
+    const tx = THREE.MathUtils.lerp(xc, xn, this.topologyCurrent);
+    const ty = THREE.MathUtils.lerp(yc, yn, this.topologyCurrent);
+    const tz = THREE.MathUtils.lerp(zc, zn, this.topologyCurrent);
 
-    const v = new THREE.Vector3(
+    return new THREE.Vector3(
       THREE.MathUtils.lerp(x1, tx, t),
       THREE.MathUtils.lerp(y1, ty, t),
       THREE.MathUtils.lerp(z1, tz, t)
     );
-    if (this.pointsMesh && this.pointsMesh.rotation.y !== 0) {
-      v.applyAxisAngle(new THREE.Vector3(0, 1, 0), this.pointsMesh.rotation.y);
-    }
-    return v;
   }
 
-  // Construye el holograma 3D detallado de una constelación seleccionada (cubos 7/8, cuartetos, puentes ת, etc.)
+  // Coordenada exacta 3D para centrar un primo inspeccionado (incluso de 7..9 cifras)
+  computeExact3DPoint(p) {
+    const maxVal = SCALE_MAX_VAL[Math.max(this.currentDigits, digitCount(p))] || 1000000000;
+    if (this.topologyTarget > 0.5) {
+      const mk = misparKatan(p);
+      const angle = ((mk - 1) / 9.0) * Math.PI * 2.0;
+      const rad = 8.0 + Math.cbrt(p / maxVal) * 96.0;
+      const y = ((p / maxVal) - 0.5) * 90.0;
+      return new THREE.Vector3(Math.cos(angle) * rad, y, Math.sin(angle) * rad);
+    }
+    const uBlock = p % 1000;
+    const kBlock = Math.floor(p / 1000) % 1000;
+    const mBlock = Math.floor(p / 1000000);
+    const maxM = Math.max(1, maxVal / 1000000);
+    return new THREE.Vector3(
+      ((uBlock / 999.0) - 0.5) * 130.0,
+      mBlock > 0 ? ((mBlock / maxM) - 0.5) * 130.0 : 0,
+      ((kBlock / 999.0) - 0.5) * 130.0
+    );
+  }
+
   focusConstellation(spec) {
-    // Limpiar rig anterior
     while (this.rigGroup.children.length > 0) {
       const ch = this.rigGroup.children[0];
       if (ch.geometry) ch.geometry.dispose();
@@ -403,32 +342,13 @@ export class Planetarium4D {
     }
     this.labelsContainer.innerHTML = "";
     this.rigNodes = [];
-    this.activeStepIdx = -1;
 
     if (!spec || (!spec.primes?.length && !spec.anchorNumber)) return;
 
-    // Determinar centro del holograma cerca del primer primo en el espacio 3D actual (o en el origen si está plano)
-    let center = new THREE.Vector3(0, 14, 0);
-    const firstP = spec.primes?.[0];
-    if (firstP && this.db.primeToIdx.has(firstP)) {
-      const pIdx = this.db.primeToIdx.get(firstP);
-      if (this.unflattenTarget < 0.25) {
-        this.setUnflatten(1.0);
-      }
-      const rawPos = new THREE.Vector3(
-        this.posConstellation[pIdx * 3],
-        this.posConstellation[pIdx * 3 + 1],
-        this.posConstellation[pIdx * 3 + 2]
-      );
-      const rawTower = new THREE.Vector3(
-        this.posTower[pIdx * 3],
-        this.posTower[pIdx * 3 + 1],
-        this.posTower[pIdx * 3 + 2]
-      );
-      center = rawPos.lerp(rawTower, this.topologyTarget);
-    }
+    const firstP = spec.primes?.[0] || spec.anchorNumber;
+    if (this.unflattenTarget < 0.25) this.setUnflatten(1.0);
+    const center = this.computeExact3DPoint(firstP);
 
-    // Armar lista de nodos del holograma (primos + vértices rotos compuestos)
     const items = [];
     const baseDigitKey = spec.primes?.length ? String(spec.primes[0]).split("").sort().join("") : "";
 
@@ -453,7 +373,6 @@ export class Planetarium4D {
         factors: gap.factors
       });
     }
-
     if (items.length === 0 && spec.anchorNumber) {
       items.push({
         number: spec.anchorNumber,
@@ -465,16 +384,12 @@ export class Planetarium4D {
       });
     }
 
-    // Geometría sagrada local según cantidad de vértices:
-    // 8 nodos (ej. Cubo 7/8 + 1 roto) -> Cubo 3D real!
-    // 4 nodos (ej. Cuarteto 2x2) -> Cuadrado / Tetraedro!
-    // 12 nodos (ej. Puente ת de 12 primos) -> Doble hexágono entrelazado!
     const n = items.length;
     const scale = n <= 4 ? 5.2 : n === 8 ? 5.8 : 7.8;
     const localPositions = [];
 
     if (n === 8) {
-      // Al ordenar ascendentemente los 8 números del cubo CDU׳CDU, el índice 0..7 coincide con los 3 bits (centena, decena, unidad)!
+      // Orden binario exacto de las 3 parejas intercambiadas (cubo 2x2x2 real)
       items.sort((a, b) => a.number - b.number);
       for (let idx = 0; idx < 8; idx++) {
         const bx = (idx & 1) ? 1 : -1;
@@ -483,26 +398,21 @@ export class Planetarium4D {
         localPositions.push(new THREE.Vector3(bx * scale * 0.65, by * scale * 0.65, bz * scale * 0.65));
       }
     } else if (n === 4) {
-      const sq = [[-1, 0, -1], [1, 0, -1], [1, 0, 1], [-1, 0, 1]];
+      // Cuadrado exacto 2x2 de las 2 parejas intercambiadas
+      items.sort((a, b) => a.number - b.number);
+      const sq = [[-1, 0, -1], [1, 0, -1], [-1, 0, 1], [1, 0, 1]];
       sq.forEach(([x, y, z]) => localPositions.push(new THREE.Vector3(x * scale * 0.7, y, z * scale * 0.7)));
-    } else if (n === 12) {
-      for (let i = 0; i < 12; i++) {
-        const ring = i < 6 ? 0 : 1;
-        const ang = ((i % 6) / 6) * Math.PI * 2 + ring * (Math.PI / 6);
-        const y = ring === 0 ? -2.6 : 2.6;
-        localPositions.push(new THREE.Vector3(Math.cos(ang) * scale, y, Math.sin(ang) * scale));
-      }
     } else if (n === 1) {
       localPositions.push(new THREE.Vector3(0, 0, 0));
     } else {
+      // Anillo plano ordenado secuencialmente por orden temporal ascendente (sin ondas arbitrarias)
+      items.sort((a, b) => a.number - b.number);
       for (let i = 0; i < n; i++) {
         const ang = (i / n) * Math.PI * 2;
-        const y = Math.sin(ang * 2) * (n > 6 ? 2.2 : 0.8);
-        localPositions.push(new THREE.Vector3(Math.cos(ang) * scale, y, Math.sin(ang) * scale));
+        localPositions.push(new THREE.Vector3(Math.cos(ang) * scale, 0, Math.sin(ang) * scale));
       }
     }
 
-    // Crear esferas/cubos y etiquetas flotantes nítidas
     const sphereGeo = new THREE.SphereGeometry(0.62, 24, 24);
     const brokenGeo = new THREE.BoxGeometry(1.15, 1.15, 1.15);
 
@@ -510,15 +420,11 @@ export class Planetarium4D {
       const pos = center.clone().add(localPositions[idx]);
       let mesh;
       if (item.isPrime) {
-        const baseCol = item.isBridge
-          ? BRIDGE_COLOR
-          : (FAMILY_COLORS[item.terminal] || FAMILY_COLORS["א"]);
-        const mat = new THREE.MeshBasicMaterial({ color: baseCol });
-        mesh = new THREE.Mesh(sphereGeo, mat);
+        const baseCol = item.isBridge ? BRIDGE_COLOR : (FAMILY_COLORS[item.terminal] || FAMILY_COLORS["א"]);
+        mesh = new THREE.Mesh(sphereGeo, new THREE.MeshBasicMaterial({ color: baseCol }));
       } else {
-        const edges = new THREE.EdgesGeometry(brokenGeo);
         mesh = new THREE.LineSegments(
-          edges,
+          new THREE.EdgesGeometry(brokenGeo),
           new THREE.LineBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.95 })
         );
       }
@@ -530,8 +436,8 @@ export class Planetarium4D {
       el.className = `holo-label ${item.isPrime ? (item.isBridge ? "is-bridge" : "is-prime") : "is-broken"}`;
       el.innerHTML = `<span class="heb" dir="rtl">${item.gematria}</span><span class="num">${item.number.toLocaleString("es-ES")}</span>`;
       el.title = item.isPrime
-        ? `${item.number} (${item.gematria} / ${item.gematriaSofit})`
-        : `Hueco compuesto ${item.number}: ${item.factors || ""}`;
+        ? `${item.number} (${item.gematria})`
+        : `Compuesto ${item.number}: ${item.factors || ""}`;
       el.addEventListener("click", (ev) => {
         ev.stopPropagation();
         if (this.onPrimePicked) this.onPrimePicked(item.number);
@@ -541,13 +447,11 @@ export class Planetarium4D {
       this.rigNodes.push({ mesh, labelEl: el, data: item, pos });
     });
 
-    // Conectar aristas: doradas para permutaciones decimales, magenta eléctrico para Puentes Ocultos de la ת!
     const stdPoints = [];
     const bridgePoints = [];
     const brokenPoints = [];
 
     if (n === 8) {
-      // Aristas exactas de un cubo 3D (difieren en 1 bit)
       for (let i = 0; i < 8; i++) {
         for (let bit = 0; bit < 3; bit++) {
           const j = i ^ (1 << bit);
@@ -557,21 +461,23 @@ export class Planetarium4D {
           }
         }
       }
+    } else if (n === 4) {
+      const edges4 = [[0, 1], [0, 2], [1, 3], [2, 3]];
+      for (const [i, j] of edges4) {
+        stdPoints.push(this.rigNodes[i].pos, this.rigNodes[j].pos);
+      }
     } else {
       for (let i = 0; i < n; i++) {
         for (let j = i + 1; j < n; j++) {
-          if (n > 10 && j - i > 2 && !(i === 0 && j === n - 1) && Math.abs(j - i) !== 6) continue;
           const a = items[i];
           const b = items[j];
+          const sameDec = String(a.number).split("").sort().join("") === String(b.number).split("").sort().join("");
           if (!a.isPrime || !b.isPrime) {
-            brokenPoints.push(this.rigNodes[i].pos, this.rigNodes[j].pos);
-          } else {
-            const sameDec = String(a.number).split("").sort().join("") === String(b.number).split("").sort().join("");
-            if (!sameDec) {
-              bridgePoints.push(this.rigNodes[i].pos, this.rigNodes[j].pos);
-            } else {
-              stdPoints.push(this.rigNodes[i].pos, this.rigNodes[j].pos);
-            }
+            if (j === i + 1) brokenPoints.push(this.rigNodes[i].pos, this.rigNodes[j].pos);
+          } else if (!sameDec) {
+            bridgePoints.push(this.rigNodes[i].pos, this.rigNodes[j].pos);
+          } else if (j === i + 1 || (i === 0 && j === n - 1)) {
+            stdPoints.push(this.rigNodes[i].pos, this.rigNodes[j].pos);
           }
         }
       }
@@ -584,42 +490,30 @@ export class Planetarium4D {
       this.rigGroup.add(new THREE.LineSegments(g, m));
     };
 
-    addLines(stdPoints, 0xfbbf24, 0.45);
+    addLines(stdPoints, 0xfbbf24, 0.5);
     addLines(bridgePoints, 0xf472b6, 0.85);
-    addLines(brokenPoints, 0xf43f5e, 0.4);
+    addLines(brokenPoints, 0xf43f5e, 0.45);
 
-    // Orbe cursor del Tiempo (viaja entre las permutaciones)
-    const orbGeo = new THREE.SphereGeometry(0.95, 24, 24);
-    const orbMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      transparent: true,
-      opacity: 0.9
-    });
-    this.timeOrb = new THREE.Mesh(orbGeo, orbMat);
+    this.timeOrb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.95, 24, 24),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.92 })
+    );
     this.timeOrb.position.copy(this.rigNodes[0].pos);
     this.rigGroup.add(this.timeOrb);
 
-    // Volar suavemente la cámara hacia la constelación
-    const dir = center.clone().normalize();
-    if (dir.lengthSq() < 0.01) dir.set(0, 0.3, 1).normalize();
-    const camOffset = dir.multiplyScalar(scale * 3.3 + 10).add(new THREE.Vector3(0, scale * 1.15, 0));
+    const camOffset = new THREE.Vector3(scale * 2.4, scale * 1.6, scale * 3.1 + 8);
     this.flyTo(center, center.clone().add(camOffset));
   }
 
   highlightRigStep(stepIdx) {
-    if (!this.rigNodes.length) return;
+    if (!this.rigNodes.length) return null;
     const idx = ((stepIdx % this.rigNodes.length) + this.rigNodes.length) % this.rigNodes.length;
-    this.activeStepIdx = idx;
-
     this.rigNodes.forEach((node, i) => {
       const active = i === idx;
       node.labelEl.classList.toggle("is-active", active);
       node.mesh.scale.setScalar(active ? 1.75 : 1.0);
     });
-
-    if (this.timeOrb) {
-      this.timeOrb.position.copy(this.rigNodes[idx].pos);
-    }
+    if (this.timeOrb) this.timeOrb.position.copy(this.rigNodes[idx].pos);
     return this.rigNodes[idx].data;
   }
 
@@ -639,28 +533,21 @@ export class Planetarium4D {
       this.rigGroup.remove(this.rigGroup.children[0]);
     }
     this.rigNodes = [];
-    const dist = this.unflattenTarget < 0.2 ? 155 : 185;
-    this.flyTo(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 42, dist));
+    const dist = this.unflattenTarget < 0.2 ? 165 : 210;
+    this.flyTo(new THREE.Vector3(0, 0, 0), new THREE.Vector3(38, 52, dist));
   }
 
   setUnflatten(val) {
     this.unflattenTarget = THREE.MathUtils.clamp(val, 0, 1);
-    this.towerGuides.visible = this.unflattenTarget > 0.15;
+    this.cubeWireframe.visible = this.unflattenTarget > 0.15 && this.topologyTarget < 0.5;
     if (this.numberLineGuide) {
-      this.numberLineGuide.material.opacity = Math.max(0.08, 0.65 * (1 - this.unflattenTarget));
+      this.numberLineGuide.material.opacity = Math.max(0.1, 0.7 * (1 - this.unflattenTarget));
     }
   }
 
   setTopology(val) {
     this.topologyTarget = val;
-  }
-
-  setMaxDigits(d) {
-    this.material.uniforms.uMaxDigits.value = d;
-  }
-
-  setFilterMode(mode) {
-    this.material.uniforms.uFilterMode.value = mode;
+    this.cubeWireframe.visible = this.unflattenTarget > 0.15 && val < 0.5;
   }
 
   setTimePlaying(playing) {
@@ -682,7 +569,8 @@ export class Planetarium4D {
     this.canvas.addEventListener("pointerup", (e) => {
       const dx = e.clientX - this.pointerDownPos.x;
       const dy = e.clientY - this.pointerDownPos.y;
-      if (dx * dx + dy * dy > 25) return; // Fue arrastre de cámara, no clic
+      if (dx * dx + dy * dy > 25) return;
+      if (!this.activePrimes) return;
 
       const rect = this.canvas.getBoundingClientRect();
       const mouse = new THREE.Vector2(
@@ -691,32 +579,22 @@ export class Planetarium4D {
       );
       this.raycaster.setFromCamera(mouse, this.camera);
 
-      // Buscar el primo visible más cercano al rayo
-      const maxD = this.material.uniforms.uMaxDigits.value;
-      const fMode = this.material.uniforms.uFilterMode.value;
-      const primes = this.db.primes;
-
       let bestPrime = null;
-      let bestDistSq = 2.6; // umbral en unidades 3D
+      let bestDistSq = 3.0;
       const ray = this.raycaster.ray;
       const tmp = new THREE.Vector3();
+      const len = this.activePrimes.length;
+      // Paso adaptativo solo si hay > 300k puntos para que el clic sea instantáneo
+      const pickStep = len > 400000 ? 3 : 1;
 
-      for (let i = 0; i < primes.length; i++) {
-        const p = primes[i];
-        const d = digitCount(p);
-        if (d > maxD) break; // primes están ordenados!
-        if (fMode === 1 && !this.db.isSolitaire[i]) continue;
-        if (fMode === 2 && !this.db.hasTBridge[i]) continue;
-
-        const pos = this.getCurrentPrimePosition(i);
-        // Solo puntos delante de la cámara
+      for (let k = 0; k < len; k += pickStep) {
+        const pos = this.getCurrentPointPosition(k);
         tmp.copy(pos).sub(ray.origin);
         if (tmp.dot(ray.direction) <= 0) continue;
-
         const dSq = ray.distanceSqToPoint(pos);
         if (dSq < bestDistSq) {
           bestDistSq = dSq;
-          bestPrime = p;
+          bestPrime = this.activePrimes[k];
         }
       }
 
@@ -749,19 +627,8 @@ export class Planetarium4D {
     this.unflattenCurrent += (this.unflattenTarget - this.unflattenCurrent) * Math.min(1, dt * 4.2);
     this.topologyCurrent += (this.topologyTarget - this.topologyCurrent) * Math.min(1, dt * 4.0);
 
-    if (this.timePlaying) {
-      this.simTime += dt;
-      // Leve rotación 4D cósmica cuando está desaplanado y sin animación de cámara activa
-      if (this.unflattenCurrent > 0.4 && !this.camAnim && this.rigNodes.length === 0) {
-        this.pointsMesh.rotation.y += dt * 0.045;
-      } else {
-        this.pointsMesh.rotation.y *= (1 - Math.min(1, dt * 5));
-      }
-    }
-
     this.material.uniforms.uUnflatten.value = this.unflattenCurrent;
     this.material.uniforms.uTopology.value = this.topologyCurrent;
-    this.material.uniforms.uTime.value = this.simTime;
 
     if (this.camAnim) {
       this.camAnim.progress = Math.min(1, this.camAnim.progress + dt * 1.65);

@@ -1,6 +1,7 @@
-// gematria.js — Motor matemático y de Guematría para los 78.498 primos (1 a 6 cifras)
+// gematria.js — Motor matemático y de Guematría de 1 a 9 cifras (hasta 999.999.999 · Cero aproximaciones)
 
-export const MAX_N = 1000000;
+export const INITIAL_MAX_N = 1000000; // Carga instantánea 1..6 cifras (78.498 primos, que además factorizan hasta 12 cifras!)
+export const MAX_9D = 999999999;
 
 const U_MAP = { 1: "א", 2: "ב", 3: "ג", 4: "ד", 5: "ה", 6: "ו", 7: "ז", 8: "ח", 9: "ט" };
 const T_MAP = { 10: "י", 20: "כ", 30: "ל", 40: "מ", 50: "נ", 60: "ס", 70: "ע", 80: "פ", 90: "צ" };
@@ -12,11 +13,6 @@ export const VAL_STD = {
   "י": 10, "כ": 20, "ך": 20, "ל": 30, "מ": 40, "ם": 40, "נ": 50, "ן": 50,
   "ס": 60, "ע": 70, "פ": 80, "ף": 80, "צ": 90, "ץ": 90,
   "ק": 100, "ר": 200, "ש": 300, "ת": 400
-};
-
-export const VAL_SOF = {
-  ...VAL_STD,
-  "ך": 500, "ם": 600, "ן": 700, "ף": 800, "ץ": 900
 };
 
 export const ALEFBET_KEYS = [
@@ -67,15 +63,27 @@ function sub1000ToHeb(rem, sofit = false) {
   return out;
 }
 
+// Soporta de 1 a 9 cifras exactas: Millones (״) · Miles (׳) · Unidades
 export function toGematria(n, sofit = false) {
   n = Math.floor(Math.abs(n));
   if (n === 0) return "0";
-  if (n >= 1000) {
-    const hi = Math.floor(n / 1000);
-    const lo = n % 1000;
-    return sub1000ToHeb(hi, sofit) + "׳" + sub1000ToHeb(lo, sofit);
+  const millions = Math.floor(n / 1000000);
+  const thousands = Math.floor((n % 1000000) / 1000);
+  const units = n % 1000;
+
+  let res = "";
+  if (millions > 0) {
+    res += sub1000ToHeb(millions, sofit) + "״";
   }
-  return sub1000ToHeb(n, sofit);
+  if (thousands > 0) {
+    res += sub1000ToHeb(thousands, sofit) + "׳";
+  } else if (millions > 0 && units > 0) {
+    // Ej: 101.000.001 -> קא״א (sin bloque de miles si miles == 0)
+  }
+  if (units > 0) {
+    res += sub1000ToHeb(units, sofit);
+  }
+  return res;
 }
 
 export function digitPermKey(n) {
@@ -97,7 +105,10 @@ export function digitCount(n) {
   if (n < 1000) return 3;
   if (n < 10000) return 4;
   if (n < 100000) return 5;
-  return 6;
+  if (n < 1000000) return 6;
+  if (n < 10000000) return 7;
+  if (n < 100000000) return 8;
+  return 9;
 }
 
 export function terminalFamily(n) {
@@ -111,56 +122,69 @@ export function terminalFamily(n) {
   return String(r);
 }
 
+function sumHebPart(str) {
+  let s = 0;
+  for (const ch of str) {
+    if (VAL_STD[ch]) s += VAL_STD[ch];
+  }
+  return s;
+}
+
 export function parseUserQuery(raw) {
   const cleaned = raw.trim();
   if (!cleaned) return null;
 
-  // Check if numeric (allows dots/commas/spaces like 347.969 or 347,969)
   if (/^[\d.,\s]+$/.test(cleaned)) {
     const num = parseInt(cleaned.replace(/[.,\s]/g, ""), 10);
     if (!Number.isFinite(num) || num < 1) return null;
     return {
       type: "number",
-      value: Math.min(num, 999999),
+      value: Math.min(num, MAX_9D),
       hebrewInput: null
     };
   }
 
-  // Otherwise check Hebrew characters
-  const normGeresh = cleaned.replace(/['’]/g, "׳");
-  if (normGeresh.includes("׳")) {
-    const [hiPart, loPart] = normGeresh.split("׳");
-    let hiSum = 0;
-    let loSum = 0;
-    for (const ch of hiPart) if (VAL_STD[ch]) hiSum += VAL_STD[ch];
-    for (const ch of loPart) if (VAL_STD[ch]) loSum += VAL_STD[ch];
-    const total = hiSum * 1000 + loSum;
+  const norm = cleaned.replace(/"/g, "״").replace(/['’]/g, "׳");
+  if (norm.includes("״") || norm.includes("׳")) {
+    let rest = norm;
+    let mil = 0;
+    let tho = 0;
+    if (rest.includes("״")) {
+      const parts = rest.split("״");
+      mil = sumHebPart(parts[0]);
+      rest = parts.slice(1).join("");
+    }
+    if (rest.includes("׳")) {
+      const parts = rest.split("׳");
+      tho = sumHebPart(parts[0]);
+      rest = parts.slice(1).join("");
+    }
+    const uni = sumHebPart(rest);
+    const total = mil * 1000000 + tho * 1000 + uni;
     if (total > 0) {
-      return { type: "hebrew", value: Math.min(total, 999999), hebrewInput: normGeresh };
+      return { type: "hebrew", value: Math.min(total, MAX_9D), hebrewInput: norm };
     }
   }
 
-  let sum = 0;
   let letters = "";
-  for (const ch of normGeresh) {
+  let sum = 0;
+  for (const ch of norm) {
     if (VAL_STD[ch]) {
       sum += VAL_STD[ch];
       letters += ch;
     }
   }
   if (sum > 0) {
-    return { type: "hebrew", value: Math.min(sum, 999999), hebrewInput: letters };
+    return { type: "hebrew", value: Math.min(sum, MAX_9D), hebrewInput: letters };
   }
   return null;
 }
 
-// Generate unique temporal permutations (Tzerufim) of a Hebrew string
 export function generateTzerufim(hebStr, maxResults = 24) {
   const clean = hebStr.replace(/[׳'״"\s]/g, "");
   const chars = Array.from(clean);
   if (chars.length <= 1) return [clean];
 
-  // For up to 4 letters (24 perms), generate exact permutations; for longer, deterministic cycle shifts & swaps
   const seen = new Set();
   const results = [];
 
@@ -169,10 +193,7 @@ export function generateTzerufim(hebStr, maxResults = 24) {
       if (results.length >= maxResults) return;
       if (path.length === chars.length) {
         const s = path.join("");
-        if (!seen.has(s)) {
-          seen.add(s);
-          results.push(s);
-        }
+        if (!seen.has(s)) { seen.add(s); results.push(s); }
         return;
       }
       for (let i = 0; i < chars.length; i++) {
@@ -186,7 +207,6 @@ export function generateTzerufim(hebStr, maxResults = 24) {
     }
     backtrack([], new Array(chars.length).fill(false));
   } else {
-    // Rotations + reversals + adjacent transpositions (Sefer Yetzirah wheel style)
     let cur = [...chars];
     for (let rot = 0; rot < chars.length && results.length < maxResults; rot++) {
       const s = cur.join("");
@@ -207,12 +227,11 @@ export function generateTzerufim(hebStr, maxResults = 24) {
 
 export class PrimeCosmosDB {
   constructor() {
-    this.sieve = new Uint8Array(MAX_N);
-    this.primes = [];
+    this.sieve = new Uint8Array(INITIAL_MAX_N);
+    this.primes = []; // Los 78.498 primos < 1.000.000 (que además prueban primalidad exacta hasta 10^12!)
     this.primeToIdx = new Map();
     this.byDigitPerm = new Map();
     this.byHebrewKey = new Map();
-    this.bySofitKey = new Map();
     this.gematriaCache = [];
     this.sofitCache = [];
     this.digitKeyCache = [];
@@ -227,14 +246,14 @@ export class PrimeCosmosDB {
     sieve.fill(1);
     sieve[0] = 0;
     sieve[1] = 0;
-    const lim = Math.floor(Math.sqrt(MAX_N));
+    const lim = Math.floor(Math.sqrt(INITIAL_MAX_N));
     for (let i = 2; i <= lim; i++) {
       if (sieve[i]) {
-        for (let j = i * i; j < MAX_N; j += i) sieve[j] = 0;
+        for (let j = i * i; j < INITIAL_MAX_N; j += i) sieve[j] = 0;
       }
     }
 
-    for (let n = 2; n < MAX_N; n++) {
+    for (let n = 2; n < INITIAL_MAX_N; n++) {
       if (sieve[n]) {
         const idx = this.primes.length;
         this.primes.push(n);
@@ -257,7 +276,6 @@ export class PrimeCosmosDB {
       const gf = toGematria(p, true);
       const dk = digitPermKey(p);
       const hk = digitCount(p) + ":" + hebrewLetterKey(gs);
-      const sk = digitCount(p) + ":" + hebrewLetterKey(gf);
 
       this.gematriaCache[i] = gs;
       this.sofitCache[i] = gf;
@@ -271,10 +289,6 @@ export class PrimeCosmosDB {
       let hArr = this.byHebrewKey.get(hk);
       if (!hArr) { hArr = []; this.byHebrewKey.set(hk, hArr); }
       hArr.push(p);
-
-      let sArr = this.bySofitKey.get(sk);
-      if (!sArr) { sArr = []; this.bySofitKey.set(sk, sArr); }
-      sArr.push(p);
     }
 
     for (let i = 0; i < total; i++) {
@@ -286,7 +300,6 @@ export class PrimeCosmosDB {
       this.familySize[i] = dGroup.length;
       if (dGroup.length === 1) this.isSolitaire[i] = 1;
 
-      // Has a hidden Gematria T-bridge if hGroup contains primes with a DIFFERENT digitPermKey!
       if (hGroup.length > 1) {
         for (let j = 0; j < hGroup.length; j++) {
           if (digitPermKey(hGroup[j]) !== dk) {
@@ -298,13 +311,15 @@ export class PrimeCosmosDB {
     }
   }
 
+  // Exacto para cualquier número de hasta 12 cifras (< 10^12) usando los primos < 10^6!
   isPrime(n) {
     if (n < 2) return false;
-    if (n < MAX_N) return this.sieve[n] === 1;
-    if (n % 2 === 0) return false;
+    if (n < INITIAL_MAX_N) return this.sieve[n] === 1;
     const lim = Math.floor(Math.sqrt(n));
-    for (let d = 3; d <= lim; d += 2) {
-      if (n % d === 0) return false;
+    for (let i = 0; i < this.primes.length; i++) {
+      const p = this.primes[i];
+      if (p > lim) break;
+      if (n % p === 0) return false;
     }
     return true;
   }
@@ -314,12 +329,65 @@ export class PrimeCosmosDB {
     if (n < 2) return [n];
     const factors = [];
     let x = n;
-    while (x % 2 === 0) { factors.push(2); x /= 2; }
-    for (let d = 3; d * d <= x; d += 2) {
-      while (x % d === 0) { factors.push(d); x /= d; }
+    for (let i = 0; i < this.primes.length; i++) {
+      const p = this.primes[i];
+      if (p * p > x) break;
+      while (x % p === 0) {
+        factors.push(p);
+        x = Math.floor(x / p);
+      }
     }
     if (x > 1) factors.push(x);
     return factors;
+  }
+
+  // Encuentra permutaciones primas reales para números de 7 a 9 cifras en vivo (sin aproximar ni inventar)
+  findLargePrimePermutations(n, maxFound = 40) {
+    const sorted = String(n).split("").sort();
+    const len = sorted.length;
+    const results = [];
+    let visitedPermutations = 0;
+    const MAX_VISITS = 8000; // Explora hasta 8.000 permutaciones únicas ordenadas en < 15 ms
+
+    const used = new Array(len).fill(false);
+    const path = [];
+    const self = this;
+
+    function dfs() {
+      if (results.length >= maxFound || visitedPermutations >= MAX_VISITS) return;
+      if (path.length === len) {
+        visitedPermutations++;
+        const last = path[len - 1];
+        if (last !== "1" && last !== "3" && last !== "7" && last !== "9") return;
+        const cand = parseInt(path.join(""), 10);
+        if (self.isPrime(cand)) {
+          results.push(cand);
+        }
+        return;
+      }
+      for (let i = 0; i < len; i++) {
+        if (used[i]) continue;
+        if (i > 0 && sorted[i] === sorted[i - 1] && !used[i - 1]) continue;
+        if (path.length === 0 && sorted[i] === "0") continue;
+        // Podar ramas finales pares o 5 antes de llegar al fondo
+        if (path.length === len - 1) {
+          const c = sorted[i];
+          if (c !== "1" && c !== "3" && c !== "7" && c !== "9") continue;
+        }
+        used[i] = true;
+        path.push(sorted[i]);
+        dfs();
+        path.pop();
+        used[i] = false;
+        if (results.length >= maxFound || visitedPermutations >= MAX_VISITS) return;
+      }
+    }
+
+    dfs();
+    if (this.isPrime(n) && !results.includes(n)) {
+      results.unshift(n);
+    }
+    return { siblings: results, truncated: visitedPermutations >= MAX_VISITS || results.length >= maxFound };
   }
 
   inspectNumber(n) {
@@ -330,14 +398,22 @@ export class PrimeCosmosDB {
     const dCount = digitCount(n);
     const hk = dCount + ":" + hebrewLetterKey(gs);
 
-    const digitSiblings = this.byDigitPerm.get(dk) || [];
-    const hebrewSiblings = this.byHebrewKey.get(hk) || [];
+    let digitSiblings = [];
+    let hebrewSiblings = [];
+    let hiddenBridges = [];
+    let siblingsTruncated = false;
 
-    // Hidden T-bridges: same exact Hebrew letters & digit length, but DIFFERENT decimal digits!
-    const digitSet = new Set(digitSiblings);
-    const hiddenBridges = hebrewSiblings.filter((p) => !digitSet.has(p));
+    if (n < INITIAL_MAX_N) {
+      digitSiblings = this.byDigitPerm.get(dk) || [];
+      hebrewSiblings = this.byHebrewKey.get(hk) || [];
+      const digitSet = new Set(digitSiblings);
+      hiddenBridges = hebrewSiblings.filter((p) => !digitSet.has(p));
+    } else {
+      const large = this.findLargePrimePermutations(n, 36);
+      digitSiblings = large.siblings;
+      siblingsTruncated = large.truncated;
+    }
 
-    // Also generate a sample of composite permutations of its digits so the Time Wheel can show "huecos compuestos"
     const compositeGaps = this.sampleCompositePermutations(n, 6);
 
     return {
@@ -352,6 +428,7 @@ export class PrimeCosmosDB {
       digitKey: dk,
       hebrewLetters: hebrewLetterKey(gs),
       digitSiblings,
+      siblingsTruncated,
       hebrewSiblings,
       hiddenBridges,
       compositeGaps,
@@ -361,12 +438,11 @@ export class PrimeCosmosDB {
 
   sampleCompositePermutations(n, maxGaps = 6) {
     const s = String(n);
-    if (s.length < 2 || s.length > 6) return [];
+    if (s.length < 2 || s.length > 9) return [];
     const chars = s.split("");
     const seen = new Set([n]);
     const gaps = [];
 
-    // Generate candidate odd-ending permutations that are composite
     for (let i = 0; i < chars.length && gaps.length < maxGaps; i++) {
       for (let j = i + 1; j < chars.length && gaps.length < maxGaps; j++) {
         const copy = [...chars];

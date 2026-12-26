@@ -1,26 +1,38 @@
-// app.js — Coordinador del Observatorio 4D whyNot (Espacio + Tiempo + Guematría)
+// app.js — Coordinador del Observatorio whyNot (1 a 9 Cifras · 50.847.534 primos · Cero Mentiras)
 
 import { ALEFBET_KEYS, PrimeCosmosDB, misparKatan, parseUserQuery, terminalFamily, digitCount } from "./gematria.js";
 import { HarmonicEngine } from "./audio.js";
 import { Planetarium4D } from "./planetarium.js";
 
-const DIGIT_CUMULATIVE = { 3: 168, 4: 1229, 5: 9592, 6: 78498 };
+const DIGIT_CUMULATIVE = {
+  3: 168,
+  4: 1229,
+  5: 9592,
+  6: 78498,
+  7: 664579,
+  8: 5761455,
+  9: 50847534
+};
 
 class WhyNotApp {
   constructor() {
     this.db = new PrimeCosmosDB();
     this.audio = new HarmonicEngine();
-    this.audio.setEnabled(false); // Se activa con clic explícito para respetar autoplay del navegador
+    this.audio.setEnabled(false);
     this.discoveries = null;
-    this.wordMap = new Map(); // palabra hebrea exacta -> significado
+    this.wordMap = new Map();
 
     this.planetarium = null;
-    this.activeSequence = []; // Nodos de la rueda temporal actual
+    this.worker9d = null;
+    this.activeDigits = 5;
+    this.activeFilter = 0;
+
+    this.activeSequence = [];
     this.activeTzerufim = [];
     this.seqCursor = 0;
     this.tzerufCursor = 0;
     this.stepAccumulator = 0;
-    this.tempo = 4; // pasos por bloque de tiempo
+    this.tempo = 4;
     this.timePlaying = true;
     this.selectedFeaturedId = null;
     this.guidedActive = true;
@@ -44,26 +56,29 @@ class WhyNotApp {
     const canvas = document.getElementById("cosmosCanvas");
     const labels = document.getElementById("holoLabels");
     this.planetarium = new Planetarium4D(canvas, labels, this.db, (pickedNumber) => {
-      this.inspectValue(pickedNumber, null, null);
+      this.inspectValue(pickedNumber, null, null, true);
     });
 
     document.getElementById("statusCounter").textContent =
-      `78.498 primos indexados en ${elapsed} ms · 4.515 familias · 1 a 6 cifras`;
+      `Base rápida lista en ${elapsed} ms (78.498 primos) · Archivo de 9 cifras (50.847.534 primos) listo en disco`;
 
     this.renderFeaturedList();
     this.renderAlefBetKeyboard();
     this.renderTowerTable();
     this.bindUI();
     this.initGuidedTour();
+    this.updateAxesFormulaText();
 
-    // Mostrar inicialmente el hallazgo de bienvenida (97 = זמן Tiempo / Espejos 2 cifras) sin forzar aún el desaplanado
-    this.inspectValue(97, "זמן", "Arrancas viendo la recta numérica 1D aplanada. Pulsa «✦ Desaplanar la Recta» arriba o elige cualquier constelación a la izquierda para desplegar el espacio-tiempo.");
+    this.inspectValue(
+      97,
+      "זמן",
+      "Cero posiciones inventadas: cada coordenada (X, Y, Z) sale de una fórmula exacta del propio número primo."
+    );
 
     let last = performance.now();
     const loop = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-
       this.planetarium.tick(dt);
       this.tickTimeWheel(dt);
       requestAnimationFrame(loop);
@@ -71,41 +86,101 @@ class WhyNotApp {
     requestAnimationFrame(loop);
   }
 
+  ensureWorker() {
+    if (this.worker9d) return this.worker9d;
+    this.worker9d = new Worker("./primes9dWorker.js", { type: "module" });
+    this.worker9d.onmessage = (ev) => {
+      const msg = ev.data;
+      const status = document.getElementById("statusCounter");
+      const badge = document.getElementById("visibleCountBadge");
+      if (msg.type === "progress") {
+        status.textContent = msg.text;
+      } else if (msg.type === "ready") {
+        this.planetarium.uploadWorkerBuffers(msg);
+        this.updateAxesFormulaText();
+        if (msg.stride === 1) {
+          status.textContent = `${msg.totalVerified.toLocaleString("es-ES")} primos exactos leídos de disco (100% dibujados en GPU)`;
+          badge.textContent = `${msg.renderedCount.toLocaleString("es-ES")} en GPU`;
+        } else {
+          status.textContent = `${msg.totalVerified.toLocaleString("es-ES")} primos leídos de disco · dibujando 1 de cada ${msg.stride} exacto (${msg.renderedCount.toLocaleString("es-ES")} en GPU, cero azar)`;
+          badge.textContent = `${msg.totalVerified.toLocaleString("es-ES")} (1/${msg.stride} GPU)`;
+        }
+      } else if (msg.type === "error") {
+        status.textContent = `Error leyendo disco 9 cifras: ${msg.message}`;
+      }
+    };
+    return this.worker9d;
+  }
+
+  selectDigitScale(digits) {
+    this.activeDigits = digits;
+    document.querySelectorAll("#digitScaleRow .chip").forEach((c) => {
+      c.classList.toggle("is-selected", Number(c.dataset.digits) === digits);
+    });
+
+    const badge = document.getElementById("visibleCountBadge");
+    const status = document.getElementById("statusCounter");
+
+    if (digits <= 6) {
+      const count = this.planetarium.rebuildLocalScale(digits, this.activeFilter);
+      badge.textContent = `${count.toLocaleString("es-ES")} primos`;
+      status.textContent = `Mostrando el 100% de los ${count.toLocaleString("es-ES")} primos reales hasta ${digits} cifras (cero azar)`;
+      this.updateAxesFormulaText();
+    } else {
+      // Filtros locales (Puentes ת / Solitarios preindexados) se resetean a Todos al leer stream de 7..9 cifras
+      if (this.activeFilter !== 0) {
+        this.activeFilter = 0;
+        document.querySelectorAll("#filterModeRow .chip-filter").forEach((b) => {
+          b.classList.toggle("is-selected", Number(b.dataset.filter) === 0);
+        });
+      }
+      badge.textContent = `Cargando ${DIGIT_CUMULATIVE[digits].toLocaleString("es-ES")}…`;
+      const w = this.ensureWorker();
+      w.postMessage({ digits });
+    }
+  }
+
+  updateAxesFormulaText() {
+    const box = document.getElementById("axesFormulaBox");
+    if (!box) return;
+    if (this.planetarium.unflattenTarget < 0.25) {
+      box.textContent = "Recta 1D Real: X = valor exacto proporcional del número (sin escala logarítmica oculta), Y = 0, Z = 0.";
+      return;
+    }
+    if (this.planetarium.topologyTarget > 0.5) {
+      box.textContent = "9 Hojas Reales: Ángulo = columna exacta 1..9 (cero ancho artificial; 3, 6 y 9 vacíos) · Radio = ∛valor · Altura = hermandad/magnitud real.";
+      return;
+    }
+    if (this.activeDigits <= 3) {
+      box.textContent = "Cubo Real 10×10×10: X = Unidades (0..9, solo se encienden 1,3,7,9) · Y = Decenas (0..9) · Z = Centenas (0..9).";
+    } else if (this.activeDigits <= 6) {
+      box.textContent = "Espacio Real 4–6 cifras: X = Unidades (0..999) · Z = Miles ׳ (0..999) · Y = Cantidad exacta de primos hermanos por permutación.";
+    } else {
+      box.textContent = "Cubo Real de las 3 Vueltas (7–9 cifras): X = Unidades (0..999) · Z = Miles ׳ (0..999) · Y = Millones ״ (0..999).";
+    }
+  }
+
   bindUI() {
     const sliderUnflatten = document.getElementById("sliderUnflatten");
-    const unflattenPct = document.getElementById("unflattenPct");
     const btnToggleUnflatten = document.getElementById("btnToggleUnflatten");
-
-    const applyUnflatten = (val01) => {
-      this.planetarium.setUnflatten(val01);
-      const pct = Math.round(val01 * 100);
-      sliderUnflatten.value = String(pct);
-      unflattenPct.textContent = `${pct}%`;
-      btnToggleUnflatten.textContent = pct < 50 ? "✦ Desaplanar la Recta" : "― Aplanar a Recta 1D";
-    };
 
     btnToggleUnflatten.addEventListener("click", () => {
       const target = this.planetarium.unflattenTarget < 0.5 ? 1.0 : 0.0;
-      applyUnflatten(target);
+      this.setUnflattenUI(target);
     });
 
     sliderUnflatten.addEventListener("input", (e) => {
-      const v = Number(e.target.value) / 100;
-      applyUnflatten(v);
+      this.setUnflattenUI(Number(e.target.value) / 100);
     });
 
-    // Topología: Constelaciones vs Torre 9 Arquetipos
     document.querySelectorAll("[data-topology]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("[data-topology]").forEach((b) => b.classList.remove("is-active"));
-        btn.classList.add("is-active");
         const topo = Number(btn.dataset.topology);
-        if (this.planetarium.unflattenTarget < 0.25) applyUnflatten(1.0);
-        this.planetarium.setTopology(topo);
+        if (this.planetarium.unflattenTarget < 0.25) this.setUnflattenUI(1.0);
+        this.setTopologyUI(topo);
       });
     });
 
-    // Tiempo Vivo Play/Pause
     const btnPlayTime = document.getElementById("btnPlayTime");
     btnPlayTime.addEventListener("click", () => {
       this.timePlaying = !this.timePlaying;
@@ -115,7 +190,6 @@ class WhyNotApp {
       btnPlayTime.textContent = this.timePlaying ? "▶ Tiempo Vivo" : "⏸ Tiempo Pausado";
     });
 
-    // Audio Armónico
     const btnAudio = document.getElementById("btnAudio");
     btnAudio.addEventListener("click", () => {
       const next = !this.audio.enabled;
@@ -131,49 +205,47 @@ class WhyNotApp {
       }
     });
 
-    // Vista Global
     document.getElementById("btnResetView").addEventListener("click", () => {
       this.selectedFeaturedId = null;
       document.querySelectorAll(".feat-card").forEach((c) => c.classList.remove("is-active"));
       this.planetarium.resetCameraOverview();
     });
 
-    // Escala de cifras (1-3, 1-4, 1-5, 1-6)
-    const badge = document.getElementById("visibleCountBadge");
     document.querySelectorAll("#digitScaleRow .chip").forEach((chip) => {
       chip.addEventListener("click", () => {
-        document.querySelectorAll("#digitScaleRow .chip").forEach((c) => c.classList.remove("is-selected"));
-        chip.classList.add("is-selected");
-        const d = Number(chip.dataset.digits);
-        this.planetarium.setMaxDigits(d);
-        badge.textContent = `${DIGIT_CUMULATIVE[d].toLocaleString("es-ES")} primos`;
+        this.selectDigitScale(Number(chip.dataset.digits));
       });
     });
 
-    // Filtros (Todos, Puentes ת, Solitarios)
     document.querySelectorAll("#filterModeRow .chip-filter").forEach((btn) => {
       btn.addEventListener("click", () => {
+        const f = Number(btn.dataset.filter);
+        this.activeFilter = f;
         document.querySelectorAll("#filterModeRow .chip-filter").forEach((b) => b.classList.remove("is-selected"));
         btn.classList.add("is-selected");
-        this.planetarium.setFilterMode(Number(btn.dataset.filter));
-        if (this.planetarium.unflattenTarget < 0.25) applyUnflatten(1.0);
+        if (this.activeDigits > 6 && f !== 0) {
+          this.selectDigitScale(6);
+        } else if (this.activeDigits <= 6) {
+          this.selectDigitScale(this.activeDigits);
+        }
+        if (this.planetarium.unflattenTarget < 0.25) this.setUnflattenUI(1.0);
       });
     });
 
-    // Oráculo
     const form = document.getElementById("oracleForm");
     const input = document.getElementById("oracleInput");
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const parsed = parseUserQuery(input.value);
       if (!parsed) return;
-      if (parsed.value >= 100000) this.ensureDigitLayer(6);
-      else if (parsed.value >= 10000) this.ensureDigitLayer(5);
-      applyUnflatten(1.0);
+      const neededDigits = digitCount(parsed.value);
+      if (neededDigits > this.activeDigits && neededDigits <= 7) {
+        this.selectDigitScale(neededDigits);
+      }
+      this.setUnflattenUI(1.0);
       this.inspectValue(parsed.value, parsed.hebrewInput, null, true);
     });
 
-    // Botones semilla rápida
     document.querySelectorAll(".seed-pill").forEach((pill) => {
       pill.addEventListener("click", () => {
         input.value = pill.dataset.query;
@@ -181,7 +253,6 @@ class WhyNotApp {
       });
     });
 
-    // Teclado Alef-Bet
     const btnKb = document.getElementById("btnToggleKeyboard");
     const pad = document.getElementById("alefbetPad");
     btnKb.addEventListener("click", () => {
@@ -191,14 +262,12 @@ class WhyNotApp {
       btnKb.setAttribute("aria-expanded", String(open));
     });
 
-    // Controles manuales de paso temporal
     document.getElementById("btnPrevStep").addEventListener("click", () => this.stepPermutation(-1, true));
     document.getElementById("btnNextStep").addEventListener("click", () => this.stepPermutation(1, true));
     document.getElementById("sliderTempo").addEventListener("input", (e) => {
       this.tempo = Number(e.target.value);
     });
 
-    // Modal Torre 1-6 cifras con fallback de light-dismiss (Modern Web Guidance)
     const dialog = document.getElementById("towerModal");
     document.getElementById("btnOpenTowerModal").addEventListener("click", () => {
       dialog.showModal();
@@ -216,15 +285,6 @@ class WhyNotApp {
         );
         if (!isDialogContent) dialog.close();
       });
-    }
-  }
-
-  ensureDigitLayer(minDigits) {
-    const currentBtn = document.querySelector("#digitScaleRow .chip.is-selected");
-    const curD = currentBtn ? Number(currentBtn.dataset.digits) : 5;
-    if (curD < minDigits) {
-      const targetBtn = document.querySelector(`#digitScaleRow .chip[data-digits="${minDigits}"]`);
-      if (targetBtn) targetBtn.click();
     }
   }
 
@@ -254,15 +314,12 @@ class WhyNotApp {
     });
 
     const maxP = Math.max(...feat.primes);
-    if (maxP >= 100000) this.ensureDigitLayer(6);
-    else if (maxP >= 10000) this.ensureDigitLayer(5);
+    const d = digitCount(maxP);
+    if (d === 6 && this.activeDigits < 6) {
+      this.selectDigitScale(6);
+    }
 
-    const sliderUnflatten = document.getElementById("sliderUnflatten");
-    sliderUnflatten.value = "100";
-    document.getElementById("unflattenPct").textContent = "100%";
-    document.getElementById("btnToggleUnflatten").textContent = "― Aplanar a Recta 1D";
-    this.planetarium.setUnflatten(1.0);
-
+    this.setUnflattenUI(1.0);
     this.planetarium.focusConstellation(feat);
     this.inspectValue(feat.primes[0], null, feat.insight, false, feat);
   }
@@ -279,18 +336,28 @@ class WhyNotApp {
       btn.title = `${k.name} = ${k.val}`;
       btn.innerHTML = `<strong>${k.char}</strong><small>${k.val}</small>`;
       btn.addEventListener("click", () => {
-        // Si el input tenía dígitos, limpiarlo para escribir en hebreo
-        if (/^\d+$/.test(input.value.trim())) input.value = "";
+        if (/^[\d.,\s]+$/.test(input.value.trim())) input.value = "";
         input.value += k.char;
         input.focus();
       });
       pad.appendChild(btn);
     }
 
+    const gershayimBtn = document.createElement("button");
+    gershayimBtn.type = "button";
+    gershayimBtn.className = "heb-key";
+    gershayimBtn.title = "Guershayim de millones (×1.000.000)";
+    gershayimBtn.innerHTML = `<strong>״</strong><small>×1M</small>`;
+    gershayimBtn.addEventListener("click", () => {
+      input.value += "״";
+      input.focus();
+    });
+    pad.appendChild(gershayimBtn);
+
     const gereshBtn = document.createElement("button");
     gereshBtn.type = "button";
     gereshBtn.className = "heb-key";
-    gereshBtn.title = "Gueresh de millares (×1000)";
+    gereshBtn.title = "Gueresh de miles (×1.000)";
     gereshBtn.innerHTML = `<strong>׳</strong><small>×1000</small>`;
     gereshBtn.addEventListener("click", () => {
       input.value += "׳";
@@ -315,14 +382,14 @@ class WhyNotApp {
     tbody.innerHTML = "";
     for (const row of this.discoveries.tower) {
       const tr = document.createElement("tr");
-      const ends = `${row.ends["1"]} / ${row.ends["3"]} / ${row.ends["7"]} / ${row.ends["9"]}`;
+      const ends = `${Number(row.ends["1"]).toLocaleString("es-ES")} / ${Number(row.ends["3"]).toLocaleString("es-ES")} / ${Number(row.ends["7"]).toLocaleString("es-ES")} / ${Number(row.ends["9"]).toLocaleString("es-ES")}`;
       tr.innerHTML = `
         <td><strong>${row.digits} ${row.digits === 1 ? "cifra" : "cifras"}</strong></td>
         <td><code>${row.pattern}</code></td>
         <td><strong>${row.count.toLocaleString("es-ES")}</strong></td>
         <td>${row.families.toLocaleString("es-ES")}</td>
-        <td>${row.max_cluster}</td>
-        <td>${row.solitaires}</td>
+        <td>${row.max_cluster.toLocaleString("es-ES")}</td>
+        <td>${row.solitaires.toLocaleString("es-ES")}</td>
         <td><small>${ends}</small></td>
       `;
       tbody.appendChild(tr);
@@ -333,7 +400,6 @@ class WhyNotApp {
     const info = this.db.inspectNumber(n);
     const lexEntries = this.discoveries.lexicon[String(n)] || [];
 
-    // Construir constelación 3D si fue buscado desde el Oráculo o clicado en el espacio
     if (focus3D) {
       const combinedPrimes = Array.from(new Set([
         ...(info.isPrime ? [n] : []),
@@ -352,7 +418,6 @@ class WhyNotApp {
       });
     }
 
-    // Sincronizar secuencia de la Rueda del Tiempo con los nodos del holograma activo (o permutaciones del número)
     if (this.planetarium.rigNodes.length > 0) {
       this.activeSequence = this.planetarium.rigNodes.map((rn) => rn.data);
     } else {
@@ -367,7 +432,6 @@ class WhyNotApp {
     this.seqCursor = Math.max(0, this.activeSequence.findIndex((x) => x.number === n));
     this.tzerufCursor = 0;
 
-    // Renderizar panel del Inspector
     const container = document.getElementById("inspectorBody");
     const statusBadge = info.isPrime
       ? `<span class="status-pill prime">✦ PRIMO · Columna ${info.terminal}</span>`
@@ -376,6 +440,10 @@ class WhyNotApp {
     const sofitNote = info.gematria !== info.gematriaSofit
       ? `Matriz 27 letras (Sofit): <strong dir="rtl">${info.gematriaSofit}</strong>`
       : `Letras base: <strong dir="rtl">${info.hebrewLetters}</strong>`;
+
+    const sibCountLabel = info.siblingsTruncated
+      ? `${info.digitSiblings.length}+ hallados`
+      : `${info.digitSiblings.length} ${info.digitSiblings.length === 1 && info.isPrime ? "(Solitario)" : "en familia"}`;
 
     let html = `
       <div class="insp-hero">
@@ -391,16 +459,16 @@ class WhyNotApp {
 
       <div class="insp-meta-row">
         <div class="meta-box">
-          <span>Arquetipo (1..9)</span>
-          <strong>Columna ${info.misparKatan}</strong>
+          <span>Columna (1..9)</span>
+          <strong>Casillero ${info.misparKatan}</strong>
         </div>
         <div class="meta-box">
           <span>Hermanos Primos</span>
-          <strong>${info.digitSiblings.length} ${info.digitSiblings.length === 1 && info.isPrime ? "(Solitario)" : "en familia"}</strong>
+          <strong>${sibCountLabel}</strong>
         </div>
         <div class="meta-box">
-          <span>Puentes ת</span>
-          <strong>${info.hiddenBridges.length} ocultos</strong>
+          <span>Bloques (״ · ׳ · U)</span>
+          <strong>${Math.floor(n / 1000000)} · ${Math.floor(n / 1000) % 1000} · ${n % 1000}</strong>
         </div>
       </div>
     `;
@@ -410,11 +478,11 @@ class WhyNotApp {
       html += `<div class="insight-banner">${safeInsight}</div>`;
     } else if (!info.isPrime) {
       const factorChips = Array.from(new Set(info.factors))
-        .map((f) => `<button type="button" class="sib-chip" data-jump="${f}"><span>${f}</span><span class="h" dir="rtl">${this.db.inspectNumber(f).gematria}</span></button>`)
+        .map((f) => `<button type="button" class="sib-chip" data-jump="${f}"><span>${f.toLocaleString("es-ES")}</span><span class="h" dir="rtl">${this.db.inspectNumber(f).gematria}</span></button>`)
         .join("");
       html += `
         <div class="sub-block">
-          <h3>Raíces Primas que componen a ${n.toLocaleString("es-ES")}</h3>
+          <h3>Factores Primos Exactos de ${n.toLocaleString("es-ES")}</h3>
           <div class="sibling-grid">${factorChips}</div>
         </div>
       `;
@@ -432,7 +500,6 @@ class WhyNotApp {
       `;
     }
 
-    // Rueda de Tzerufim (permutaciones temporales de las letras del propio número)
     if (this.activeTzerufim.length > 1) {
       const tzHtml = this.activeTzerufim
         .map((tz, idx) => {
@@ -444,30 +511,32 @@ class WhyNotApp {
         .join("");
       html += `
         <div class="sub-block">
-          <h3>Tzerufim · Giros internos en el Tiempo (mismo valor ${n})</h3>
+          <h3>Tzerufim · Giros internos en el Tiempo (mismo valor ${n.toLocaleString("es-ES")})</h3>
           <div class="tzeruf-wheel" id="tzerufWheelBox">${tzHtml}</div>
         </div>
       `;
     }
 
-    // Hermanos de permutación entre escalas
     if (info.digitSiblings.length > 0) {
       const shown = info.digitSiblings.slice(0, 32);
       const chips = shown.map((p) => {
-        const g = this.db.gematriaCache[this.db.primeToIdx.get(p)];
+        const g = this.db.primeToIdx.has(p)
+          ? this.db.gematriaCache[this.db.primeToIdx.get(p)]
+          : this.db.inspectNumber(p).gematria;
         return `<button type="button" class="sib-chip ${p === n ? "is-current" : ""}" data-jump="${p}"><span>${p.toLocaleString("es-ES")}</span><span class="h" dir="rtl">${g}</span></button>`;
       }).join("");
-      const more = info.digitSiblings.length > 32 ? `<small style="color:var(--text-muted)">+${info.digitSiblings.length - 32} primos más en esta constelación</small>` : "";
+      const more = info.siblingsTruncated
+        ? `<small style="color:var(--text-muted)">Mostrando las primeras ${shown.length} permutaciones primas reales ordenadas</small>`
+        : (info.digitSiblings.length > 32 ? `<small style="color:var(--text-muted)">+${info.digitSiblings.length - 32} primos más en esta familia</small>` : "");
       html += `
         <div class="sub-block">
-          <h3>Constelación de Permutación (raíz ${info.digitKey})</h3>
+          <h3>Hermanos Reales por Permutación (raíz ${info.digitKey})</h3>
           <div class="sibling-grid">${chips}</div>
           ${more}
         </div>
       `;
     }
 
-    // Puentes ocultos de la ת (mismas letras hebreas, distintas cifras decimales!)
     if (info.hiddenBridges.length > 0) {
       const bChips = info.hiddenBridges.slice(0, 20).map((p) => {
         const g = this.db.gematriaCache[this.db.primeToIdx.get(p)];
@@ -481,7 +550,6 @@ class WhyNotApp {
       `;
     }
 
-    // Huecos compuestos (como la 8ª esquina rota del cubo 7/8)
     const missingList = explicitFeat?.missing?.length ? explicitFeat.missing : info.compositeGaps.slice(0, 3);
     if (missingList.length > 0) {
       const gChips = missingList.map((m) => `
@@ -492,7 +560,7 @@ class WhyNotApp {
       `).join("");
       html += `
         <div class="sub-block">
-          <h3>Vértices Rotos / Silencios Compuestos</h3>
+          <h3>Vértices Rotos / Permutaciones Compuestas</h3>
           <div class="sibling-grid">${gChips}</div>
         </div>
       `;
@@ -528,7 +596,6 @@ class WhyNotApp {
     const highlighted = this.planetarium.highlightRigStep(this.seqCursor);
     const curNode = highlighted || this.activeSequence[this.seqCursor];
 
-    // Actualizar resaltado en rueda de Tzerufim si está visible
     const wheel = document.getElementById("tzerufWheelBox");
     if (wheel && this.activeTzerufim.length > 0) {
       wheel.querySelectorAll(".tz-pill").forEach((el, idx) => {
@@ -575,9 +642,9 @@ class WhyNotApp {
   initGuidedTour() {
     const steps = [
       {
-        title: "Paso 1 de 5 · Así vemos los números hoy: aplastados en una línea",
-        text: "Esa línea horizontal que cruza la pantalla es la recta numérica tradicional con los primeros 9.592 números primos puestos en fila india. Arrastra con el mouse para moverla o usa la rueda para acercarte. Pulsa «Siguiente paso» para soltarlos al espacio.",
-        nextLabel: "Desaplanar la recta →",
+        title: "Paso 1 de 5 · La Recta Numérica Real (sin comprimir ni trucar)",
+        text: "Aquí están los primos sobre la recta 1D con escala lineal 100% real (la distancia entre 0 y 50.000 mide exactamente lo mismo que entre 50.000 y 100.000; cero logaritmo oculto). Pulsa «Desaplanar al Cubo Real» para abrir sus coordenadas verdaderas.",
+        nextLabel: "Desaplanar al Cubo Real →",
         enter: () => {
           this.planetarium.resetCameraOverview();
           this.setUnflattenUI(0.0);
@@ -585,9 +652,9 @@ class WhyNotApp {
         }
       },
       {
-        title: "Paso 2 de 5 · Los números se agrupan por Permutaciones",
-        text: "¡La línea se abrió en 3D! Aquí ya no se agrupan por tamaño ni por multiplicación: se juntaron en constelaciones los primos que se escriben permutando las mismas cifras/letras. Los puntos rojizos del borde son los «solitarios» (ninguna permutación suya da otro primo).",
-        nextLabel: "Ver los 3 cañones vacíos →",
+        title: "Paso 2 de 5 · El Espacio Real del Número (cero esfera inventada)",
+        text: "Eliminamos la esfera artificial. Ahora cada punto está clavado en su coordenada exacta: Eje X = bloque Unidades (0..999), Eje Z = bloque Miles ׳ (0..999), y Eje Y (altura) = cuántos primos hermanos reales tiene al permutarse (los solitarios rojos quedan todos abajo en el piso). Y si activas 7, 8 o 9 cifras, el Eje Y pasa a ser el bloque Millones ״ (0..999), armando el cubo real de las 3 vueltas de Guematría.",
+        nextLabel: "Ver las 9 Hojas sin cuadrados falsos →",
         enter: () => {
           this.planetarium.resetCameraOverview();
           this.setUnflattenUI(1.0);
@@ -595,9 +662,9 @@ class WhyNotApp {
         }
       },
       {
-        title: "Paso 3 de 5 · La Torre del Alef-Bet y el vacío en 3, 6 y 9",
-        text: "Si los enrollamos en las 9 columnas de la guematría reducida (del 1 al 9), gira la cámara con el mouse y mira esos 3 pasillos oscuros totalmente vacíos: ningún primo (salvo el 3) cae jamás en las columnas 3, 6 ni 9. Todos suben por 6 pilares luminosos.",
-        nextLabel: "Meter el Tiempo en un Cubo →",
+        title: "Paso 3 de 5 · Las 9 Hojas Finas del Alef-Bet (cero cuadrados falsos)",
+        text: "Sacamos todo el desparramo artificial: ahora cada primo cae clavado exactamente en el ángulo de su casillero del 1 al 9. Por eso ves 6 hojas finas como cuchillas de luz (1, 2, 4, 5, 7 y 8) y 3 vacíos totales en 3, 6 y 9. La distancia al centro es la raíz cúbica del número y la altura mide cuántos primos hermanos tiene.",
+        nextLabel: "Ver el Cubo 2×2×2 y el Tiempo →",
         enter: () => {
           this.planetarium.resetCameraOverview();
           this.setUnflattenUI(1.0);
@@ -605,9 +672,9 @@ class WhyNotApp {
         }
       },
       {
-        title: "Paso 4 de 5 · El Tiempo = cambiar el orden de las letras",
-        text: "Aquí vemos de cerca 8 números hechos con las mismas letras hebreas (ק, ן, י, ל, א, ג) formando un cubo. La esfera blanca es el Tiempo: salta de esquina en esquina permutando las letras. 7 esquinas son primos, pero 1 está rota (cajita roja 713.131): la rompe el primo 47 (אולי = «tal vez»). ¡Activa el sonido abajo para escucharlo!",
-        nextLabel: "Ver el Puente Invisible en Guematría →",
+        title: "Paso 4 de 5 · El Cubo Real 7/8 y el Tiempo permutando",
+        text: "3 parejas de letras hebreas ({ק,ן}, {י,ל}, {א,ג}) intercambiándose de lado forman de verdad las 8 esquinas de un cubo 2×2×2. 7 esquinas son primos y 1 sola falla (cajita roja 713.131 = 47 × 15.173, donde 47 = אולי, «tal vez»). Activa el sonido abajo para oír cómo salta el Tiempo.",
+        nextLabel: "Subir hasta las 9 Cifras (50,8M) →",
         enter: () => {
           this.setTopologyUI(0);
           const cubeFeat = this.discoveries.featured.find((f) => f.id === "broken_cube_47");
@@ -615,10 +682,10 @@ class WhyNotApp {
         }
       },
       {
-        title: "Paso 5 de 5 · Lo que es invisible en decimal pero real en Guematría",
-        text: "Mira 347.969 (שמז׳תתקסט) y 547.769 (תקמז׳תשסט): en nuestros números normales tienen cifras distintas, pero en guematría tienen exactamente las mismas 8 letras hebreas (solo saltó una ת = 400 de lado), uniendo estos 12 primos. Prueba buscar cualquier número o palabra abajo, o pasa al Modo Avanzado.",
-        nextLabel: "🎛 Pasar a Modo Avanzado",
-        hasSearch: true,
+        title: "Paso 5 de 5 · Las 9 Cifras en Disco (50.847.534 primos) y Puentes de Guematría",
+        text: "Ya están guardados en disco los 50.847.534 primos hasta 999.999.999 (3 vueltas enteras CDU״CDU׳CDU). Puedes cargar el cubo completo de 9 cifras con el botón de abajo, o abrir el Modo Avanzado para explorar cualquier número de 1 a 9 cifras.",
+        nextLabel: "🎛 Abrir Modo Avanzado",
+        has9DLoader: true,
         enter: () => {
           this.setTopologyUI(0);
           const bridgeFeat = this.discoveries.featured.find((f) => f.id === "t_bridge_12");
@@ -668,11 +735,18 @@ class WhyNotApp {
 
       const extra = document.getElementById("guidedExtra");
       extra.innerHTML = "";
-      if (st.hasSearch) {
+      if (st.has9DLoader) {
         extra.innerHTML = `
-          <input type="text" id="guidedSearchInput" placeholder="Prueba un número o palabra hebrea (ej: 97, 281, 137, זמן, רפא)">
-          <button type="button" id="guidedSearchBtn" class="btn-go" style="padding:0.5rem 0.9rem">Ver en 3D</button>
+          <button type="button" id="btnLoad9DNow" class="btn-go" style="padding:0.52rem 0.9rem">📦 Cargar Cubo Real de 9 Cifras (50.847.534 primos)</button>
+          <input type="text" id="guidedSearchInput" placeholder="O busca hasta 9 cifras (ej: 101001001, קא״א׳א)">
+          <button type="button" id="guidedSearchBtn" class="btn-ghost">Explorar</button>
         `;
+        document.getElementById("btnLoad9DNow").addEventListener("click", () => {
+          this.planetarium.resetCameraOverview();
+          this.setUnflattenUI(1.0);
+          this.setTopologyUI(0);
+          this.selectDigitScale(9);
+        });
         const runGuidedSearch = () => {
           const val = document.getElementById("guidedSearchInput").value;
           const parsed = parseUserQuery(val);
@@ -717,6 +791,7 @@ class WhyNotApp {
     document.getElementById("unflattenPct").textContent = `${pct}%`;
     document.getElementById("btnToggleUnflatten").textContent =
       pct < 50 ? "✦ Desaplanar la Recta" : "― Aplanar a Recta 1D";
+    this.updateAxesFormulaText();
   }
 
   setTopologyUI(topo) {
@@ -724,6 +799,7 @@ class WhyNotApp {
       b.classList.toggle("is-active", Number(b.dataset.topology) === topo);
     });
     this.planetarium.setTopology(topo);
+    this.updateAxesFormulaText();
   }
 }
 

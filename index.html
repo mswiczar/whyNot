@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>whyNot · Observatorio 4D de Primos, Guematría y Permutaciones</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/addons/": "./vendor/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="cosmosCanvas" aria-label="Espacio 4D interactivo de números primos en guematría"></canvas>
+  <div id="holoLabels" class="holo-labels" aria-hidden="false"></div>
+
+  <div class="hud-grid">
+  <!-- Barra superior de control espacio-temporal -->
+  <header class="hud-topbar">
+    <div class="brand-block">
+      <div class="brand-mark">א׳</div>
+      <div>
+        <h1 class="brand-title">whyNot <span class="badge-4d">4D · Guematría</span></h1>
+        <p class="brand-sub" id="statusCounter">Cargando 78.498 primos (1 a 6 cifras)…</p>
+      </div>
+    </div>
+
+    <div class="unflatten-control">
+      <button type="button" id="btnToggleUnflatten" class="btn-accent">
+        ✦ Desaplanar la Recta
+      </button>
+      <div class="slider-group">
+        <label for="sliderUnflatten">
+          <span>Recta 1D</span>
+          <strong id="unflattenPct">0%</strong>
+          <span>Espacio</span>
+        </label>
+        <input type="range" id="sliderUnflatten" min="0" max="100" value="0">
+      </div>
+    </div>
+
+    <div class="topology-controls" role="group" aria-label="Geometría espacial">
+      <button type="button" class="seg-btn is-active" data-topology="0" title="Agrupar por familias de permutación y letras hebreas">
+        Constelaciones
+      </button>
+      <button type="button" class="seg-btn" data-topology="1" title="Enrollar en las 9 columnas del Alef-Bet (revela los 3 cañones vacíos 3-6-9)">
+        Torre 9 Arquetipos
+      </button>
+    </div>
+
+    <div class="time-controls">
+      <button type="button" id="btnPlayTime" class="btn-ghost is-on" aria-pressed="true" title="Pausar o girar la rueda temporal de permutaciones">
+        ▶ Tiempo Vivo
+      </button>
+      <button type="button" id="btnAudio" class="btn-ghost" aria-pressed="false" title="Activar sonido armónico cuando una permutación toca un primo">
+        🔇 Audio
+      </button>
+      <button type="button" id="btnOpenTowerModal" class="btn-ghost" title="Ver tabla completa de la torre de 1 a 6 cifras">
+        📊 Torre 1–6
+      </button>
+      <button type="button" id="btnResetView" class="btn-ghost" title="Volver a la vista general del cosmos">
+        ⟲ Vista Global
+      </button>
+    </div>
+  </header>
+
+  <!-- Panel Izquierdo: Capas de Cifras, Filtros y Constelaciones Destacadas -->
+  <aside class="hud-panel hud-left" aria-label="Explorador de capas y constelaciones">
+    <section class="panel-section">
+      <div class="section-head">
+        <h2>Escala de Cifras (Octavas)</h2>
+        <span id="visibleCountBadge" class="pill-count">9.592 primos</span>
+      </div>
+      <div class="chip-row" id="digitScaleRow">
+        <button type="button" class="chip" data-digits="3">1–3 <small>168</small></button>
+        <button type="button" class="chip" data-digits="4">1–4 <small>1.229</small></button>
+        <button type="button" class="chip is-selected" data-digits="5">1–5 <small>9.592</small></button>
+        <button type="button" class="chip" data-digits="6">1–6 <small>78.498</small></button>
+      </div>
+
+      <div class="filter-row" id="filterModeRow">
+        <button type="button" class="chip-filter is-selected" data-filter="0">Todos</button>
+        <button type="button" class="chip-filter" data-filter="2" title="Primos que comparten exactamente las mismas letras hebreas con otros de distintas cifras decimales">
+          Puentes ת Ocultos
+        </button>
+        <button type="button" class="chip-filter" data-filter="1" title="Primos cuya permutación no produce ningún otro primo del mismo orden">
+          Solitarios
+        </button>
+      </div>
+
+      <div class="legend-grid">
+        <span><i class="dot dot-alef"></i> <strong>א</strong> (…1)</span>
+        <span><i class="dot dot-gimel"></i> <strong>ג</strong> (…3)</span>
+        <span><i class="dot dot-zayin"></i> <strong>ז</strong> (…7)</span>
+        <span><i class="dot dot-tet"></i> <strong>ט</strong> (…9)</span>
+        <span><i class="dot dot-bridge"></i> Puente <strong>ת</strong></span>
+        <span><i class="dot dot-sol"></i> Solitario</span>
+      </div>
+    </section>
+
+    <section class="panel-section grow-scroll">
+      <div class="section-head">
+        <h2>Constelaciones &amp; Hallazgos</h2>
+      </div>
+      <div id="featuredList" class="featured-list"></div>
+    </section>
+  </aside>
+
+  <!-- Panel Derecho: Oráculo de Guematría + Rueda Temporal de Permutaciones -->
+  <aside class="hud-panel hud-right" aria-label="Oráculo de Guematría y Rueda del Tiempo">
+    <section class="panel-section">
+      <div class="section-head">
+        <h2>Oráculo · Número o Palabra</h2>
+        <button type="button" id="btnToggleKeyboard" class="link-btn" aria-expanded="false">
+          ⌨ Alef-Bet
+        </button>
+      </div>
+
+      <form id="oracleForm" class="oracle-form" autocomplete="off">
+        <input
+          type="text"
+          id="oracleInput"
+          placeholder="Ej: 97, 281, 347969, זמן, אולי, רפא…"
+          aria-label="Escribir número o letras hebreas"
+        >
+        <button type="submit" class="btn-go">Explorar</button>
+      </form>
+
+      <div id="alefbetPad" class="alefbet-pad" hidden></div>
+
+      <div class="quick-seeds">
+        <span>Probar:</span>
+        <button type="button" class="seed-pill" data-query="47">47 אולי</button>
+        <button type="button" class="seed-pill" data-query="97">97 זמן</button>
+        <button type="button" class="seed-pill" data-query="137">137 קבלה</button>
+        <button type="button" class="seed-pill" data-query="281">281 רפא</button>
+        <button type="button" class="seed-pill" data-query="347969">347969 ת</button>
+        <button type="button" class="seed-pill" data-query="713131">713131 cubo</button>
+      </div>
+    </section>
+
+    <section class="panel-section grow-scroll" id="inspectorBody">
+      <!-- Se rellena dinámicamente con la lectura del Oráculo y la Rueda del Tiempo -->
+    </section>
+  </aside>
+
+  <!-- Barra inferior: Pulso de la Rueda Temporal en vivo -->
+  <footer class="hud-timeline" id="timelineBar">
+    <div class="tl-left">
+      <span class="tl-tag">4ª Dimensión · Tiempo = Permutación</span>
+      <strong id="tlTitle">Selecciona una constelación o desaplaná la recta</strong>
+    </div>
+    <div class="tl-center">
+      <button type="button" id="btnPrevStep" class="tl-step-btn" title="Permutación anterior">◀</button>
+      <div id="tlCurrentReadout" class="tl-readout">—</div>
+      <button type="button" id="btnNextStep" class="tl-step-btn" title="Siguiente permutación">▶</button>
+    </div>
+    <div class="tl-right">
+      <label for="sliderTempo">Pulso</label>
+      <input type="range" id="sliderTempo" min="1" max="10" value="4">
+    </div>
+  </footer>
+  </div>
+
+  <!-- Modal Light-Dismiss con la Torre Completa de 1 a 6 Cifras -->
+  <dialog id="towerModal" closedby="any" aria-labelledby="towerModalTitle">
+    <div class="modal-inner">
+      <div class="modal-header">
+        <div>
+          <h2 id="towerModalTitle">La Torre de 1 a 6 Cifras en Guematría (78.498 Primos)</h2>
+          <p class="modal-sub">Cómo los números primos dejan de ser puntos aislados y se pliegan en familias de permutación</p>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="btn-close" aria-label="Cerrar ventana">✕</button>
+        </form>
+      </div>
+
+      <div class="table-wrap">
+        <table class="tower-table">
+          <thead>
+            <tr>
+              <th>Orden</th>
+              <th>Estructura</th>
+              <th>Total Primos</th>
+              <th>Familias Perm.</th>
+              <th>Mayor Constelación</th>
+              <th>Solitarios</th>
+              <th>א / ג / ז / ט</th>
+            </tr>
+          </thead>
+          <tbody id="towerTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="modal-insights">
+        <div class="insight-card">
+          <h3>1. Las 4 Columnas Eternas (א, ג, ז, ט)</h3>
+          <p>Dejando aparte las dos chispas iniciales (<strong>ב = 2</strong> y <strong>ה = 5</strong>), todo número primo hasta el infinito termina únicamente en <strong>א</strong> (1), <strong>ג</strong> (3), <strong>ז</strong> (7) o <strong>ט</strong> (9), repartidos casi en cuartos exactos.</p>
+        </div>
+        <div class="insight-card">
+          <h3>2. Puentes Invisibles de la ת</h3>
+          <p>En 6 cifras (<code>CDU׳CDU</code>), una letra <strong>ת</strong> (400) puede cruzar el <code>׳</code>: <code>347.969</code> (<strong>שמז׳תתקסט</strong>) y <code>547.769</code> (<strong>תקמז׳תשסט</strong>) tienen cifras decimales distintas, pero en guematría son exactamente las mismas 8 letras.</p>
+        </div>
+        <div class="insight-card">
+          <h3>3. Los 3 Cañones Vacíos (3 · 6 · 9)</h3>
+          <p>Activa la vista <strong>Torre 9 Arquetipos</strong>: al agrupar por raíz digital (<em>Mispar Katán</em> 1..9), las columnas 3, 6 y 9 quedan completamente vacías de primos (salvo la chispa <strong>ג = 3</strong>), formando 6 pilares helicoidales luminosos.</p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

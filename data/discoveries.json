@@ -1,0 +1,819 @@
+{
+  "tower": [
+    {
+      "digits": 1,
+      "pattern": "U",
+      "count": 4,
+      "families": 4,
+      "max_cluster": 1,
+      "solitaires": 4,
+      "ends": {
+        "1": 0,
+        "3": 1,
+        "7": 1,
+        "9": 0
+      }
+    },
+    {
+      "digits": 2,
+      "pattern": "DU",
+      "count": 21,
+      "families": 13,
+      "max_cluster": 2,
+      "solitaires": 5,
+      "ends": {
+        "1": 5,
+        "3": 6,
+        "7": 5,
+        "9": 5
+      }
+    },
+    {
+      "digits": 3,
+      "pattern": "CDU",
+      "count": 143,
+      "families": 86,
+      "max_cluster": 4,
+      "solitaires": 44,
+      "ends": {
+        "1": 35,
+        "3": 35,
+        "7": 40,
+        "9": 33
+      }
+    },
+    {
+      "digits": 4,
+      "pattern": "U׳CDU",
+      "count": 1061,
+      "families": 336,
+      "max_cluster": 11,
+      "solitaires": 94,
+      "ends": {
+        "1": 266,
+        "3": 268,
+        "7": 262,
+        "9": 265
+      }
+    },
+    {
+      "digits": 5,
+      "pattern": "DU׳CDU",
+      "count": 8363,
+      "families": 1109,
+      "max_cluster": 39,
+      "solitaires": 103,
+      "ends": {
+        "1": 2081,
+        "3": 2092,
+        "7": 2103,
+        "9": 2087
+      }
+    },
+    {
+      "digits": 6,
+      "pattern": "CDU׳CDU",
+      "count": 68906,
+      "families": 2967,
+      "max_cluster": 148,
+      "solitaires": 99,
+      "ends": {
+        "1": 17230,
+        "3": 17263,
+        "7": 17210,
+        "9": 17203
+      }
+    }
+  ],
+  "lexicon": {
+    "1": [
+      {
+        "word": "א",
+        "meaning": "Alef · unidad / origen",
+        "value": 1,
+        "is_prime": false
+      }
+    ],
+    "2": [
+      {
+        "word": "ב",
+        "meaning": "Bet · casa / dualidad",
+        "value": 2,
+        "is_prime": true
+      }
+    ],
+    "3": [
+      {
+        "word": "ג",
+        "meaning": "Guímel · puente / movimiento",
+        "value": 3,
+        "is_prime": true
+      },
+      {
+        "word": "אב",
+        "meaning": "Av · padre",
+        "value": 3,
+        "is_prime": true
+      }
+    ],
+    "5": [
+      {
+        "word": "ה",
+        "meaning": "He · aliento / ventana",
+        "value": 5,
+        "is_prime": true
+      }
+    ],
+    "7": [
+      {
+        "word": "ז",
+        "meaning": "Zayin · eje / ciclo del 7",
+        "value": 7,
+        "is_prime": true
+      },
+      {
+        "word": "דג",
+        "meaning": "Dag · pez",
+        "value": 7,
+        "is_prime": true
+      }
+    ],
+    "11": [
+      {
+        "word": "חג",
+        "meaning": "Jag · fiesta / danza circular",
+        "value": 11,
+        "is_prime": true
+      }
+    ],
+    "13": [
+      {
+        "word": "אחד",
+        "meaning": "Ejad · Uno",
+        "value": 13,
+        "is_prime": true
+      },
+      {
+        "word": "אהבה",
+        "meaning": "Ahavá · Amor",
+        "value": 13,
+        "is_prime": true
+      }
+    ],
+    "17": [
+      {
+        "word": "טוב",
+        "meaning": "Tov · Bueno / luz",
+        "value": 17,
+        "is_prime": true
+      }
+    ],
+    "18": [
+      {
+        "word": "חי",
+        "meaning": "Jai · Vida",
+        "value": 18,
+        "is_prime": false
+      }
+    ],
+    "19": [
+      {
+        "word": "חוה",
+        "meaning": "Javá · Vida / Eva",
+        "value": 19,
+        "is_prime": true
+      }
+    ],
+    "23": [
+      {
+        "word": "חיה",
+        "meaning": "Jayá · Alma viviente",
+        "value": 23,
+        "is_prime": true
+      },
+      {
+        "word": "זיו",
+        "meaning": "Ziv · Resplandor",
+        "value": 23,
+        "is_prime": true
+      }
+    ],
+    "26": [
+      {
+        "word": "יהוה",
+        "meaning": "Tetragrámaton · Ser eterno (13+13)",
+        "value": 26,
+        "is_prime": false
+      }
+    ],
+    "29": [
+      {
+        "word": "כזב",
+        "meaning": "Kazav · Ilusión",
+        "value": 29,
+        "is_prime": true
+      }
+    ],
+    "31": [
+      {
+        "word": "אל",
+        "meaning": "El · Fuerza / Divinidad",
+        "value": 31,
+        "is_prime": true
+      },
+      {
+        "word": "לא",
+        "meaning": "Lo · No / vacío",
+        "value": 31,
+        "is_prime": true
+      }
+    ],
+    "32": [
+      {
+        "word": "לב",
+        "meaning": "Lev · Corazón (32 senderos)",
+        "value": 32,
+        "is_prime": false
+      }
+    ],
+    "37": [
+      {
+        "word": "יחידה",
+        "meaning": "Yejidá · Singularidad del alma",
+        "value": 37,
+        "is_prime": true
+      },
+      {
+        "word": "הבל",
+        "meaning": "Hevel · Aliento / vapor",
+        "value": 37,
+        "is_prime": true
+      }
+    ],
+    "41": [
+      {
+        "word": "אם",
+        "meaning": "Em · Madre",
+        "value": 41,
+        "is_prime": true
+      }
+    ],
+    "43": [
+      {
+        "word": "גדול",
+        "meaning": "Gadol · Grande",
+        "value": 43,
+        "is_prime": true
+      },
+      {
+        "word": "גם",
+        "meaning": "Gam · También / unión",
+        "value": 43,
+        "is_prime": true
+      }
+    ],
+    "44": [
+      {
+        "word": "דם",
+        "meaning": "Dam · Sangre",
+        "value": 44,
+        "is_prime": false
+      }
+    ],
+    "45": [
+      {
+        "word": "אדם",
+        "meaning": "Adam · Ser humano",
+        "value": 45,
+        "is_prime": false
+      }
+    ],
+    "47": [
+      {
+        "word": "אולי",
+        "meaning": "Ulái · 'Tal vez' (el espíritu de whyNot)",
+        "value": 47,
+        "is_prime": true
+      }
+    ],
+    "53": [
+      {
+        "word": "גן",
+        "meaning": "Gan · Jardín",
+        "value": 53,
+        "is_prime": true
+      },
+      {
+        "word": "אבן",
+        "meaning": "Even · Piedra",
+        "value": 53,
+        "is_prime": true
+      }
+    ],
+    "59": [
+      {
+        "word": "אחים",
+        "meaning": "Ajim · Hermanos",
+        "value": 59,
+        "is_prime": true
+      },
+      {
+        "word": "חומה",
+        "meaning": "Jomá · Muralla",
+        "value": 59,
+        "is_prime": true
+      }
+    ],
+    "61": [
+      {
+        "word": "אין",
+        "meaning": "Ayin · La Nada / Infinito",
+        "value": 61,
+        "is_prime": true
+      },
+      {
+        "word": "אני",
+        "meaning": "Aní · Yo (permutación de אין)",
+        "value": 61,
+        "is_prime": true
+      }
+    ],
+    "67": [
+      {
+        "word": "בינה",
+        "meaning": "Biná · Entendimiento",
+        "value": 67,
+        "is_prime": true
+      }
+    ],
+    "70": [
+      {
+        "word": "סוד",
+        "meaning": "Sod · Secreto",
+        "value": 70,
+        "is_prime": false
+      },
+      {
+        "word": "יין",
+        "meaning": "Yayin · Vino",
+        "value": 70,
+        "is_prime": false
+      }
+    ],
+    "71": [
+      {
+        "word": "יונה",
+        "meaning": "Yoná · Paloma",
+        "value": 71,
+        "is_prime": true
+      }
+    ],
+    "72": [
+      {
+        "word": "חסד",
+        "meaning": "Jésed · Gracia / bondad",
+        "value": 72,
+        "is_prime": false
+      }
+    ],
+    "73": [
+      {
+        "word": "חכמה",
+        "meaning": "Jojmá · Sabiduría",
+        "value": 73,
+        "is_prime": true
+      }
+    ],
+    "79": [
+      {
+        "word": "עט",
+        "meaning": "Et · Pluma",
+        "value": 79,
+        "is_prime": true
+      }
+    ],
+    "83": [
+      {
+        "word": "גלים",
+        "meaning": "Galim · Olas / ondas",
+        "value": 83,
+        "is_prime": true
+      }
+    ],
+    "86": [
+      {
+        "word": "אלהים",
+        "meaning": "Elohim · Fuerzas creadoras (86 familias)",
+        "value": 86,
+        "is_prime": false
+      },
+      {
+        "word": "הטבע",
+        "meaning": "HaTeva · La Naturaleza",
+        "value": 86,
+        "is_prime": false
+      }
+    ],
+    "89": [
+      {
+        "word": "גוף",
+        "meaning": "Guf · Cuerpo",
+        "value": 89,
+        "is_prime": true
+      },
+      {
+        "word": "חנוכה",
+        "meaning": "Janucá · Dedicación / luz",
+        "value": 89,
+        "is_prime": true
+      }
+    ],
+    "97": [
+      {
+        "word": "זמן",
+        "meaning": "Zman · TIEMPO (cierra los primos de 2 cifras)",
+        "value": 97,
+        "is_prime": true
+      }
+    ],
+    "111": [
+      {
+        "word": "אלף",
+        "meaning": "Álef / Élef · 1 y 1000 (despliegue Milui de א)",
+        "value": 111,
+        "is_prime": false
+      }
+    ],
+    "123": [
+      {
+        "word": "ענג",
+        "meaning": "Óneg · Deleite (Séfer Yetzirá)",
+        "value": 123,
+        "is_prime": false
+      },
+      {
+        "word": "נגע",
+        "meaning": "Nega · Herida (mismas letras que ענג en reversa temporal)",
+        "value": 123,
+        "is_prime": false
+      }
+    ],
+    "137": [
+      {
+        "word": "קבלה",
+        "meaning": "Kabalá · Recepción (1/137 constante de estructura fina)",
+        "value": 137,
+        "is_prime": true
+      }
+    ],
+    "149": [
+      {
+        "word": "קמט",
+        "meaning": "Kémat · Pliegue del espacio",
+        "value": 149,
+        "is_prime": true
+      }
+    ],
+    "207": [
+      {
+        "word": "אור",
+        "meaning": "Or · Luz",
+        "value": 207,
+        "is_prime": false
+      },
+      {
+        "word": "רז",
+        "meaning": "Raz · Misterio",
+        "value": 207,
+        "is_prime": false
+      }
+    ],
+    "241": [
+      {
+        "word": "אמר",
+        "meaning": "Amar · Hablar / decir (permutación de 241 רמא)",
+        "value": 241,
+        "is_prime": true
+      }
+    ],
+    "248": [
+      {
+        "word": "אברהם",
+        "meaning": "Avraham · Padre de multitudes",
+        "value": 248,
+        "is_prime": false
+      },
+      {
+        "word": "רחם",
+        "meaning": "Réjem · Matriz / compasión",
+        "value": 248,
+        "is_prime": false
+      }
+    ],
+    "281": [
+      {
+        "word": "רפא",
+        "meaning": "Rafá · Sanar (mismas letras que 281)",
+        "value": 281,
+        "is_prime": true
+      },
+      {
+        "word": "פאר",
+        "meaning": "Pe'er · Esplendor (permutación temporal de 281)",
+        "value": 281,
+        "is_prime": true
+      },
+      {
+        "word": "אפר",
+        "meaning": "Éfer · Ceniza (permutación temporal de 281)",
+        "value": 281,
+        "is_prime": true
+      }
+    ],
+    "311": [
+      {
+        "word": "איש",
+        "meaning": "Ish · Hombre / ser (permutación de 311 שיא)",
+        "value": 311,
+        "is_prime": true
+      },
+      {
+        "word": "שיא",
+        "meaning": "Si · Cumbre / vértice (311)",
+        "value": 311,
+        "is_prime": true
+      }
+    ],
+    "314": [
+      {
+        "word": "שדי",
+        "meaning": "Shadai · Guardián de las puertas",
+        "value": 314,
+        "is_prime": false
+      }
+    ],
+    "345": [
+      {
+        "word": "משה",
+        "meaning": "Moshé · Moisés",
+        "value": 345,
+        "is_prime": false
+      }
+    ],
+    "358": [
+      {
+        "word": "משיח",
+        "meaning": "Mashíaj · Mesías",
+        "value": 358,
+        "is_prime": false
+      },
+      {
+        "word": "נחש",
+        "meaning": "Najash · Serpiente",
+        "value": 358,
+        "is_prime": false
+      }
+    ],
+    "389": [
+      {
+        "word": "שפט",
+        "meaning": "Shafat · Juzgar / armonizar (389)",
+        "value": 389,
+        "is_prime": true
+      }
+    ],
+    "401": [
+      {
+        "word": "את",
+        "meaning": "Et · Alef-Tav, del principio al fin (401)",
+        "value": 401,
+        "is_prime": true
+      }
+    ],
+    "410": [
+      {
+        "word": "קדוש",
+        "meaning": "Kadosh · Sagrado",
+        "value": 410,
+        "is_prime": false
+      }
+    ],
+    "491": [
+      {
+        "word": "תצא",
+        "meaning": "Tetzé · Saldrás / brotar (491)",
+        "value": 491,
+        "is_prime": true
+      }
+    ],
+    "541": [
+      {
+        "word": "ישראל",
+        "meaning": "Yisrael · Israel (541, primo solitario)",
+        "value": 541,
+        "is_prime": true
+      }
+    ],
+    "613": [
+      {
+        "word": "תריג",
+        "meaning": "Taryag · Los 613 preceptos (613 es primo)",
+        "value": 613,
+        "is_prime": true
+      }
+    ],
+    "620": [
+      {
+        "word": "כתר",
+        "meaning": "Kéter · Corona",
+        "value": 620,
+        "is_prime": false
+      }
+    ],
+    "913": [
+      {
+        "word": "בראשית",
+        "meaning": "Bereshit · En el principio (913)",
+        "value": 913,
+        "is_prime": false
+      }
+    ]
+  },
+  "featured": [
+    {
+      "id": "t_bridge_12",
+      "title": "El Puente Oculto de la ת (12 primos · 6 cifras)",
+      "category": "Puente de Guematría",
+      "subtitle": "זטמסקשתת · Invisible en números arábigos: 347969 y 547769 tienen las mismas 8 letras hebreas",
+      "primes": [
+        347969,
+        349967,
+        367949,
+        369947,
+        547769,
+        549767,
+        569747,
+        767549,
+        769547,
+        947369,
+        967349,
+        969347
+      ],
+      "missing": [],
+      "insight": "Al saltar una letra ת (400) de un lado al otro del gueresh (׳), 900→500 y 300→700. El sistema decimal ve cifras distintas; la guematría ve exactamente las mismas 8 piedras permutando."
+    },
+    {
+      "id": "broken_cube_47",
+      "title": "El Cubo Roto 7/8 de 'Tal Vez' (אגילןק · 6 cifras)",
+      "category": "Cubo 7/8",
+      "subtitle": "7 de las 8 esquinas del cubo 2×2×2 son primos; la 8ª esquina (713131) la rompe el 47 (אולי = tal vez)",
+      "primes": [
+        111733,
+        113731,
+        131713,
+        133711,
+        711133,
+        731113,
+        733111
+      ],
+      "missing": [
+        {
+          "number": 713131,
+          "gematria_sofit": "ןיג׳קלא",
+          "factors": "47 × 15173 (47 = אולי 'tal vez')"
+        }
+      ],
+      "insight": "Con los pares {ק,ן}, {י,ל}, {א,ג} se arma un cubo perfecto de 8 esquinas en el espacio. Ningún cubo en 6 cifras logra 8/8 primos: aquí la única esquina compuesta es divisible por 47 (אולי)."
+    },
+    {
+      "id": "broken_cube_2",
+      "title": "Cubo 7/8 Espejo (גזכםסק · 6 cifras)",
+      "category": "Cubo 7/8",
+      "subtitle": "Pares {ק,ם}, {כ,ס}, {ג,ז}: 7 vértices primos y 1 hueco compuesto (623167 = 67 × 71 × 131)",
+      "primes": [
+        123667,
+        127663,
+        163627,
+        167623,
+        627163,
+        663127,
+        667123
+      ],
+      "missing": [
+        {
+          "number": 623167,
+          "gematria_sofit": "םכג׳קסז",
+          "factors": "67 × 71 × 131 (67 = בינה entendimiento, 71 = יונה paloma, 131 = קלא)"
+        }
+      ],
+      "insight": "La única esquina compuesta que rompe el cubo se factoriza exactamente en tres primos: 67 (בינה, entendimiento), 71 (יונה, paloma) y el primo capicúa 131 (קלא)."
+    },
+    {
+      "id": "quartet_ikaz",
+      "title": "Cuarteto Perfecto 2×2 (אזיכ · 5 cifras)",
+      "category": "Cuarteto 5 cifras",
+      "subtitle": "יא׳כז ↔ יז׳כא ↔ כא׳יז ↔ כז׳יא: las 4 esquinas son primos con las mismas 4 letras",
+      "primes": [
+        11027,
+        17021,
+        21017,
+        27011
+      ],
+      "missing": [],
+      "insight": "En 5 cifras nacen los primeros cuadrados simétricos perfectos: {י,כ} y {א,ז} intercambian lugares sin perder nunca la primalidad."
+    },
+    {
+      "id": "quartet_shin_pivot",
+      "title": "Cuarteto con Pivote ש Central (גזילש · 5 cifras)",
+      "category": "Cuarteto 5 cifras",
+      "subtitle": "ש (300) queda quieta en el eje central mientras {י,ל} y {ג,ז} rotan alrededor",
+      "primes": [
+        13337,
+        17333,
+        33317,
+        37313
+      ],
+      "missing": [],
+      "insight": "Contiene las raíces primas 13 (יג), 17 (יז) y 37 (לז) orbitando alrededor de la letra madre ש (fuego/espíritu = 300)."
+    },
+    {
+      "id": "seeds_2357",
+      "title": "Las 4 Semillas Permutando Juntas (ב, ג, ה, ז → 4 cifras)",
+      "category": "Constelación 4 cifras",
+      "subtitle": "Los cuatro primos de 1 cifra {2, 3, 5, 7} se trenzan para engendrar 8 primos de 4 cifras",
+      "primes": [
+        2357,
+        2753,
+        3257,
+        3527,
+        5237,
+        5273,
+        7253,
+        7523
+      ],
+      "missing": [],
+      "insight": "De las 24 permutaciones de {2,3,5,7}, 12 terminan en 2 o 5; de las 12 candidatas vivas (terminadas en 3 o 7), ¡dos tercios exactos (8 de 12) son primos!"
+    },
+    {
+      "id": "arith_1487",
+      "title": "Pulso Aritmético +3330 (1487 → 4817 → 8147)",
+      "category": "Resonancia Temporal",
+      "subtitle": "8 primos hermanos donde tres forman un reloj exacto con paso constante +3330",
+      "primes": [
+        1487,
+        1847,
+        4817,
+        4871,
+        7481,
+        7841,
+        8147,
+        8741
+      ],
+      "missing": [],
+      "insight": "1487 + 3330 = 4817, y 4817 + 3330 = 8147: tres primos equidistantes en el tiempo hechos con la misma permutación."
+    },
+    {
+      "id": "tzeruf_281",
+      "title": "Rueda Temporal del 281 (רפא ↔ פאר ↔ אפר)",
+      "category": "Tzerufim · 3 cifras",
+      "subtitle": "Sanar (רפא), Esplendor (פאר) y Ceniza (אפר) son las mismas 3 letras girando en el tiempo, hermanadas con 821",
+      "primes": [
+        281,
+        821
+      ],
+      "missing": [],
+      "insight": "En la recta plana 281 es un punto mudo. En guematría temporal sus 6 giros internos atraviesan ceniza, sanación y esplendor."
+    },
+    {
+      "id": "kabbalah_137",
+      "title": "Triángulo 137 · 173 · 317 (קלז · קעג · שיז)",
+      "category": "Tzerufim · 3 cifras",
+      "subtitle": "137 es la guematría de קבלה (Kabalá) y ~1/137 es la constante física de estructura fina de la luz",
+      "primes": [
+        137,
+        173,
+        317
+      ],
+      "missing": [],
+      "insight": "Wolfgang Pauli y los físicos cuánticos vivían obsesionados con el primo 137: une física de la luz, Kabalá y una tríada prima permutable."
+    },
+    {
+      "id": "genesis_37_73",
+      "title": "Espejo 37 ↔ 73 y 79 ↔ 97 (Singularidad, Sabiduría y Tiempo)",
+      "category": "Semillas · 2 cifras",
+      "subtitle": "37 (יחידה, primo #12) ↔ 73 (חכמה, primo #21) y 79 (עט, pluma) ↔ 97 (זמן, TIEMPO)",
+      "primes": [
+        13,
+        31,
+        17,
+        71,
+        37,
+        73,
+        79,
+        97
+      ],
+      "missing": [],
+      "insight": "37 es el primo #12; su espejo 73 es el primo #21 (espejo de 12), y 37 × 73 = 2701, la guematría exacta de Génesis 1:1. Y 97 cierra las 2 cifras con זמן (Tiempo)."
+    }
+  ]
+}

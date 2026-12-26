@@ -1,8 +1,8 @@
 // app.js — Coordinador del Observatorio whyNot (1 a 9 Cifras · 50.847.534 primos · Cero Mentiras)
 
-import { ALEFBET_KEYS, PrimeCosmosDB, misparKatan, parseUserQuery, terminalFamily, digitCount } from "./gematria.js";
-import { HarmonicEngine } from "./audio.js";
-import { Planetarium4D } from "./planetarium.js";
+import { ALEFBET_KEYS, PrimeCosmosDB, misparKatan, parseUserQuery, terminalFamily, digitCount } from "./gematria.js?v=2.0.1";
+import { HarmonicEngine } from "./audio.js?v=2.0.1";
+import { Planetarium4D } from "./planetarium.js?v=2.0.1";
 
 const DIGIT_CUMULATIVE = {
   3: 168,
@@ -44,7 +44,7 @@ class WhyNotApp {
     this.db.init();
     const elapsed = (performance.now() - t0).toFixed(0);
 
-    const resp = await fetch("./data/discoveries.json");
+    const resp = await fetch("./data/discoveries.json?v=2.0.1");
     this.discoveries = await resp.json();
 
     for (const entries of Object.values(this.discoveries.lexicon)) {
@@ -88,7 +88,7 @@ class WhyNotApp {
 
   ensureWorker() {
     if (this.worker9d) return this.worker9d;
-    this.worker9d = new Worker("./primes9dWorker.js", { type: "module" });
+    this.worker9d = new Worker("./primes9dWorker.js?v=2.0.1", { type: "module" });
     this.worker9d.onmessage = (ev) => {
       const msg = ev.data;
       const status = document.getElementById("statusCounter");

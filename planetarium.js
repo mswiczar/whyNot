@@ -2,7 +2,7 @@
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { digitCount, misparKatan, terminalFamily, toGematria } from "./gematria.js";
+import { digitCount, misparKatan, terminalFamily, toGematria } from "./gematria.js?v=2.0.1";
 
 const FAMILY_COLORS = {
   "א": new THREE.Color("#fbbf24"), // Oro (…1)

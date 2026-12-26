@@ -4,6 +4,8 @@
 
 **whyNot** desaplaná los **78.498 números primos** menores que `1.000.000` (de 1 a 6 cifras), los escribe en **Guematría** (clásica y matriz *sofit* de 27 letras) y reemplaza la multiplicación posicional por **permutaciones en el espacio-tiempo**.
 
+- **En vivo:** https://whynot.moshito.work
+
 ## Cómo ejecutarlo localmente
 
 No requiere compilación (incluye Three.js en `vendor/` para funcionar directo o en GitHub Pages):

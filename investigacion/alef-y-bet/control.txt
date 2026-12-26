@@ -1,0 +1,4 @@
+Tramo 1 recuentos por categoría comprobados. 399839 enteros, 78419 primos.
+Tramo 2 recuentos por categoría comprobados. 39600000 enteros, 5682957 primos.
+Doce casos validados. Se reprodujeron las cinco excepciones originales y los cinco restos de base 2.
+En los siete compuestos nuevos fallan como detectores Fermat base 2 en 4 casos y la prueba fuerte base 2 en 2 casos.

@@ -1,0 +1,12 @@
+test_cadenas (__main__.Pruebas) ... ok
+test_censo (__main__.Pruebas) ... ok
+test_contraejemplos (__main__.Pruebas) ... ok
+test_contraste (__main__.Pruebas) ... ok
+test_grandes (__main__.Pruebas) ... ok
+test_limites (__main__.Pruebas) ... ok
+test_tiempos (__main__.Pruebas) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.412s
+
+OK

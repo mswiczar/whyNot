@@ -1,0 +1,31 @@
+Sumas coprimas, ternas admisibles, clases 215 640 160
+Sumas con ambos estados hasta k=1..8 [0, 107, 168, 183, 197, 209, 214, 215]
+Últimas [[71, 'ב ט ס', 8, 3271, 1, 471]]
+Ternas totalmente idénticas 929 y 1729
+929 2 9 20 100 ט כ ק
+929 2 9 30 90 ט ל צ
+929 2 9 40 80 ט מ פ
+929 2 9 50 70 ט נ ע
+929 2 9 60 60 ט ס ס
+1729 4 9 20 100 ט כ ק
+1729 4 9 30 90 ט ל צ
+1729 4 9 40 80 ט מ פ
+1729 4 9 50 70 ט נ ע
+1729 4 9 60 60 ט ס ס
+929 base 20 (True, [1], 'resto inicial 1') coeficiente binomial 7 mod n 0
+1729 base 20 (False, [1084, 1065, 1], 'apareció 1 desde un valor distinto de 1 y -1') coeficiente binomial 7 mod n 247
+Total, primos, compuestos 399839 78419 321420
+Orden: compuestos detectados, compuestos que pasan, primos rechazados, primos conservados.
+saltos_una 186753 134667 0 78419 det.% 58.10248 ejemplo [(403, 1, 1, 1, 1, 'א א א')]
+saltos_todas 214650 106770 0 78419 det.% 66.78178 ejemplo [(403, 1, 1, 1, 1, 'א א א')]
+fermat_suma 321016 404 0 78419 det.% 99.87431 ejemplo [(451, 1, 2, 9, 40, 'ב ט מ')]
+fermat_tres 319342 2078 0 78419 det.% 99.35349 ejemplo [(403, 1, 1, 1, 1, 'א א א')]
+fuerte_tres 319405 2015 0 78419 det.% 99.37309 ejemplo [(302177, 755, 7, 70, 100, 'ז ע ק')]
+fuerte_todas 321415 5 0 78419 det.% 99.99844 ejemplo []
+fuerte_fijas_mismo_numero 319410 2010 0 78419 det.% 99.37465 ejemplo [(403, 1, 1, 1, 1, 'א א א')]
+fuerte_12 321420 0 0 78419 det.% 100.0 ejemplo []
+combinado 321420 0 0 78419 det.% 100.0 ejemplo []
+Compuestos que pasan la prueba fuerte con tres valores distintos mayores que 1 1
+fila_grande.csv 215 números comprobados en cada escritura, primos 30
+siete_grupos.csv 84 números comprobados en cada escritura, primos 84
+Se verificaron todas las permutaciones de las 2.024 ternas para cinco prefijos.

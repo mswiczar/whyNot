@@ -16,6 +16,8 @@
 - [Revisión de cuartetos primos `400k + {1,3,7,9}`](investigacion/cuartetos/REVISION-CARBON.md) · Auditoría independiente del ensayo 8.032, aceleración exacta (`0,34 ms`) y prueba ciega de señal de letras.
 - [Doce primos simultáneos (`k·ת` + dos letras)](investigacion/doce-primos/INFORME.md) · Demostración del techo máximo de 3 cuartetos por módulo 21 y censo hasta 20 billones de `ת`: 7 casos y [84 primos verificados](investigacion/doce-primos/PRIMOS.md) (hasta `7.892.638.744.630.309`).
 - [Dieciséis primos simultáneos (`k·ת` + tres letras)](investigacion/tres-letras/INFORME.md) · Hallazgo de 4 cuartetos simultáneos en `k = 3.215.009.637.779` (`20, 140, 260, 470`), techo modular de 6 cuartetos (`24` primos), [23 parejas espejo alrededor de `1.050`](investigacion/tres-letras/EJEMPLOS.md) y demostración de que todo primo `> 401` se escribe como `k` letras `ת` seguidas de exactamente tres letras hebreas.
+- [Simetrías de tres letras y primalidad](investigacion/simetria-tres-letras/INFORME.md) · Las 215 sumas candidatas dan tanto primos como compuestos. El ensayo compara filtros sobre 399.839 enteros y verifica los resultados con una criba independiente.
+- [Álef y bet en las pruebas de primalidad](investigacion/alef-y-bet/INFORME.md) · Los cinco casos originales y siete nuevos hasta 100 millones. El estudio explica por qué la base 1 no aporta información y cuándo hace falta confirmar el resultado de la base 2.
 
 Para una revisión independiente, empezá por el [prompt para Claude](investigacion/hipercubos/PROMPT-CLAUDE.md) en una conversación nueva, antes de leer el informe.
 

@@ -1,0 +1,7 @@
+Fila grande con 215 sumas, compuestos detectados por saltos 100 por MCD con 3003 110
+mr 120 [1.8222505, 1.8405624999999999, 1.85664575]
+geometria 120 [1.5547704999999998, 1.5783545, 1.6027082499999998]
+clasico 120 [1.45306225, 1.468354, 1.48701025]
+potencias 120 [2.14537525, 2.169021, 2.191604]
+Controles complementarios {'compuestos': 321420, 'detectados_MCD_3003': 208109, 'pasan_tres': 2015, 'bases_distintas_0': 2005, 'pasan_todas': 5, 'bases_distintas_1': 3, 'bases_distintas_2': 6, 'bases_distintas_3': 1}
+Compuestos que pasan con todas las letras de todas las formas [[403, 1, 'א א א', ''], [11041, 27, 'א מ ר', '40 200'], [97921, 244, 'א כ ש', '20 300'], [188191, 470, 'א צ ק', '90 100'], [416641, 1041, 'א מ ר', '40 200']]

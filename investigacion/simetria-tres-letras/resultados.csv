@@ -1,0 +1,10 @@
+prueba,compuestos_detectados,compuestos_que_pasan,primos_rechazados,primos_conservados
+saltos_una,186753,134667,0,78419
+saltos_todas,214650,106770,0,78419
+fermat_suma,321016,404,0,78419
+fermat_tres,319342,2078,0,78419
+fuerte_tres,319405,2015,0,78419
+fuerte_todas,321415,5,0,78419
+fuerte_fijas_mismo_numero,319410,2010,0,78419
+fuerte_12,321420,0,0,78419
+combinado,321420,0,0,78419

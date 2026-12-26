@@ -6,6 +6,16 @@
 
 - **En vivo:** https://whynot.moshito.work
 
+## Investigación de hipercubos de primos
+
+¿Cuántos primos se pueden obtener al redistribuir las mismas letras hebreas? Los estudios incluyen los datos y los programas para repetir las comprobaciones. La aplicación trabaja hasta nueve cifras. Los cálculos de mayor longitud se hicieron por separado.
+
+- [Tres dimensiones](investigacion/hipercubos/tres-dimensiones/por-que-se-rompe-el-cubo.md) · Los 9.720 cubos de seis cifras y las reglas de intercambio.
+- [Cuatro dimensiones](investigacion/hipercubos/INFORME.md) · El censo de hasta diez cifras y los movimientos de letras.
+- [Cinco dimensiones](investigacion/hipercubos/quinta-dimension/CINCO.md) · Las 32 sumas, la prueba de existencia por bloques y el ensayo con dos álef.
+
+Para una revisión independiente, empezá por el [prompt para Claude](investigacion/hipercubos/PROMPT-CLAUDE.md) en una conversación nueva, antes de leer el informe.
+
 ## Cómo ejecutarlo localmente
 
 No requiere compilación (incluye Three.js en `vendor/` para funcionar directo o en GitHub Pages):

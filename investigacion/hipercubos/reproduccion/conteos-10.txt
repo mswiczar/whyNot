@@ -1,0 +1,2 @@
+Primos de diez cifras 404204977, grupos con 16 o más primos 5954886, soluciones 5
+Primos en firmas investigadas 145652774, grupos con 16 o más primos 1946310, soluciones 1

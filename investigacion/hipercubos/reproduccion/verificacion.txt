@@ -1,0 +1,26 @@
+Cero en longitud significa que el cubo mezcla longitudes.
+clasica 0 13 primos 3314 cubos, de ellos 1446 con movimientos fijos
+clasica 0 14 primos 228 cubos, de ellos 97 con movimientos fijos
+clasica 0 15 primos 13 cubos, de ellos 5 con movimientos fijos
+clasica 8 13 primos 12 cubos, de ellos 6 con movimientos fijos
+clasica 8 14 primos 2 cubos, de ellos 0 con movimientos fijos
+clasica 9 13 primos 3112 cubos, de ellos 950 con movimientos fijos
+clasica 9 14 primos 199 cubos, de ellos 70 con movimientos fijos
+clasica 9 15 primos 12 cubos, de ellos 5 con movimientos fijos
+sofit 0 13 primos 13 cubos, de ellos 0 con movimientos fijos
+sofit 8 14 primos 1 cubos, de ellos 0 con movimientos fijos
+sofit 9 13 primos 32 cubos, de ellos 0 con movimientos fijos
+sofit 9 14 primos 2 cubos, de ellos 0 con movimientos fijos
+823251199 [5999994, 69969960, 99800100, 999999000] אגטכנצקרתת Ejes fijos [True, True, True, True]
+7459908259 [199650150, 199949850, 600001398, 999999000] זחטטננקרתתת Ejes fijos [False, False, False, False]
+3301465949 [7999992, 239839920, 259839900, 1999998000] אגהטמסקשתתת Ejes fijos [True, False, False, True]
+1003445939 [399600, 99999900, 4030003962, 4799595600] אגהטלמקתתת Ejes fijos [True, True, False, False]
+1152397693 [39999960, 99999900, 999399600, 1000994004] אבגזנצצקרשת Ejes fijos [True, True, False, False]
+1323797569 [1998, 599599800, 1867930200, 6005993994] אגזטכסצקששתת Ejes fijos [False, False, False, False]
+823251199 אגטכנצקרתת
+7459908259 זחטטננקרתתת
+3301465949 אגהטמסקשתתת
+1003445939 אגהטלמקתתת
+1152397693 אבגזנצצקרשת
+1323797569 אגזטכסצקששתת
+Verificados los cubos de seis cifras, los de 13 o más primos hasta nueve cifras y los perfectos de diez cifras.

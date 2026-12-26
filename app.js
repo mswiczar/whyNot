@@ -23,6 +23,8 @@ class WhyNotApp {
     this.tempo = 4; // pasos por bloque de tiempo
     this.timePlaying = true;
     this.selectedFeaturedId = null;
+    this.guidedActive = true;
+    this.guidedIdx = 0;
   }
 
   async start() {
@@ -52,6 +54,7 @@ class WhyNotApp {
     this.renderAlefBetKeyboard();
     this.renderTowerTable();
     this.bindUI();
+    this.initGuidedTour();
 
     // Mostrar inicialmente el hallazgo de bienvenida (97 = זמן Tiempo / Espejos 2 cifras) sin forzar aún el desaplanado
     this.inspectValue(97, "זמן", "Arrancas viendo la recta numérica 1D aplanada. Pulsa «✦ Desaplanar la Recta» arriba o elige cualquier constelación a la izquierda para desplegar el espacio-tiempo.");
@@ -567,6 +570,160 @@ class WhyNotApp {
       this.stepAccumulator = 0;
       this.stepPermutation(1, true);
     }
+  }
+
+  initGuidedTour() {
+    const steps = [
+      {
+        title: "Paso 1 de 5 · Así vemos los números hoy: aplastados en una línea",
+        text: "Esa línea horizontal que cruza la pantalla es la recta numérica tradicional con los primeros 9.592 números primos puestos en fila india. Arrastra con el mouse para moverla o usa la rueda para acercarte. Pulsa «Siguiente paso» para soltarlos al espacio.",
+        nextLabel: "Desaplanar la recta →",
+        enter: () => {
+          this.planetarium.resetCameraOverview();
+          this.setUnflattenUI(0.0);
+          this.setTopologyUI(0);
+        }
+      },
+      {
+        title: "Paso 2 de 5 · Los números se agrupan por Permutaciones",
+        text: "¡La línea se abrió en 3D! Aquí ya no se agrupan por tamaño ni por multiplicación: se juntaron en constelaciones los primos que se escriben permutando las mismas cifras/letras. Los puntos rojizos del borde son los «solitarios» (ninguna permutación suya da otro primo).",
+        nextLabel: "Ver los 3 cañones vacíos →",
+        enter: () => {
+          this.planetarium.resetCameraOverview();
+          this.setUnflattenUI(1.0);
+          this.setTopologyUI(0);
+        }
+      },
+      {
+        title: "Paso 3 de 5 · La Torre del Alef-Bet y el vacío en 3, 6 y 9",
+        text: "Si los enrollamos en las 9 columnas de la guematría reducida (del 1 al 9), gira la cámara con el mouse y mira esos 3 pasillos oscuros totalmente vacíos: ningún primo (salvo el 3) cae jamás en las columnas 3, 6 ni 9. Todos suben por 6 pilares luminosos.",
+        nextLabel: "Meter el Tiempo en un Cubo →",
+        enter: () => {
+          this.planetarium.resetCameraOverview();
+          this.setUnflattenUI(1.0);
+          this.setTopologyUI(1);
+        }
+      },
+      {
+        title: "Paso 4 de 5 · El Tiempo = cambiar el orden de las letras",
+        text: "Aquí vemos de cerca 8 números hechos con las mismas letras hebreas (ק, ן, י, ל, א, ג) formando un cubo. La esfera blanca es el Tiempo: salta de esquina en esquina permutando las letras. 7 esquinas son primos, pero 1 está rota (cajita roja 713.131): la rompe el primo 47 (אולי = «tal vez»). ¡Activa el sonido abajo para escucharlo!",
+        nextLabel: "Ver el Puente Invisible en Guematría →",
+        enter: () => {
+          this.setTopologyUI(0);
+          const cubeFeat = this.discoveries.featured.find((f) => f.id === "broken_cube_47");
+          if (cubeFeat) this.selectFeaturedConstellation(cubeFeat);
+        }
+      },
+      {
+        title: "Paso 5 de 5 · Lo que es invisible en decimal pero real en Guematría",
+        text: "Mira 347.969 (שמז׳תתקסט) y 547.769 (תקמז׳תשסט): en nuestros números normales tienen cifras distintas, pero en guematría tienen exactamente las mismas 8 letras hebreas (solo saltó una ת = 400 de lado), uniendo estos 12 primos. Prueba buscar cualquier número o palabra abajo, o pasa al Modo Avanzado.",
+        nextLabel: "🎛 Pasar a Modo Avanzado",
+        hasSearch: true,
+        enter: () => {
+          this.setTopologyUI(0);
+          const bridgeFeat = this.discoveries.featured.find((f) => f.id === "t_bridge_12");
+          if (bridgeFeat) this.selectFeaturedConstellation(bridgeFeat);
+        }
+      }
+    ];
+
+    this.guidedSteps = steps;
+    const hudGrid = document.getElementById("hudGrid");
+    const card = document.getElementById("guidedCard");
+    const btnToggle = document.getElementById("btnGuidedMode");
+    const btnPrev = document.getElementById("btnGuidePrev");
+    const btnNext = document.getElementById("btnGuideNext");
+    const btnExit = document.getElementById("btnExitGuide");
+    const btnSound = document.getElementById("btnGuideSound");
+    const dotsBox = document.getElementById("guidedDots");
+
+    const setGuidedMode = (on) => {
+      this.guidedActive = on;
+      hudGrid.classList.toggle("is-guided", on);
+      if (on) card.removeAttribute("hidden");
+      else card.setAttribute("hidden", "");
+      btnToggle.classList.toggle("is-on", on);
+      btnToggle.textContent = on ? "🧭 Guía Activa" : "🧭 Guía Paso a Paso";
+      if (on) renderStep(this.guidedIdx);
+    };
+
+    const renderStep = (idx) => {
+      this.guidedIdx = Math.max(0, Math.min(steps.length - 1, idx));
+      const st = steps[this.guidedIdx];
+
+      dotsBox.innerHTML = "";
+      steps.forEach((_, i) => {
+        const p = document.createElement("button");
+        p.type = "button";
+        p.className = `g-step-pill ${i === this.guidedIdx ? "is-current" : ""}`;
+        p.textContent = `Paso ${i + 1}`;
+        p.addEventListener("click", () => renderStep(i));
+        dotsBox.appendChild(p);
+      });
+
+      document.getElementById("guidedTitle").textContent = st.title;
+      document.getElementById("guidedText").textContent = st.text;
+      btnPrev.disabled = this.guidedIdx === 0;
+      btnNext.textContent = st.nextLabel;
+
+      const extra = document.getElementById("guidedExtra");
+      extra.innerHTML = "";
+      if (st.hasSearch) {
+        extra.innerHTML = `
+          <input type="text" id="guidedSearchInput" placeholder="Prueba un número o palabra hebrea (ej: 97, 281, 137, זמן, רפא)">
+          <button type="button" id="guidedSearchBtn" class="btn-go" style="padding:0.5rem 0.9rem">Ver en 3D</button>
+        `;
+        const runGuidedSearch = () => {
+          const val = document.getElementById("guidedSearchInput").value;
+          const parsed = parseUserQuery(val);
+          if (!parsed) return;
+          document.getElementById("oracleInput").value = val;
+          setGuidedMode(false);
+          document.getElementById("oracleForm").requestSubmit();
+        };
+        document.getElementById("guidedSearchBtn").addEventListener("click", runGuidedSearch);
+        document.getElementById("guidedSearchInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") runGuidedSearch();
+        });
+      }
+
+      st.enter();
+    };
+
+    btnToggle.addEventListener("click", () => setGuidedMode(!this.guidedActive));
+    btnExit.addEventListener("click", () => setGuidedMode(false));
+    btnPrev.addEventListener("click", () => renderStep(this.guidedIdx - 1));
+    btnNext.addEventListener("click", () => {
+      if (this.guidedIdx < steps.length - 1) {
+        renderStep(this.guidedIdx + 1);
+      } else {
+        setGuidedMode(false);
+      }
+    });
+
+    btnSound.addEventListener("click", () => {
+      document.getElementById("btnAudio").click();
+      btnSound.textContent = this.audio.enabled ? "🔊 Sonido Activado" : "🔇 Activar Sonido";
+      btnSound.classList.toggle("is-on", this.audio.enabled);
+    });
+
+    renderStep(0);
+  }
+
+  setUnflattenUI(val01) {
+    this.planetarium.setUnflatten(val01);
+    const pct = Math.round(val01 * 100);
+    document.getElementById("sliderUnflatten").value = String(pct);
+    document.getElementById("unflattenPct").textContent = `${pct}%`;
+    document.getElementById("btnToggleUnflatten").textContent =
+      pct < 50 ? "✦ Desaplanar la Recta" : "― Aplanar a Recta 1D";
+  }
+
+  setTopologyUI(topo) {
+    document.querySelectorAll("[data-topology]").forEach((b) => {
+      b.classList.toggle("is-active", Number(b.dataset.topology) === topo);
+    });
+    this.planetarium.setTopology(topo);
   }
 }
 

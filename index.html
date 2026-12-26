@@ -19,7 +19,7 @@
   <canvas id="cosmosCanvas" aria-label="Espacio 4D interactivo de números primos en guematría"></canvas>
   <div id="holoLabels" class="holo-labels" aria-hidden="false"></div>
 
-  <div class="hud-grid">
+  <div class="hud-grid is-guided" id="hudGrid">
   <!-- Barra superior de control espacio-temporal -->
   <header class="hud-topbar">
     <div class="brand-block">
@@ -54,6 +54,9 @@
     </div>
 
     <div class="time-controls">
+      <button type="button" id="btnGuidedMode" class="btn-accent-outline is-on" title="Alternar entre el recorrido guiado simple y todos los controles">
+        🧭 Guía Paso a Paso
+      </button>
       <button type="button" id="btnPlayTime" class="btn-ghost is-on" aria-pressed="true" title="Pausar o girar la rueda temporal de permutaciones">
         ▶ Tiempo Vivo
       </button>
@@ -166,6 +169,27 @@
     </div>
   </footer>
   </div>
+
+  <!-- Tarjeta flotante del Modo Guiado (simple, humano, paso a paso) -->
+  <section id="guidedCard" class="guided-card" aria-live="polite">
+    <div class="guided-top">
+      <div class="guided-dots" id="guidedDots"></div>
+      <span class="guided-mouse-tip">🖱 Arrastra para girar · Rueda para zoom · Clic en un punto para ver qué número es</span>
+    </div>
+    <h2 id="guidedTitle" class="guided-title">1. La recta numérica aplanada</h2>
+    <p id="guidedText" class="guided-text"></p>
+
+    <div id="guidedExtra" class="guided-extra"></div>
+
+    <div class="guided-actions">
+      <button type="button" id="btnGuidePrev" class="btn-ghost">← Anterior</button>
+      <button type="button" id="btnGuideSound" class="btn-ghost">🔇 Activar Sonido</button>
+      <button type="button" id="btnGuideNext" class="btn-accent">Siguiente paso →</button>
+      <button type="button" id="btnExitGuide" class="btn-ghost" title="Abrir todos los paneles, filtros y el teclado hebreo">
+        🎛 Modo Avanzado
+      </button>
+    </div>
+  </section>
 
   <!-- Modal Light-Dismiss con la Torre Completa de 1 a 6 Cifras -->
   <dialog id="towerModal" closedby="any" aria-labelledby="towerModalTitle">

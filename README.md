@@ -13,6 +13,7 @@
 - [Tres dimensiones](investigacion/hipercubos/tres-dimensiones/por-que-se-rompe-el-cubo.md) · Los 9.720 cubos de seis cifras y las reglas de intercambio.
 - [Cuatro dimensiones](investigacion/hipercubos/INFORME.md) · El censo de hasta diez cifras y los movimientos de letras.
 - [Cinco dimensiones](investigacion/hipercubos/quinta-dimension/CINCO.md) · Las 32 sumas, la prueba de existencia por bloques y el ensayo con dos álef.
+- [Revisión de cuartetos primos `400k + {1,3,7,9}`](investigacion/cuartetos/REVISION-CARBON.md) · Auditoría independiente del ensayo 8.032, aceleración exacta (`0,34 ms`) y prueba ciega de señal de letras.
 
 Para una revisión independiente, empezá por el [prompt para Claude](investigacion/hipercubos/PROMPT-CLAUDE.md) en una conversación nueva, antes de leer el informe.
 

@@ -1,0 +1,8 @@
+Pisos de las 22 letras contados directamente 651750
+Restos hasta decidir verificados para 2 a 10.000 19553
+Decisiones con tabla de 2 a 1000000 · primos 78498 · compuestos 921501
+Casos de borde y de nueve cifras contrastados con polinomios y división 47
+Bits de los dos binomiales finales 518321 518320
+alef_bet · series de nueve rondas con cuartiles verificados 93
+lote · series de nueve rondas con cuartiles verificados 11
+Discrepancias 0

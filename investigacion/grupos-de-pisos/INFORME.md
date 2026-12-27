@@ -6,6 +6,8 @@ La prueba usa la misma suma ponderada por longitud de los ensayos anteriores. Lo
 
 [Programa](franjas.py) · [Verificador](verificar.py) · [Resultados](control.txt) · [Límite de las clases periódicas fijas](tres-clases/DEMOSTRACION.md)
 
+**Continuación.** La [simetría de las franjas hasta la primera señal](SIMETRIA.md) permite reemplazar el cálculo polinómico por un coeficiente binomial en cada corte necesario para decidir primalidad. Se conservan los tiempos originales de este informe como referencia.
+
 ## 1. Cómo armar las franjas
 
 Fijamos el número $n$. Un piso $L$ contiene las escrituras de ese número con exactamente $L$ letras. Usamos las 22 letras con valores de 1 a 9, de 10 a 90 por decenas y de 100 a 400 por centenas. Se permiten repeticiones. Este uso de «piso» admite todas las longitudes de un mismo número. En el [espacio vertical](../espacio-vertical-22/INFORME.md) se asignaba a cada número su longitud mínima.

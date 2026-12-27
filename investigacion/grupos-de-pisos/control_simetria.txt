@@ -1,0 +1,7 @@
+Motores Python y FLINT
+Intervalo de 2 a 10000 · primos 1229 · compuestos 8770
+Pisos contados 651750 · franjas exactas 54546
+Franjas hasta decidir 19553 · franjas posteriores 34993
+Restos posteriores incorrectos si se fuerza el binomial 27771
+Diferencias con la regla de corte y recuperación 0
+Casos adicionales contra el programa original y división 12

@@ -64,16 +64,31 @@ function sub1000ToHeb(rem, sofit = false) {
   return out;
 }
 
-// Soporta de 1 a 16 cifras exactas (hasta Number.MAX_SAFE_INTEGER): preserva CDU״CDU׳CDU en 1..9 cifras y extiende bloques de miles en 10..16 cifras
-const BLOCK_SUFFIXES = ["", "׳", "״", "׳״", "״״", "׳״״"];
+// Soporta enteros exactos de cualquier tamaño (Number o BigInt/string hasta 24 cifras): preserva CDU״CDU׳CDU en 1..9 cifras y extiende bloques de miles sin redondeo IEEE-754
+const BLOCK_SUFFIXES = ["", "׳", "״", "׳״", "״״", "׳״״", "״״״", "׳״״״"];
+
+export function toExactBigInt(n) {
+  if (typeof n === "bigint") return n < 0n ? -n : n;
+  if (typeof n === "string") {
+    const clean = n.replace(/[.,\s]/g, "");
+    return /^\d+$/.test(clean) ? BigInt(clean) : 0n;
+  }
+  if (!Number.isFinite(n)) return 0n;
+  return BigInt(Math.floor(Math.abs(n)));
+}
+
+export function formatExactInt(n) {
+  return toExactBigInt(n).toLocaleString("es-ES");
+}
 
 export function toGematria(n, sofit = false) {
-  n = Math.floor(Math.abs(n));
-  if (n === 0) return "0";
-  if (n <= MAX_9D) {
-    const millions = Math.floor(n / 1000000);
-    const thousands = Math.floor((n % 1000000) / 1000);
-    const units = n % 1000;
+  const bn = toExactBigInt(n);
+  if (bn === 0n) return "0";
+  if (bn <= BigInt(MAX_9D)) {
+    const num = Number(bn);
+    const millions = Math.floor(num / 1000000);
+    const thousands = Math.floor((num % 1000000) / 1000);
+    const units = num % 1000;
 
     let res = "";
     if (millions > 0) {
@@ -89,15 +104,16 @@ export function toGematria(n, sofit = false) {
   }
 
   const blocks = [];
-  let rem = n;
-  while (rem > 0) {
-    blocks.push(rem % 1000);
-    rem = Math.floor(rem / 1000);
+  let rem = bn;
+  while (rem > 0n) {
+    blocks.push(Number(rem % 1000n));
+    rem /= 1000n;
   }
   const parts = [];
   for (let i = blocks.length - 1; i >= 0; i--) {
     if (blocks[i] > 0) {
-      parts.push(sub1000ToHeb(blocks[i], sofit) + (BLOCK_SUFFIXES[i] || `×10^${i * 3}`));
+      const suffix = i < BLOCK_SUFFIXES.length ? BLOCK_SUFFIXES[i] : `×10^${i * 3}`;
+      parts.push(sub1000ToHeb(blocks[i], sofit) + suffix);
     }
   }
   return parts.join(" ");
@@ -125,17 +141,17 @@ const THREE_LETTER_MAP = (() => {
   return map;
 })();
 
-// Demostración constructiva exacta: todo entero > 401 coprimo con 10 es k ≥ 1 copias de ת + 3 letras hebreas (y con k = 0 desde 3 hasta 401)
+// Demostración constructiva exacta: todo entero > 401 coprimo con 10 es k ≥ 1 copias de ת + 3 letras hebreas (soporta BigInt/string hasta 24 cifras!)
 export function decomposeTavPlus3Letters(n) {
-  n = Math.floor(Math.abs(n));
-  if (n < 3 || n > MAX_SAFE_N || n % 2 === 0 || n % 5 === 0) return null;
-  let k = 0;
-  let suffixSum = n;
-  if (n > 401) {
-    const q = Math.floor(n / 400);
-    const r = n % 400;
+  const bn = toExactBigInt(n);
+  if (bn < 3n || bn % 2n === 0n || bn % 5n === 0n) return null;
+  let k = 0n;
+  let suffixSum = Number(bn <= 401n ? bn : 0n);
+  if (bn > 401n) {
+    const q = bn / 400n;
+    const r = Number(bn % 400n);
     if (r === 1) {
-      k = q - 1;
+      k = q - 1n;
       suffixSum = 401;
     } else {
       k = q;
@@ -143,37 +159,41 @@ export function decomposeTavPlus3Letters(n) {
     }
   }
   const letters = THREE_LETTER_MAP.get(suffixSum);
-  if (!letters || 400 * k + suffixSum !== n) return null;
+  if (!letters || 400n * k + BigInt(suffixSum) !== bn) return null;
   return {
-    k,
+    k: k <= BigInt(MAX_SAFE_N) ? Number(k) : k,
+    kFormatted: k.toLocaleString("es-ES"),
+    prefixFormatted: (k * 400n).toLocaleString("es-ES"),
     suffixSum,
     letters: letters.map((l) => ({ char: l.char, val: l.val, name: l.name }))
   };
 }
 
 export function digitPermKey(n) {
-  return String(n).split("").sort().join("");
+  return toExactBigInt(n).toString().split("").sort().join("");
 }
 
 export function hebrewLetterKey(gemStr) {
-  return gemStr.replace(/[׳'״"\s]/g, "").split("").sort().join("");
+  return gemStr.replace(/[^\u05D0-\u05EA]/g, "").split("").sort().join("");
 }
 
 export function misparKatan(n) {
-  if (n <= 0) return 0;
-  return ((n - 1) % 9) + 1;
+  const bn = toExactBigInt(n);
+  if (bn <= 0n) return 0;
+  return Number((bn - 1n) % 9n) + 1;
 }
 
 export function digitCount(n) {
-  n = Math.floor(Math.abs(n));
-  if (n < 10) return 1;
-  return String(n).length;
+  const bn = toExactBigInt(n);
+  if (bn < 10n) return 1;
+  return bn.toString().length;
 }
 
 export function terminalFamily(n) {
-  if (n === 2) return "ב";
-  if (n === 5) return "ה";
-  const r = n % 10;
+  const bn = toExactBigInt(n);
+  if (bn === 2n) return "ב";
+  if (bn === 5n) return "ה";
+  const r = Number(bn % 10n);
   if (r === 1) return "א";
   if (r === 3) return "ג";
   if (r === 7) return "ז";
@@ -198,10 +218,13 @@ export function parseUserQuery(raw) {
     if (!digitsOnly) return null;
     const big = BigInt(digitsOnly);
     if (big < 1n) return null;
+    const exactVal = big <= BigInt(MAX_SAFE_N) ? Number(big) : big.toString();
     const clamped = big > BigInt(MAX_SAFE_N) ? MAX_SAFE_N : Number(big);
     return {
       type: "number",
-      value: clamped,
+      value: exactVal,
+      number: clamped,
+      exactStr: big.toString(),
       hebrewInput: null
     };
   }
@@ -375,32 +398,33 @@ export class PrimeCosmosDB {
 
   // Test determinista exacto (cero probabilidad):
   // - < 10^12: división exacta por primos < 10^6
-  // - 10^12 .. 9×10^15: Miller-Rabin determinista en BigInt con bases [2..23] (teorema exacto para todo n < 3,825 × 10^18)
+  // - 10^12 .. 3,186×10^23: Miller-Rabin determinista en BigInt con las 12 primeras bases primas [2..37] (Sorenson y Webster 2015)
   isPrime(n) {
-    if (n < 2 || !Number.isFinite(n)) return false;
-    n = Math.floor(n);
-    if (n < INITIAL_MAX_N) return this.sieve[n] === 1;
-    if (n < 1000000000000) {
-      const lim = Math.floor(Math.sqrt(n));
+    if (typeof n === "number" && (n < 2 || !Number.isFinite(n))) return false;
+    const bn = toExactBigInt(n);
+    if (bn < 2n) return false;
+    if (bn < BigInt(INITIAL_MAX_N)) return this.sieve[Number(bn)] === 1;
+    if (bn < 1000000000000n) {
+      const num = Number(bn);
+      const lim = Math.floor(Math.sqrt(num));
       for (let i = 0; i < this.primes.length; i++) {
         const p = this.primes[i];
         if (p > lim) break;
-        if (n % p === 0) return false;
+        if (num % p === 0) return false;
       }
       return true;
     }
     for (let i = 0; i < 168; i++) {
-      const p = this.primes[i];
-      if (n % p === 0) return n === p;
+      const p = BigInt(this.primes[i]);
+      if (bn % p === 0n) return bn === p;
     }
-    const bn = BigInt(n);
     let d = bn - 1n;
     let s = 0;
     while ((d & 1n) === 0n) {
       d >>= 1n;
       s++;
     }
-    const bases = [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n];
+    const bases = [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n];
     for (const a of bases) {
       if (a >= bn) continue;
       let x = 1n;
@@ -425,49 +449,85 @@ export class PrimeCosmosDB {
     return true;
   }
 
-  factorize(n) {
-    n = Math.floor(Math.abs(n));
-    if (n < 2) return [n];
-    const factors = [];
-    let x = n;
-    for (let i = 0; i < this.primes.length; i++) {
-      const p = this.primes[i];
-      if (p * p > x) break;
-      while (x % p === 0) {
-        factors.push(p);
-        x = Math.floor(x / p);
-      }
-    }
-    if (x > 1) {
-      if (x < 1000000000000 || this.isPrime(x)) {
-        factors.push(x);
-      } else {
-        let f = 1000003;
-        while (f * f <= x) {
-          while (x % f === 0) {
-            factors.push(f);
-            x = Math.floor(x / f);
+  _brentPollardBig(n) {
+    if (n % 2n === 0n) return 2n;
+    const gcd = (a, b) => {
+      while (b !== 0n) { const t = a % b; a = b; b = t; }
+      return a;
+    };
+    for (let c = 1n; c < 64n; c++) {
+      let y = 2n, r = 1n, q = 1n, g = 1n, ys = 2n, x = 2n;
+      const m = 128n;
+      while (g === 1n) {
+        x = y;
+        for (let i = 0n; i < r; i++) y = (y * y + c) % n;
+        let k = 0n;
+        while (k < r && g === 1n) {
+          ys = y;
+          const lim = m < (r - k) ? m : (r - k);
+          for (let i = 0n; i < lim; i++) {
+            y = (y * y + c) % n;
+            const diff = x > y ? x - y : y - x;
+            q = (q * diff) % n;
           }
-          const f2 = f + 4;
-          while (x % f2 === 0) {
-            factors.push(f2);
-            x = Math.floor(x / f2);
-          }
-          f += 6;
+          g = gcd(q, n);
+          k += m;
         }
-        if (x > 1) factors.push(x);
+        r <<= 1n;
+      }
+      if (g === n) {
+        g = 1n;
+        while (g === 1n) {
+          ys = (ys * ys + c) % n;
+          const diff = x > ys ? x - ys : ys - x;
+          g = gcd(diff, n);
+        }
+      }
+      if (g > 1n && g < n) return g;
+    }
+    return n;
+  }
+
+  factorize(n) {
+    const bn = toExactBigInt(n);
+    if (bn < 2n) return [Number(bn)];
+    const bigFactors = [];
+    let x = bn;
+    for (let i = 0; i < this.primes.length; i++) {
+      const p = BigInt(this.primes[i]);
+      if (p * p > x) break;
+      while (x % p === 0n) {
+        bigFactors.push(p);
+        x /= p;
       }
     }
-    return factors;
+    const splitRemaining = (val) => {
+      if (val <= 1n) return;
+      if (val < 1000000000000n || this.isPrime(val)) {
+        bigFactors.push(val);
+        return;
+      }
+      const d = this._brentPollardBig(val);
+      if (d <= 1n || d >= val) {
+        bigFactors.push(val);
+        return;
+      }
+      splitRemaining(d);
+      splitRemaining(val / d);
+    };
+    splitRemaining(x);
+    bigFactors.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    return bigFactors.map((f) => (f <= BigInt(MAX_SAFE_N) ? Number(f) : f.toString()));
   }
 
   // Encuentra permutaciones primas reales para números de 7 a 16 cifras en vivo (sin aproximar ni inventar)
   findLargePrimePermutations(n, maxFound = 40) {
-    const sorted = String(n).split("").sort();
+    const bnInput = toExactBigInt(n);
+    const sorted = bnInput.toString().split("").sort();
     const len = sorted.length;
     const results = [];
     let visitedPermutations = 0;
-    const MAX_VISITS = len >= 12 ? 2000 : 8000;
+    const MAX_VISITS = len >= 14 ? 900 : len >= 12 ? 2000 : 8000;
 
     const used = new Array(len).fill(false);
     const path = [];
@@ -480,10 +540,10 @@ export class PrimeCosmosDB {
         const last = path[len - 1];
         if (last !== "1" && last !== "3" && last !== "7" && last !== "9") return;
         const candStr = path.join("");
-        if (len >= 16 && BigInt(candStr) > BigInt(MAX_SAFE_N)) return;
-        const cand = Number(candStr);
-        if (self.isPrime(cand)) {
-          results.push(cand);
+        const candBig = BigInt(candStr);
+        const candVal = candBig <= BigInt(MAX_SAFE_N) ? Number(candBig) : candStr;
+        if (self.isPrime(candVal)) {
+          results.push(candVal);
         }
         return;
       }
@@ -491,7 +551,6 @@ export class PrimeCosmosDB {
         if (used[i]) continue;
         if (i > 0 && sorted[i] === sorted[i - 1] && !used[i - 1]) continue;
         if (path.length === 0 && sorted[i] === "0") continue;
-        // Podar ramas finales pares o 5 antes de llegar al fondo
         if (path.length === len - 1) {
           const c = sorted[i];
           if (c !== "1" && c !== "3" && c !== "7" && c !== "9") continue;
@@ -506,18 +565,21 @@ export class PrimeCosmosDB {
     }
 
     dfs();
-    if (this.isPrime(n) && !results.includes(n)) {
-      results.unshift(n);
+    const selfVal = bnInput <= BigInt(MAX_SAFE_N) ? Number(bnInput) : bnInput.toString();
+    if (this.isPrime(selfVal) && !results.some((x) => String(x) === String(selfVal))) {
+      results.unshift(selfVal);
     }
     return { siblings: results, truncated: visitedPermutations >= MAX_VISITS || results.length >= maxFound };
   }
 
   inspectNumber(n) {
-    const isP = this.isPrime(n);
-    const gs = toGematria(n, false);
-    const gf = toGematria(n, true);
-    const dk = digitPermKey(n);
-    const dCount = digitCount(n);
+    const bn = toExactBigInt(n);
+    const normVal = bn <= BigInt(MAX_SAFE_N) ? Number(bn) : bn.toString();
+    const isP = this.isPrime(bn);
+    const gs = toGematria(bn, false);
+    const gf = toGematria(bn, true);
+    const dk = digitPermKey(bn);
+    const dCount = digitCount(bn);
     const hk = dCount + ":" + hebrewLetterKey(gs);
 
     let digitSiblings = [];
@@ -525,28 +587,30 @@ export class PrimeCosmosDB {
     let hiddenBridges = [];
     let siblingsTruncated = false;
 
-    if (n < INITIAL_MAX_N) {
+    if (bn < BigInt(INITIAL_MAX_N)) {
       digitSiblings = this.byDigitPerm.get(dk) || [];
       hebrewSiblings = this.byHebrewKey.get(hk) || [];
       const digitSet = new Set(digitSiblings);
       hiddenBridges = hebrewSiblings.filter((p) => !digitSet.has(p));
     } else {
-      const large = this.findLargePrimePermutations(n, 36);
+      const large = this.findLargePrimePermutations(bn, 36);
       digitSiblings = large.siblings;
       siblingsTruncated = large.truncated;
     }
 
-    const compositeGaps = this.sampleCompositePermutations(n, 6);
+    const compositeGaps = bn <= BigInt(MAX_9D) ? this.sampleCompositePermutations(Number(bn), 6) : [];
 
     return {
-      n,
+      n: normVal,
+      exactStr: bn.toString(),
+      formatted: formatExactInt(bn),
       isPrime: isP,
-      factors: isP ? [n] : this.factorize(n),
+      factors: isP ? [normVal] : this.factorize(bn),
       digits: dCount,
       gematria: gs,
       gematriaSofit: gf,
-      misparKatan: misparKatan(n),
-      terminal: terminalFamily(n),
+      misparKatan: misparKatan(bn),
+      terminal: terminalFamily(bn),
       digitKey: dk,
       hebrewLetters: hebrewLetterKey(gs),
       digitSiblings,
@@ -554,7 +618,7 @@ export class PrimeCosmosDB {
       hebrewSiblings,
       hiddenBridges,
       compositeGaps,
-      tavThree: decomposeTavPlus3Letters(n),
+      tavThree: decomposeTavPlus3Letters(bn),
       tzerufim: generateTzerufim(gs, 18)
     };
   }

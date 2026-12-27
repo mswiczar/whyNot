@@ -2,7 +2,7 @@
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { digitCount, misparKatan, terminalFamily, toGematria } from "./gematria.js?v=2.3.0";
+import { digitCount, formatExactInt, misparKatan, terminalFamily, toExactBigInt, toGematria } from "./gematria.js?v=2.6.0";
 
 const FAMILY_COLORS = {
   "א": new THREE.Color("#fbbf24"), // Oro (…1)
@@ -312,11 +312,12 @@ export class Planetarium4D {
     );
   }
 
-  // Coordenada exacta 3D para centrar un primo inspeccionado (de 1 a 16 cifras, manteniéndose siempre dentro del escenario)
+  // Coordenada exacta 3D para centrar un primo inspeccionado (de 1 a 23 cifras, manteniéndose siempre dentro del escenario)
   computeExact3DPoint(p) {
-    const clampedDigits = Math.min(9, Math.max(this.currentDigits, digitCount(p)));
+    const bp = toExactBigInt(p);
+    const clampedDigits = Math.min(9, Math.max(this.currentDigits, digitCount(bp)));
     const maxVal = SCALE_MAX_VAL[clampedDigits] || 1000000000;
-    const pMod = p > 999999999 ? (p % 1000000000) : p;
+    const pMod = bp > 999999999n ? Number(bp % 1000000000n) : Number(bp);
     if (this.topologyTarget > 0.5) {
       const mk = misparKatan(p);
       const angle = ((mk - 1) / 9.0) * Math.PI * 2.0;
@@ -324,10 +325,10 @@ export class Planetarium4D {
       const y = ((pMod / maxVal) - 0.5) * 90.0;
       return new THREE.Vector3(Math.cos(angle) * rad, y, Math.sin(angle) * rad);
     }
-    const uBlock = p % 1000;
-    const kBlock = Math.floor(p / 1000) % 1000;
-    const mBlock = Math.floor(p / 1000000) % 1000;
-    const maxM = p > 999999999 ? 999 : Math.max(1, maxVal / 1000000);
+    const uBlock = pMod % 1000;
+    const kBlock = Math.floor(pMod / 1000) % 1000;
+    const mBlock = Math.floor(pMod / 1000000) % 1000;
+    const maxM = bp > 999999999n ? 999 : Math.max(1, maxVal / 1000000);
     return new THREE.Vector3(
       ((uBlock / 999.0) - 0.5) * 130.0,
       mBlock > 0 ? ((mBlock / maxM) - 0.5) * 130.0 : 0,
@@ -346,55 +347,101 @@ export class Planetarium4D {
     this.rigNodes = [];
     this.compactLabels = false;
 
-    if (!spec || (!spec.primes?.length && !spec.anchorNumber)) return;
+    if (!spec || (!spec.primes?.length && !spec.vertices5d?.length && !spec.anchorNumber)) return;
 
-    const firstP = spec.primes?.[0] || spec.anchorNumber;
+    const firstP = spec.vertices5d?.[0]?.val || spec.primes?.[0] || spec.anchorNumber;
     if (this.unflattenTarget < 0.25) this.setUnflatten(1.0);
     const center = this.computeExact3DPoint(firstP);
 
     const items = [];
     const layout = spec.layout || "auto";
-    const maxSlice = layout === "mirror_pairs" ? 46 : layout === "box_m22" ? 32 : 24;
-    const baseDigitKey = spec.primes?.length ? String(spec.primes[0]).split("").sort().join("") : "";
+    const maxSlice = layout === "mirror_pairs" ? 46 : (layout === "box_m22" || layout === "hypercube_5d") ? 32 : 24;
+    const baseDigitKey = firstP ? toExactBigInt(firstP).toString().split("").sort().join("") : "";
 
-    for (const p of (spec.primes || []).slice(0, maxSlice)) {
-      const dk = String(p).split("").sort().join("");
-      items.push({
-        number: p,
-        isPrime: true,
-        isBridge: (layout === "quartet_grid" || layout === "box_m22") ? false : dk !== baseDigitKey,
-        gematria: toGematria(p, false),
-        gematriaSofit: toGematria(p, true),
-        terminal: terminalFamily(p)
-      });
-    }
-    for (const gap of (spec.missing || []).slice(0, 4)) {
-      items.push({
-        number: gap.number,
-        isPrime: false,
-        isBridge: false,
-        gematria: gap.gematria || toGematria(gap.number, false),
-        gematriaSofit: gap.gematriaSofit || gap.gematria_sofit || toGematria(gap.number, true),
-        factors: gap.factors
-      });
+    if (layout === "hypercube_5d" && Array.isArray(spec.vertices5d) && spec.vertices5d.length === 32) {
+      for (const v of spec.vertices5d) {
+        const bv = toExactBigInt(v.val);
+        const rawVal = bv <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(bv) : bv.toString();
+        const dk = bv.toString().split("").sort().join("");
+        items.push({
+          number: rawVal,
+          formatted: formatExactInt(bv),
+          isPrime: Boolean(v.isPrime),
+          isBridge: Boolean(v.isPrime) && dk !== baseDigitKey,
+          gematria: toGematria(bv, false),
+          gematriaSofit: toGematria(bv, true),
+          terminal: terminalFamily(bv),
+          factors: v.factors || ""
+        });
+      }
+    } else {
+      for (const p of (spec.primes || []).slice(0, maxSlice)) {
+        const bp = toExactBigInt(p);
+        const rawVal = bp <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(bp) : bp.toString();
+        const dk = bp.toString().split("").sort().join("");
+        items.push({
+          number: rawVal,
+          formatted: formatExactInt(bp),
+          isPrime: true,
+          isBridge: (layout === "quartet_grid" || layout === "box_m22") ? false : dk !== baseDigitKey,
+          gematria: toGematria(bp, false),
+          gematriaSofit: toGematria(bp, true),
+          terminal: terminalFamily(bp)
+        });
+      }
+      for (const gap of (spec.missing || []).slice(0, 8)) {
+        const bg = toExactBigInt(gap.number);
+        const rawVal = bg <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(bg) : bg.toString();
+        items.push({
+          number: rawVal,
+          formatted: formatExactInt(bg),
+          isPrime: false,
+          isBridge: false,
+          gematria: gap.gematria || toGematria(bg, false),
+          gematriaSofit: gap.gematriaSofit || gap.gematria_sofit || toGematria(bg, true),
+          factors: gap.factors
+        });
+      }
     }
     if (items.length === 0 && spec.anchorNumber) {
+      const ba = toExactBigInt(spec.anchorNumber);
+      const rawVal = ba <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(ba) : ba.toString();
       items.push({
-        number: spec.anchorNumber,
-        isPrime: this.db.isPrime(spec.anchorNumber),
+        number: rawVal,
+        formatted: formatExactInt(ba),
+        isPrime: this.db.isPrime(ba),
         isBridge: false,
-        gematria: toGematria(spec.anchorNumber, false),
-        gematriaSofit: toGematria(spec.anchorNumber, true),
+        gematria: toGematria(ba, false),
+        gematriaSofit: toGematria(ba, true),
         factors: spec.factors
       });
     }
 
     const n = items.length;
     this.compactLabels = n > 18;
-    const scale = layout === "hypercube_4d" ? 9.2 : layout === "quartet_grid" ? 8.8 : layout === "box_m22" ? 10.2 : layout === "mirror_pairs" ? 11.0 : (n <= 4 ? 5.2 : n === 8 ? 5.8 : 7.8);
+    const scale = layout === "hypercube_5d" ? 10.6 : layout === "hypercube_4d" ? 9.2 : layout === "quartet_grid" ? 8.8 : layout === "box_m22" ? 10.2 : layout === "mirror_pairs" ? 11.0 : (n <= 4 ? 5.2 : n === 8 ? 5.8 : 7.8);
     const localPositions = [];
+    const cmpExact = (a, b) => {
+      const da = toExactBigInt(a.number);
+      const db = toExactBigInt(b.number);
+      return da < db ? -1 : da > db ? 1 : 0;
+    };
 
-    if (layout === "hypercube_4d" && n === 16) {
+    if (layout === "hypercube_5d" && n === 32) {
+      // Proyección exacta del penteracto 5D (2×2×2×2×2): dos teseractos de Schlegel acoplados por los 16 puentes del 5º eje
+      for (let idx = 0; idx < 32; idx++) {
+        const bx = (idx & 1) ? 1 : -1;
+        const by = (idx & 2) ? 1 : -1;
+        const bz = (idx & 4) ? 1 : -1;
+        const dOuter = (idx & 8) ? 0.56 : 0.26;
+        const face5 = (idx & 16) ? 1 : -1;
+        localPositions.push(new THREE.Vector3(
+          face5 * scale * 0.86 + bx * scale * dOuter,
+          by * scale * dOuter * 1.08,
+          bz * scale * dOuter * 1.08
+        ));
+      }
+    } else if (layout === "hypercube_4d" && n === 16) {
       // Proyección exacta de Schlegel del teseracto 2×2×2×2 (preservando el orden binario exacto de los 4 pasos!)
       for (let idx = 0; idx < 16; idx++) {
         const bx = (idx & 1) ? 1 : -1;
@@ -425,16 +472,16 @@ export class Planetarium4D {
       }
     } else if (layout === "quartet_grid" && n >= 8) {
       // Grilla aritmética real m×4: X = desplazamiento exacto (-4, -2, +2, +4) respecto al centro 400k+b+5; Y/Z = posición proporcional exacta de cada base b
-      items.sort((a, b) => a.number - b.number);
-      const minN = items[0].number;
-      const pref = spec.prefix400 !== undefined ? spec.prefix400 : Math.floor((minN - 1) / 400) * 400;
-      const bases = items.map((it) => Math.floor((it.number - pref) / 10) * 10);
+      items.sort(cmpExact);
+      const minN = toExactBigInt(items[0].number);
+      const pref = spec.prefix400 !== undefined ? toExactBigInt(spec.prefix400) : ((minN - 1n) / 400n) * 400n;
+      const bases = items.map((it) => Number(((toExactBigInt(it.number) - pref) / 10n) * 10n));
       const minB = Math.min(...bases);
       const maxB = Math.max(...bases);
       const spanB = Math.max(10, maxB - minB);
       items.forEach((it, idx) => {
         const b = bases[idx];
-        const rem10 = ((it.number - pref) % 10 + 10) % 10; // 1, 3, 7, 9
+        const rem10 = Number(((toExactBigInt(it.number) - pref) % 10n + 10n) % 10n); // 1, 3, 7, 9
         const xExact = ((rem10 - 5.0) / 4.0) * (scale * 0.85);
         const yExact = (((b - minB) / spanB) - 0.5) * (scale * 1.15);
         const zExact = (((b - minB) / spanB) - 0.5) * (scale * 0.55);
@@ -442,19 +489,19 @@ export class Planetarium4D {
       });
     } else if (layout === "mirror_pairs" && n >= 4) {
       // Espejo aritmético exacto alrededor de centerVal (ej: 1.050 en k=2, donde cada par suma 2.100 = 10 × 210)
-      items.sort((a, b) => a.number - b.number);
+      items.sort(cmpExact);
       const cVal = spec.centerVal || 1050;
-      const maxDist = Math.max(1, ...items.map((it) => Math.abs(it.number - cVal)));
+      const maxDist = Math.max(1, ...items.map((it) => Math.abs(Number(toExactBigInt(it.number)) - cVal)));
       const half = Math.floor(n / 2);
       items.forEach((it, idx) => {
-        const signed = (it.number - cVal) / maxDist; // [-1, +1] exacto
+        const signed = (Number(toExactBigInt(it.number)) - cVal) / maxDist; // [-1, +1] exacto
         const pairRank = idx < half ? idx : (n - 1 - idx);
         const yRow = ((pairRank / Math.max(1, half - 1)) - 0.5) * (scale * 1.2);
         localPositions.push(new THREE.Vector3(signed * scale * 0.95, yRow, Math.abs(signed) * 2.2));
       });
     } else if (n === 8) {
       // Orden binario exacto de las 3 parejas intercambiadas (cubo 2x2x2 real)
-      items.sort((a, b) => a.number - b.number);
+      items.sort(cmpExact);
       for (let idx = 0; idx < 8; idx++) {
         const bx = (idx & 1) ? 1 : -1;
         const by = (idx & 2) ? 1 : -1;
@@ -463,14 +510,14 @@ export class Planetarium4D {
       }
     } else if (n === 4) {
       // Cuadrado exacto 2x2 de las 2 parejas intercambiadas
-      items.sort((a, b) => a.number - b.number);
+      items.sort(cmpExact);
       const sq = [[-1, 0, -1], [1, 0, -1], [-1, 0, 1], [1, 0, 1]];
       sq.forEach(([x, y, z]) => localPositions.push(new THREE.Vector3(x * scale * 0.7, y, z * scale * 0.7)));
     } else if (n === 1) {
       localPositions.push(new THREE.Vector3(0, 0, 0));
     } else {
       // Anillo plano ordenado secuencialmente por orden temporal ascendente (sin ondas arbitrarias)
-      items.sort((a, b) => a.number - b.number);
+      items.sort(cmpExact);
       for (let i = 0; i < n; i++) {
         const ang = (i / n) * Math.PI * 2;
         localPositions.push(new THREE.Vector3(Math.cos(ang) * scale, 0, Math.sin(ang) * scale));
@@ -498,11 +545,13 @@ export class Planetarium4D {
       const el = document.createElement("button");
       el.type = "button";
       el.className = `holo-label ${item.isPrime ? (item.isBridge ? "is-bridge" : "is-prime") : "is-broken"}`;
-      const shortHeb = item.number > 999999999 ? `…${toGematria(item.number % 1000, false)}` : item.gematria;
-      el.innerHTML = `<span class="heb" dir="rtl">${shortHeb}</span><span class="num">${item.number.toLocaleString("es-ES")}</span>`;
+      const bItem = toExactBigInt(item.number);
+      const shortHeb = bItem > 999999999n ? `…${toGematria(Number(bItem % 1000n), false)}` : item.gematria;
+      const numFmt = item.formatted || formatExactInt(bItem);
+      el.innerHTML = `<span class="heb" dir="rtl">${shortHeb}</span><span class="num">${numFmt}</span>`;
       el.title = item.isPrime
-        ? `${item.number.toLocaleString("es-ES")} (${item.gematria})`
-        : `Compuesto ${item.number.toLocaleString("es-ES")}: ${item.factors || ""}`;
+        ? `${numFmt} (${item.gematria})`
+        : `Compuesto ${numFmt}: ${item.factors || ""}`;
       el.addEventListener("click", (ev) => {
         ev.stopPropagation();
         if (this.onPrimePicked) this.onPrimePicked(item.number);
@@ -516,7 +565,20 @@ export class Planetarium4D {
     const bridgePoints = [];
     const brokenPoints = [];
 
-    if (layout === "hypercube_4d" && n === 16) {
+    if (layout === "hypercube_5d" && n === 32) {
+      // Las 80 aristas exactas del penteracto 5D (aristas incidentes a un compuesto en carmesí; puentes 4D/5D primos en magenta; cubos 3D en oro)
+      for (let i = 0; i < 32; i++) {
+        for (let bit = 0; bit < 5; bit++) {
+          const j = i ^ (1 << bit);
+          if (i < j) {
+            const targetArr = (!items[i].isPrime || !items[j].isPrime)
+              ? brokenPoints
+              : (bit >= 3 ? bridgePoints : stdPoints);
+            targetArr.push(this.rigNodes[i].pos, this.rigNodes[j].pos);
+          }
+        }
+      }
+    } else if (layout === "hypercube_4d" && n === 16) {
       // Las 32 aristas exactas del teseracto 4D (24 aristas de cubos 3D en oro + 8 puentes del 4º eje en magenta)
       for (let i = 0; i < 16; i++) {
         for (let bit = 0; bit < 4; bit++) {
@@ -581,7 +643,7 @@ export class Planetarium4D {
         for (let j = i + 1; j < n; j++) {
           const a = items[i];
           const b = items[j];
-          const sameDec = String(a.number).split("").sort().join("") === String(b.number).split("").sort().join("");
+          const sameDec = toExactBigInt(a.number).toString().split("").sort().join("") === toExactBigInt(b.number).toString().split("").sort().join("");
           if (!a.isPrime || !b.isPrime) {
             if (j === i + 1) brokenPoints.push(this.rigNodes[i].pos, this.rigNodes[j].pos);
           } else if (!sameDec) {

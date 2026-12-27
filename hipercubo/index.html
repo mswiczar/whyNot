@@ -12,7 +12,7 @@
   <meta name="citation_doi" content="10.5281/zenodo.25675080">
   <link rel="alternate" hreflang="es" href="https://whynot.moshito.work/hipercubo/">
   <link rel="alternate" hreflang="en" href="https://whynot.moshito.work/hipercubo/en/">
-  <link rel="stylesheet" href="./styles.css?v=2.5.2">
+  <link rel="stylesheet" href="./styles.css?v=2.6.0">
 </head>
 <body>
   <header class="site-nav">
@@ -508,6 +508,19 @@
         <p>
           El caso mixto tiene el menor vértice máximo de los seis. Según el censo, <strong>1.999.020.253</strong> es el primer límite superior inclusivo que admite un ejemplo. La unicidad se refiere a la condición de cuatro movimientos fijos en la notación clásica de enteros positivos menores que <code>10¹⁰</code>. Si se exige igual cantidad de cifras en los 16 vértices, el caso mixto queda excluido y ninguno de los otros cinco cumple la condición estricta.
         </p>
+
+        <h3>Extensión a cuatro y seis bloques completos: primeros 16/16 uniformes estrictos y récord 5D de 26/32</h3>
+        <p>
+          Al extender la búsqueda a las <code>10.000</code> bolsas gemátricas más ricas menores que <code>10¹²</code> y redistribuir su núcleo estacionario hacia seis bloques (<a href="../investigacion/rango-12-a-18-cifras/INFORME.md"><code>rango-12-a-18-cifras/INFORME.md</code></a>, verificado por división entera en <a href="../investigacion/rango-12-a-18-cifras/verificar_records_5d_4d.py"><code>verificar_records_5d_4d.py</code></a>), ambas preguntas abiertas en <code>&lt; 10¹⁰</code> quedan resueltas constructivamente:
+        </p>
+        <ul>
+          <li>
+            <strong>Once teseractos 4D de 16/16 primos con longitud uniforme de 12 cifras y los 4 movimientos de letras fijos:</strong> el menor origen uniforme es <code>123.831.797.179</code> → <code>729.173.591.437</code> (14 letras <bdi dir="rtl" class="hebrew">אגזטכלעצקקשתתת</bdi>, <a href="../?feat=hypercube_4d_uniform12_123831797179">ver en 3D →</a>) y el menor vértice máximo uniforme es <code>271.593.364.817</code> → <code>591.667.714.073</code>. Aparece además un caso mixto de 9 a 12 cifras con origen menor que <code>823.251.199</code>: <code>661.779.197</code> → <code>379.997.260.001</code>.
+          </li>
+          <li>
+            <strong>Nuevos récords 5D con los 5 movimientos de letras estrictamente fijos:</strong> superando el techo de <code>24/32</code> en diez cifras, hallamos <strong><code>25/32</code> primos</strong> dentro de cuatro bloques (<code>11.023.959.677</code> → <code>959.673.011.027</code>, <a href="../?feat=penteract_5d_12d_25_32">ver penteracto 12c →</a>) y <strong><code>26/32</code> primos</strong> en seis bloques (<code>21.619.742.597</code> → <code>20.449.707.590.002.211</code>, 14 letras <bdi dir="rtl" class="hebrew">אבזטיכמצקרשתתת</bdi>, <a href="../?feat=penteract_5d_26_32">ver penteracto 26/32 →</a>). La calibración de Hardy–Littlewood sitúa el umbral heurístico del primer <code>32/32</code> estricto alrededor de <code>33–34</code> cifras.
+          </li>
+        </ul>
       </section>
 
       <section id="comprobaciones">
@@ -610,8 +623,8 @@
                 <td>Revisión de las listas con el motor de whyNot y registro de controles. Para números de diez cifras, el programa convierte por separado el primer bloque y los otros tres.</td>
               </tr>
               <tr>
-                <th scope="row"><a href="../investigacion/hipercubos/quinta-dimension/CINCO.md"><code>quinta-dimension/CINCO.md</code></a>, <a href="../investigacion/nuevos-hallazgos/INFORME.md"><code>nuevos-hallazgos/INFORME.md</code></a> y <a href="../dimension-arbitraria/"><strong>Teorema de dimensión arbitraria</strong></a></th>
-                <td>Extensión a cinco y a <var>d</var> dimensiones: optimalidad global de <code>22/32</code> hasta 9 cifras, <code>24/32</code> hasta 10 cifras, certificado de <code>32/32</code> y demostración incondicional (vía el teorema de los números primos y Erdős 1964) de infinitos hipercubos de <code>2ᵈ</code> primos con las mismas letras para todo <code>d ≥ 1</code>.</td>
+                <th scope="row"><a href="../investigacion/rango-12-a-18-cifras/INFORME.md"><code>rango-12-a-18-cifras/</code></a>, <a href="../investigacion/hipercubos/quinta-dimension/CINCO.md"><code>quinta-dimension/CINCO.md</code></a> y <a href="../dimension-arbitraria/"><strong>Teorema de dimensión arbitraria</strong></a></th>
+                <td>Los 11 primeros teseractos 4D <code>16/16</code> estrictos de 12 cifras uniformes, récords 5D con 5 movimientos fijos de <code>25/32</code> (<code>&lt; 10¹²</code>) y <code>26/32</code> (<code>&lt; 10¹⁸</code>), optimalidad <code>22/32</code> (<code>&lt; 10⁹</code>) y <code>24/32</code> (<code>&lt; 10¹⁰</code>), umbral heurístico de <code>33–34</code> cifras para <code>32/32</code> y demostración incondicional (Erdős 1964) de infinitos hipercubos de <code>2ᵈ</code> primos para todo <code>d ≥ 1</code>.</td>
               </tr>
             </tbody>
           </table>
@@ -629,6 +642,6 @@
     </article>
   </main>
 
-  <script type="module" src="./hipercubo.js?v=2.5.2"></script>
+  <script type="module" src="./hipercubo.js?v=2.6.0"></script>
 </body>
 </html>

@@ -12,7 +12,7 @@
   <meta name="citation_doi" content="10.5281/zenodo.25675080">
   <link rel="alternate" hreflang="es" href="https://whynot.moshito.work/hipercubo/">
   <link rel="alternate" hreflang="en" href="https://whynot.moshito.work/hipercubo/en/">
-  <link rel="stylesheet" href="../styles.css?v=2.5.2">
+  <link rel="stylesheet" href="../styles.css?v=2.6.0">
 </head>
 <body>
   <header class="site-nav">
@@ -508,6 +508,19 @@
         <p>
           The mixed-length example achieves the smallest maximum vertex among all six: <strong>1,999,020,253</strong> is the earliest inclusive upper bound admitting a solution. Uniqueness refers specifically to the four-fixed-movements condition in classical notation over positive integers below <code>10¹⁰</code>. Requiring uniform decimal digit length across all 16 vertices excludes the mixed case, and none of the five uniform ten-digit solutions satisfies the strict four-fixed-movements condition.
         </p>
+
+        <h3>Extension to four and six full blocks: first uniform strict 16/16 cubes and 26/32 5D record</h3>
+        <p>
+          Extending the search across the <code>10,000</code> richest Gematria buckets below <code>10¹²</code> and redistributing stationary letter pools into six blocks (<a href="../../investigacion/rango-12-a-18-cifras/INFORME.md"><code>rango-12-a-18-cifras/INFORME.md</code></a>, verified by direct integer trial division in <a href="../../investigacion/rango-12-a-18-cifras/verificar_records_5d_4d.py"><code>verificar_records_5d_4d.py</code></a>) resolves both open questions beyond <code>10¹⁰</code>:
+        </p>
+        <ul>
+          <li>
+            <strong>Eleven uniform 12-digit 16/16 prime 4D hypercubes with all 4 letter movements strictly fixed:</strong> the earliest uniform origin is <code>123,831,797,179</code> → <code>729,173,591,437</code> (14 letters <bdi dir="rtl" class="hebrew">אגזטכלעצקקשתתת</bdi>, <a href="../../?feat=hypercube_4d_uniform12_123831797179">open in 3D →</a>) and the smallest uniform maximum vertex is <code>271,593,364,817</code> → <code>591,667,714,073</code>. A mixed 9-to-12-digit strict <code>16/16</code> cube also appears at an origin below <code>823,251,199</code>: <code>661,779,197</code> → <code>379,997,260,001</code>.
+          </li>
+          <li>
+            <strong>New 5D records with all 5 letter movements strictly fixed:</strong> surpassing the ten-digit global maximum of <code>24/32</code>, we find <strong><code>25/32</code> primes</strong> within four blocks (<code>11,023,959,677</code> → <code>959,673,011,027</code>, <a href="../../?feat=penteract_5d_12d_25_32">open 12d penteract →</a>) and <strong><code>26/32</code> primes</strong> across six blocks (<code>21,619,742,597</code> → <code>20,449,707,590,002,211</code>, 14 letters <bdi dir="rtl" class="hebrew">אבזטיכמצקרשתתת</bdi>, <a href="../../?feat=penteract_5d_26_32">open 26/32 penteract →</a>). Calibrated Hardy–Littlewood asymptotics place the heuristic onset of the first strict <code>32/32</code> solution around <code>33–34</code> decimal digits.
+          </li>
+        </ul>
       </section>
 
       <section id="verification">
@@ -607,8 +620,8 @@
                 <td>Cross-validation of archived outputs directly against the whyNot JavaScript Gematria engine.</td>
               </tr>
               <tr>
-                <th scope="row"><a href="../../investigacion/hipercubos/quinta-dimension/CINCO.md"><code>quinta-dimension/CINCO.md</code></a>, <a href="../../investigacion/nuevos-hallazgos/INFORME.md"><code>nuevos-hallazgos/INFORME.md</code></a> &amp; <a href="../../dimension-arbitraria/en/"><strong>Arbitrary-Dimension Theorem</strong></a></th>
-                <td>Extension to five and arbitrary dimension <var>d</var>: global optimality of <code>22/32</code> below <code>10⁹</code> and <code>24/32</code> below <code>10¹⁰</code>, explicit <code>32/32</code> existence bound, and unconditional proof (via the Prime Number Theorem and Erdős 1964) of infinitely many <code>2ᵈ</code>-prime hypercubes with identical letters for every <code>d ≥ 1</code>.</td>
+                <th scope="row"><a href="../../investigacion/rango-12-a-18-cifras/INFORME.md"><code>rango-12-a-18-cifras/</code></a>, <a href="../../investigacion/hipercubos/quinta-dimension/CINCO.md"><code>quinta-dimension/CINCO.md</code></a> &amp; <a href="../../dimension-arbitraria/en/"><strong>Arbitrary-Dimension Theorem</strong></a></th>
+                <td>First 11 uniform 12-digit strict <code>16/16</code> 4D hypercubes, strict 5-fixed-move 5D records of <code>25/32</code> (<code>&lt; 10¹²</code>) and <code>26/32</code> (<code>&lt; 10¹⁸</code>), global optimality of <code>22/32</code> (<code>&lt; 10⁹</code>) and <code>24/32</code> (<code>&lt; 10¹⁰</code>), <code>33–34</code>-digit heuristic threshold for <code>32/32</code>, and unconditional proof (Erdős 1964) of infinitely many <code>2ᵈ</code>-prime hypercubes for every <code>d ≥ 1</code>.</td>
               </tr>
             </tbody>
           </table>
@@ -622,6 +635,6 @@
     </article>
   </main>
 
-  <script type="module" src="../hipercubo.js?v=2.5.2"></script>
+  <script type="module" src="../hipercubo.js?v=2.6.0"></script>
 </body>
 </html>

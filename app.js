@@ -1,8 +1,24 @@
-// app.js — Coordinador del Observatorio whyNot (1 a 9 Cifras · 50.847.534 primos · Cero Mentiras)
+// app.js — Coordinador del Observatorio whyNot (1 a 23 Cifras · 50.847.534 primos en disco · 4D 16/16 · 5D 26/32 · Cero Mentiras)
 
-import { ALEFBET_KEYS, PrimeCosmosDB, misparKatan, parseUserQuery, terminalFamily, digitCount } from "./gematria.js?v=2.4.0";
-import { HarmonicEngine } from "./audio.js?v=2.4.0";
-import { Planetarium4D } from "./planetarium.js?v=2.4.0";
+import {
+  ALEFBET_KEYS,
+  MAX_SAFE_N,
+  PrimeCosmosDB,
+  digitCount,
+  formatExactInt,
+  misparKatan,
+  parseUserQuery,
+  terminalFamily,
+  toExactBigInt,
+  toGematria
+} from "./gematria.js?v=2.6.0";
+import { HarmonicEngine } from "./audio.js?v=2.6.0";
+import { Planetarium4D } from "./planetarium.js?v=2.6.0";
+
+function normalizeExactVal(raw) {
+  const b = toExactBigInt(raw);
+  return b <= BigInt(MAX_SAFE_N) ? Number(b) : b.toString();
+}
 
 const DIGIT_CUMULATIVE = {
   3: 168,
@@ -44,7 +60,7 @@ class WhyNotApp {
     this.db.init();
     const elapsed = (performance.now() - t0).toFixed(0);
 
-    const resp = await fetch("./data/discoveries.json?v=2.4.0");
+    const resp = await fetch("./data/discoveries.json?v=2.6.0");
     this.discoveries = await resp.json();
 
     for (const entries of Object.values(this.discoveries.lexicon)) {
@@ -87,15 +103,22 @@ class WhyNotApp {
       }
     } else if (qParam) {
       const parsed = parseUserQuery(qParam);
-      if (parsed && parsed.number > 0) {
+      if (parsed && toExactBigInt(parsed.value) > 0n) {
         if (this.guidedActive) document.getElementById("btnExitGuide")?.click();
         this.setUnflattenUI(1.0);
-        const hcFeat = this.discoveries.featured.find((f) => f.id === "hypercube_4d_823251199");
-        if (hcFeat && Array.isArray(hcFeat.primes) && hcFeat.primes.includes(parsed.number)) {
+        const qStr = toExactBigInt(parsed.value).toString();
+        const hcFeat = this.discoveries.featured.find((f) =>
+          ["hypercube_5d", "hypercube_4d"].includes(f.layout) &&
+          ((Array.isArray(f.primes) && f.primes.some((p) => String(p) === qStr)) ||
+           (Array.isArray(f.vertices5d) && f.vertices5d.some((v) => String(v.val) === qStr)))
+        );
+        if (hcFeat) {
+          this.selectedFeaturedId = hcFeat.id;
+          document.querySelectorAll(".feat-card").forEach((c) => c.classList.toggle("is-active", c.dataset.id === hcFeat.id));
           this.planetarium.focusConstellation(hcFeat);
-          this.inspectValue(parsed.number, null, hcFeat.insight, false, hcFeat);
+          this.inspectValue(parsed.value, null, hcFeat.insight, false, hcFeat);
         } else {
-          this.inspectValue(parsed.number, parsed.hebrewWord || null, null, true);
+          this.inspectValue(parsed.value, parsed.hebrewInput || null, null, true);
         }
       }
     }
@@ -113,7 +136,7 @@ class WhyNotApp {
 
   ensureWorker() {
     if (this.worker9d) return this.worker9d;
-    this.worker9d = new Worker("./primes9dWorker.js?v=2.4.0", { type: "module" });
+    this.worker9d = new Worker("./primes9dWorker.js?v=2.6.0", { type: "module" });
     this.worker9d.onmessage = (ev) => {
       const msg = ev.data;
       const status = document.getElementById("statusCounter");
@@ -268,6 +291,17 @@ class WhyNotApp {
         this.selectDigitScale(neededDigits);
       }
       this.setUnflattenUI(1.0);
+      if (!parsed.hebrewInput) {
+        const qStr = toExactBigInt(parsed.value).toString();
+        const originFeat = this.discoveries?.featured?.find((f) =>
+          ["hypercube_5d", "hypercube_4d"].includes(f.layout) &&
+          String(f.vertices5d?.[0]?.val ?? f.primes?.[0]) === qStr
+        );
+        if (originFeat) {
+          this.selectFeaturedConstellation(originFeat);
+          return;
+        }
+      }
       this.inspectValue(parsed.value, parsed.hebrewInput, null, true);
     });
 
@@ -345,15 +379,19 @@ class WhyNotApp {
       c.classList.toggle("is-active", c.dataset.id === feat.id);
     });
 
-    const maxP = Math.max(...feat.primes);
-    const d = digitCount(maxP);
+    const allVals = Array.isArray(feat.vertices5d)
+      ? feat.vertices5d.map((v) => toExactBigInt(v.val))
+      : feat.primes.map((p) => toExactBigInt(p));
+    const maxB = allVals.reduce((acc, v) => (v > acc ? v : acc), 0n);
+    const d = digitCount(maxB);
     if (d === 6 && this.activeDigits < 6) {
       this.selectDigitScale(6);
     }
 
+    const firstVal = normalizeExactVal(feat.vertices5d?.[0]?.val ?? feat.primes[0]);
     this.setUnflattenUI(1.0);
     this.planetarium.focusConstellation(feat);
-    this.inspectValue(feat.primes[0], null, feat.insight, false, feat);
+    this.inspectValue(firstVal, null, feat.insight, false, feat);
   }
 
   renderAlefBetKeyboard() {
@@ -428,23 +466,30 @@ class WhyNotApp {
     }
   }
 
-  inspectValue(n, hebrewTyped = null, customInsight = null, focus3D = false, explicitFeat = null) {
+  inspectValue(rawN, hebrewTyped = null, customInsight = null, focus3D = false, explicitFeat = null) {
+    const n = normalizeExactVal(rawN);
+    const bn = toExactBigInt(n);
+    const nFmt = formatExactInt(bn);
     const info = this.db.inspectNumber(n);
-    const lexEntries = this.discoveries.lexicon[String(n)] || [];
+    const lexEntries = this.discoveries.lexicon[bn.toString()] || [];
 
     if (focus3D) {
-      const combinedPrimes = Array.from(new Set([
-        ...(info.isPrime ? [n] : []),
-        ...info.digitSiblings,
-        ...info.hiddenBridges
-      ]));
+      const seenKeys = new Set();
+      const combinedPrimes = [];
+      for (const cand of [...(info.isPrime ? [n] : []), ...info.digitSiblings, ...info.hiddenBridges]) {
+        const k = toExactBigInt(cand).toString();
+        if (!seenKeys.has(k)) {
+          seenKeys.add(k);
+          combinedPrimes.push(normalizeExactVal(cand));
+        }
+      }
       this.planetarium.focusConstellation({
         primes: combinedPrimes,
         missing: info.isPrime ? info.compositeGaps.slice(0, 2) : [{
           number: n,
           gematria: info.gematria,
           gematriaSofit: info.gematriaSofit,
-          factors: info.factors.join(" × ")
+          factors: info.factors.map((f) => formatExactInt(f)).join(" × ")
         }],
         anchorNumber: n
       });
@@ -455,19 +500,20 @@ class WhyNotApp {
     } else {
       this.activeSequence = [{
         number: n,
+        formatted: nFmt,
         isPrime: info.isPrime,
         isBridge: false,
         gematria: info.gematria
       }];
     }
     this.activeTzerufim = hebrewTyped ? [hebrewTyped, ...info.tzerufim.filter((x) => x !== hebrewTyped)] : info.tzerufim;
-    this.seqCursor = Math.max(0, this.activeSequence.findIndex((x) => x.number === n));
+    this.seqCursor = Math.max(0, this.activeSequence.findIndex((x) => toExactBigInt(x.number) === bn));
     this.tzerufCursor = 0;
 
     const container = document.getElementById("inspectorBody");
     const statusBadge = info.isPrime
       ? `<span class="status-pill prime">✦ PRIMO · Columna ${info.terminal}</span>`
-      : `<span class="status-pill composite">◇ COMPUESTO · ${info.factors.join(" × ")}</span>`;
+      : `<span class="status-pill composite">◇ COMPUESTO · ${info.factors.map((f) => formatExactInt(f)).join(" × ")}</span>`;
 
     const sofitNote = info.gematria !== info.gematriaSofit
       ? `Matriz 27 letras (Sofit): <strong dir="rtl">${info.gematriaSofit}</strong>`
@@ -477,9 +523,10 @@ class WhyNotApp {
       ? `${info.digitSiblings.length}+ hallados`
       : `${info.digitSiblings.length} ${info.digitSiblings.length === 1 && info.isPrime ? "(Solitario)" : "en familia"}`;
 
-    const blocksDisplay = n <= 999999999
-      ? `${Math.floor(n / 1000000)} · ${Math.floor(n / 1000) % 1000} · ${n % 1000}`
-      : n.toLocaleString("es-ES").replace(/\./g, " · ");
+    const num9 = bn <= 999999999n ? Number(bn) : null;
+    const blocksDisplay = num9 !== null
+      ? `${Math.floor(num9 / 1000000)} · ${Math.floor(num9 / 1000) % 1000} · ${num9 % 1000}`
+      : nFmt.replace(/\./g, " · ");
 
     let html = `
       <div class="insp-hero">
@@ -488,7 +535,7 @@ class WhyNotApp {
           <div class="insp-sofit-sub">${sofitNote}</div>
         </div>
         <div class="insp-num-col">
-          <div class="insp-num-big">${n.toLocaleString("es-ES")}</div>
+          <div class="insp-num-big">${nFmt}</div>
           ${statusBadge}
         </div>
       </div>
@@ -513,8 +560,8 @@ class WhyNotApp {
       const t3 = info.tavThree;
       const lettersStr = t3.letters.map((l) => `${l.char} (${l.val})`).join(" + ");
       const hebOnly = t3.letters.map((l) => l.char).join(" ");
-      const prefixLabel = t3.k > 0
-        ? `<strong>${t3.k.toLocaleString("es-ES")} × <bdi dir="rtl">ת</bdi></strong> (${(t3.k * 400).toLocaleString("es-ES")}) + `
+      const prefixLabel = toExactBigInt(t3.k) > 0n
+        ? `<strong>${t3.kFormatted} × <bdi dir="rtl">ת</bdi></strong> (${t3.prefixFormatted}) + `
         : `<strong>0 × <bdi dir="rtl">ת</bdi></strong> + `;
       html += `
         <div class="tav3-banner">
@@ -526,13 +573,15 @@ class WhyNotApp {
     if (customInsight) {
       const safeInsight = customInsight.replace(/([\u0590-\u05FF׳״]+)/g, '<bdi dir="rtl">$1</bdi>');
       html += `<div class="insight-banner">${safeInsight}</div>`;
-    } else if (!info.isPrime) {
-      const factorChips = Array.from(new Set(info.factors))
-        .map((f) => `<button type="button" class="sib-chip" data-jump="${f}"><span>${f.toLocaleString("es-ES")}</span><span class="h" dir="rtl">${this.db.inspectNumber(f).gematria}</span></button>`)
+    }
+    if (!info.isPrime) {
+      const uniqFactors = Array.from(new Set(info.factors.map((f) => toExactBigInt(f).toString())));
+      const factorChips = uniqFactors
+        .map((fStr) => `<button type="button" class="sib-chip" data-jump="${fStr}"><span>${formatExactInt(fStr)}</span><span class="h" dir="rtl">${toGematria(fStr, false)}</span></button>`)
         .join("");
       html += `
         <div class="sub-block">
-          <h3>Factores Primos Exactos de ${n.toLocaleString("es-ES")}</h3>
+          <h3>Factores Primos Exactos de ${nFmt}</h3>
           <div class="sibling-grid">${factorChips}</div>
         </div>
       `;
@@ -544,7 +593,7 @@ class WhyNotApp {
         .join("");
       html += `
         <div class="sub-block">
-          <h3>Resonancia en Guematría (valor ${n})</h3>
+          <h3>Resonancia en Guematría (valor ${nFmt})</h3>
           ${lexHtml}
         </div>
       `;
@@ -561,7 +610,7 @@ class WhyNotApp {
         .join("");
       html += `
         <div class="sub-block">
-          <h3>Tzerufim · Giros internos en el Tiempo (mismo valor ${n.toLocaleString("es-ES")})</h3>
+          <h3>Tzerufim · Giros internos en el Tiempo (mismo valor ${nFmt})</h3>
           <div class="tzeruf-wheel" id="tzerufWheelBox">${tzHtml}</div>
         </div>
       `;
@@ -570,10 +619,11 @@ class WhyNotApp {
     if (info.digitSiblings.length > 0) {
       const shown = info.digitSiblings.slice(0, 32);
       const chips = shown.map((p) => {
-        const g = this.db.primeToIdx.has(p)
-          ? this.db.gematriaCache[this.db.primeToIdx.get(p)]
-          : this.db.inspectNumber(p).gematria;
-        return `<button type="button" class="sib-chip ${p === n ? "is-current" : ""}" data-jump="${p}"><span>${p.toLocaleString("es-ES")}</span><span class="h" dir="rtl">${g}</span></button>`;
+        const bp = toExactBigInt(p);
+        const g = (bp < 1000000n && this.db.primeToIdx.has(Number(bp)))
+          ? this.db.gematriaCache[this.db.primeToIdx.get(Number(bp))]
+          : toGematria(bp, false);
+        return `<button type="button" class="sib-chip ${bp === bn ? "is-current" : ""}" data-jump="${bp.toString()}"><span>${formatExactInt(bp)}</span><span class="h" dir="rtl">${g}</span></button>`;
       }).join("");
       const more = info.siblingsTruncated
         ? `<small style="color:var(--text-muted)">Mostrando las primeras ${shown.length} permutaciones primas reales ordenadas</small>`
@@ -590,7 +640,7 @@ class WhyNotApp {
     if (info.hiddenBridges.length > 0) {
       const bChips = info.hiddenBridges.slice(0, 20).map((p) => {
         const g = this.db.gematriaCache[this.db.primeToIdx.get(p)];
-        return `<button type="button" class="sib-chip is-bridge" data-jump="${p}" title="Mismas letras hebreas exactas, cifras decimales distintas"><span>${p.toLocaleString("es-ES")}</span><span class="h" dir="rtl">${g}</span></button>`;
+        return `<button type="button" class="sib-chip is-bridge" data-jump="${p}" title="Mismas letras hebreas exactas, cifras decimales distintas"><span>${formatExactInt(p)}</span><span class="h" dir="rtl">${g}</span></button>`;
       }).join("");
       html += `
         <div class="sub-block">
@@ -602,12 +652,15 @@ class WhyNotApp {
 
     const missingList = explicitFeat?.missing?.length ? explicitFeat.missing : info.compositeGaps.slice(0, 3);
     if (missingList.length > 0) {
-      const gChips = missingList.map((m) => `
-        <button type="button" class="sib-chip is-gap" data-jump="${m.number}" title="Compuesto: ${m.factors}">
-          <span>◇ ${m.number.toLocaleString("es-ES")}</span>
+      const gChips = missingList.map((m) => {
+        const bm = toExactBigInt(m.number);
+        return `
+        <button type="button" class="sib-chip is-gap" data-jump="${bm.toString()}" title="Compuesto: ${m.factors}">
+          <span>◇ ${formatExactInt(bm)}</span>
           <small>(${m.factors})</small>
         </button>
-      `).join("");
+      `;
+      }).join("");
       html += `
         <div class="sub-block">
           <h3>Vértices Rotos / Permutaciones Compuestas</h3>
@@ -620,14 +673,24 @@ class WhyNotApp {
 
     container.querySelectorAll("[data-jump]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const targetN = Number(btn.dataset.jump);
-        this.inspectValue(targetN, null, null, true);
+        const targetN = normalizeExactVal(btn.dataset.jump);
+        const targetStr = toExactBigInt(targetN).toString();
+        const keepFeat = explicitFeat && (
+          (Array.isArray(explicitFeat.primes) && explicitFeat.primes.some((p) => String(p) === targetStr)) ||
+          (Array.isArray(explicitFeat.vertices5d) && explicitFeat.vertices5d.some((v) => String(v.val) === targetStr)) ||
+          (Array.isArray(explicitFeat.missing) && explicitFeat.missing.some((m) => String(m.number) === targetStr))
+        );
+        if (keepFeat) {
+          this.inspectValue(targetN, null, explicitFeat.insight, false, explicitFeat);
+        } else {
+          this.inspectValue(targetN, null, null, true);
+        }
       });
     });
 
     document.getElementById("tlTitle").textContent = explicitFeat
       ? explicitFeat.title
-      : `Constelación ${info.gematria} (${n.toLocaleString("es-ES")}) · ${this.activeSequence.length} estados`;
+      : `Constelación ${info.gematria} (${nFmt}) · ${this.activeSequence.length} estados`;
 
     this.updateTimelineReadout(false);
   }
@@ -659,7 +722,8 @@ class WhyNotApp {
         ? this.activeTzerufim[this.tzerufCursor]
         : curNode.gematria;
       const tag = curNode.isPrime ? (curNode.isBridge ? "⚡ Puente ת" : "✦ Primo") : "◇ Hueco";
-      readout.innerHTML = `<bdi dir="rtl">${tzText}</bdi> · <span>${curNode.number.toLocaleString("es-ES")}</span> <small>(${tag})</small>`;
+      const curFmt = curNode.formatted || formatExactInt(curNode.number);
+      readout.innerHTML = `<bdi dir="rtl">${tzText}</bdi> · <span>${curFmt}</span> <small>(${tag})</small>`;
 
       if (triggerAudio && this.audio.enabled) {
         if (curNode.isPrime) {
@@ -714,7 +778,7 @@ class WhyNotApp {
       if (moveFocus) {
         targetTab.focus();
       }
-      targetTab.scrollIntoView({ block: "nearest", inline: "nearest" });
+      targetTab.scrollIntoView({ block: "nearest", inline: "nearest", container: "nearest" });
     };
 
     tabs.forEach((tab, idx) => {
@@ -733,7 +797,8 @@ class WhyNotApp {
       panels[idx].addEventListener("beforematch", () => activateTab(tab, false));
     });
 
-    const jumpToPrimeFromModal = (num) => {
+    const jumpToPrimeFromModal = (rawNum) => {
+      const num = normalizeExactVal(rawNum);
       dialog.close();
       if (this.guidedActive) {
         document.getElementById("btnExitGuide").click();
@@ -752,8 +817,9 @@ class WhyNotApp {
       this.selectFeaturedConstellation(feat);
     };
 
-    // Panel 0: Nuevos Hallazgos (Teseracto 4D puro en k=1, Caja 32 primos en k=1, Techos 5D/6D, 4 Letras y Optimalidad 5D)
+    // Panel 0: Nuevos Hallazgos (Récords 5D 26/32 y 25/32, Teseracto 4D puro en k=1, Caja 32 primos en k=1, Techos 5D/6D y 4 Letras)
     const nb = res.newBreakthroughs;
+    const r18 = res.records12to18;
     const pNewBody = document.getElementById("researchPanelNewBody");
     if (nb && pNewBody) {
       const kt = nb.k1PureTesseract;
@@ -778,7 +844,49 @@ class WhyNotApp {
         `<button type="button" class="prime-cell-btn" data-jump-prime="${p}">${p} (${p - 570 > 0 ? "+" : ""}${p - 570})</button>`
       ).join(" ");
 
+      const rec5Rows = (r18?.fiveDRecords || []).map((rec) => `
+        <tr>
+          <td><strong>${rec.label}</strong><br><small style="color:var(--text-muted)">${rec.rule} · ${rec.digits} cifras</small></td>
+          <td><strong>${rec.primesCount}</strong></td>
+          <td><button type="button" class="prime-cell-btn" data-jump-prime="${rec.originRaw}">${rec.originFmt}</button></td>
+          <td><button type="button" class="prime-cell-btn" data-jump-prime="${rec.maxVertexRaw}">${rec.maxVertexFmt}</button></td>
+          <td><strong dir="rtl">${rec.bag}</strong> (${rec.lettersCount}L · ${rec.base10Families} base 10)</td>
+        </tr>
+      `).join("");
+
+      const rec5Block = rec5Rows ? `
+        <div class="research-lead" style="margin-bottom:0.9rem">
+          <p>
+            <strong>Nuevos Récords 5D en Bloques Posicionales (11 a 17 cifras · DOI <code>10.5281/zenodo.25675080</code>):</strong>
+            mediante búsqueda <em>meet-in-the-middle</em> en C++17 sobre las 10.000 bolsas más densas <code>&lt; 10¹²</code> superamos el techo de 10 cifras (<code>24/32</code>), alcanzando
+            <strong>26/32 primos (81,25 %) con 5/5 movimientos fijos de letras</strong> desde <code>21.619.742.597</code>, <strong>25/32 primos dentro de 4 bloques (&lt; 10¹²)</strong> acoplando <bdi dir="rtl">ת</bdi> + <bdi dir="rtl">{א,ט}</bdi> en <code>11.023.959.677</code>, y <strong>11 teseractos 4D uniformes 16/16 estrictos en 12 cifras</strong>.
+            La ley de Hardy–Littlewood demuestra por qué no aparece un <code>32/32</code> a escala de laptop: debajo de <code>10²⁴</code> la esperanza global es <code>1,3 × 10⁻⁸</code> y el umbral de transición de fase donde nace el primer <code>32/32</code> se sitúa recién en <strong>33–34 cifras (11–12 bloques)</strong>.
+          </p>
+          <div class="research-actions-row">
+            <button type="button" class="btn-accent" data-proj-feat="penteract_5d_26_32">✦ Ver Penteracto 5D Récord 26/32 en 3D</button>
+            <button type="button" class="btn-ghost" data-proj-feat="penteract_5d_12d_25_32">✦ Penteracto 5D 25/32 (&lt; 10¹²)</button>
+            <button type="button" class="btn-ghost" data-proj-feat="hypercube_4d_uniform12_123831797179">✦ 1er Teseracto 4D Uniforme 12c (16/16)</button>
+          </div>
+        </div>
+
+        <div tabindex="0" role="region" aria-label="Récords constructivos 5D entre 11 y 17 cifras" class="table-wrap">
+          <table class="tower-table">
+            <thead>
+              <tr>
+                <th>Escala y regla</th>
+                <th>Primos / 32</th>
+                <th>Origen P</th>
+                <th>Vértice mayor</th>
+                <th>Bolsa de letras</th>
+              </tr>
+            </thead>
+            <tbody>${rec5Rows}</tbody>
+          </table>
+        </div>
+      ` : "";
+
       pNewBody.innerHTML = `
+        ${rec5Block}
         <div class="research-lead">
           <p>
             Al estudiar las <strong>215 sumas de 3 letras finales</strong> sin atarlas a cuartetos rígidos <code>{1,3,7,9}</code>, aparecen
@@ -976,7 +1084,7 @@ class WhyNotApp {
         btn.addEventListener("click", () => render12Case(Number(btn.dataset.case12Idx)));
       });
       p12Body.querySelectorAll("[data-jump-prime]").forEach((btn) => {
-        btn.addEventListener("click", () => jumpToPrimeFromModal(Number(btn.dataset.jumpPrime)));
+        btn.addEventListener("click", () => jumpToPrimeFromModal(btn.dataset.jumpPrime));
       });
       document.getElementById("btnProjectCurrent12Case").addEventListener("click", () => {
         dialog.close();
@@ -1073,14 +1181,43 @@ class WhyNotApp {
         </tr>
       `);
     }
+    const strict12Rows = (r18?.strict4DTesseracts12D || []).filter((t) => t.uniform).map((t) => `
+      <tr>
+        <td><button type="button" class="prime-cell-btn" data-jump-prime="${t.originRaw}">${t.originFmt}</button></td>
+        <td><button type="button" class="prime-cell-btn" data-jump-prime="${t.maxVertexRaw}">${t.maxVertexFmt}</button></td>
+        <td>${t.lettersCount} (<strong dir="rtl">${t.bag}</strong>)</td>
+        <td>${t.base10Families}</td>
+      </tr>
+    `).join("");
+
+    const strict12Block = strict12Rows ? `
+      <div class="tav3-banner" style="margin-top:0.85rem">
+        <strong>Resuelto en 12 cifras: 11 teseractos 16/16 uniformes con 4/4 movimientos fijos</strong> (primer origen uniforme: <code>123.831.797.179 → 729.173.591.437</code>; menor vértice máximo uniforme: <code>271.593.364.817 → 591.667.714.073</code>; y un mixto 9–12 cifras desde <code>661.779.197</code>).
+      </div>
+      <div tabindex="0" role="region" aria-label="Los 11 teseractos 4D uniformes de 12 cifras con 4 movimientos fijos" class="table-wrap">
+        <table class="tower-table">
+          <thead>
+            <tr>
+              <th>Menor vértice (12 cifras)</th>
+              <th>Mayor vértice (12 cifras)</th>
+              <th>Bolsa de letras</th>
+              <th>Familias base 10</th>
+            </tr>
+          </thead>
+          <tbody>${strict12Rows}</tbody>
+        </table>
+      </div>
+    ` : "";
+
     const p4DBody = document.getElementById("researchPanel4DBody");
     p4DBody.innerHTML = `
       <div class="research-lead">
         <p>
-          Al agrupar en bloques posicionales de tres cifras, el origen <strong>823.251.199</strong> genera un <strong>hipercubo aditivo 4D perfecto de 16 primos</strong> usando exactamente las mismas 10 letras hebreas (<strong dir="rtl">${hc.letters}</strong>) en sus 16 vértices. Además, mediante el Teorema de los Números Primos y el teorema de hipergrafos de Erdős (1964) queda demostrada la existencia incondicional de <strong>infinitos hipercubos de <code>2ᵈ</code> primos con las mismas letras para toda dimensión <code>d ≥ 1</code></strong>.
+          Al agrupar en bloques posicionales de tres cifras, el origen <strong>823.251.199</strong> genera un <strong>hipercubo aditivo 4D perfecto de 16 primos</strong> usando exactamente las mismas 10 letras hebreas (<strong dir="rtl">${hc.letters}</strong>) en sus 16 vértices. Al subir a 12 cifras nacen los primeros <strong>11 teseractos 16/16 de longitud uniforme con 4/4 ejes fijos</strong>, y por el teorema de Erdős (1964) existen <strong>infinitos hipercubos de <code>2ᵈ</code> primos con las mismas letras para toda dimensión <code>d ≥ 1</code></strong>.
         </p>
         <div class="research-actions-row">
-          <button type="button" class="btn-accent" data-proj-feat="hypercube_4d_823251199">✦ Ver Teseracto 4D en 3D</button>
+          <button type="button" class="btn-accent" data-proj-feat="hypercube_4d_823251199">✦ Teseracto 10L (823.251.199)</button>
+          <button type="button" class="btn-ghost" data-proj-feat="hypercube_4d_uniform12_123831797179">✦ 1er Uniforme 12c (123.831.797.179)</button>
           <a href="./hipercubo/" class="btn-ghost" style="text-decoration:none;display:inline-flex;align-items:center">📄 Hipercubo 16p (/hipercubo/)</a>
           <a href="./dimension-arbitraria/" class="btn-ghost" style="text-decoration:none;display:inline-flex;align-items:center">∞ Teorema Dimensión d (/dimension-arbitraria/)</a>
         </div>
@@ -1098,6 +1235,7 @@ class WhyNotApp {
           <tbody>${hcPairsHtml.join("")}</tbody>
         </table>
       </div>
+      ${strict12Block}
     `;
 
     // Panel 4: Cuarteto 8.032 & Síntesis Honesta
@@ -1132,7 +1270,7 @@ class WhyNotApp {
     for (const container of [pNewBody, p16Body, pAlefBody, p4DBody, p8032Body]) {
       if (!container) continue;
       container.querySelectorAll("[data-jump-prime]").forEach((btn) => {
-        btn.addEventListener("click", () => jumpToPrimeFromModal(Number(btn.dataset.jumpPrime)));
+        btn.addEventListener("click", () => jumpToPrimeFromModal(btn.dataset.jumpPrime));
       });
       container.querySelectorAll("[data-proj-feat]").forEach((btn) => {
         btn.addEventListener("click", () => projectFeatFromModal(btn.dataset.projFeat));
@@ -1273,8 +1411,9 @@ class WhyNotApp {
         });
       } else if (st.hasResearchShortcuts) {
         extra.innerHTML = `
-          <button type="button" class="btn-go" data-g-feat="tesseract_k1_pure_570" style="padding:0.46rem 0.72rem">Teseracto Puro k=1</button>
-          <button type="button" class="btn-ghost" data-g-feat="box32_k1_3letters">32 Primos (k=1)</button>
+          <button type="button" class="btn-go" data-g-feat="penteract_5d_26_32" style="padding:0.46rem 0.72rem">Penteracto 5D (26/32)</button>
+          <button type="button" class="btn-ghost" data-g-feat="hypercube_4d_uniform12_123831797179">Teseracto 4D 12c (16/16)</button>
+          <button type="button" class="btn-ghost" data-g-feat="tesseract_k1_pure_570">Teseracto Puro k=1</button>
           <button type="button" class="btn-ghost" data-g-feat="sixteen_primes_3letters">16 Primos (4 Cuartetos)</button>
           <button type="button" class="btn-accent-outline" id="btnGuidedOpenResearch">🔬 Ver Todos los Hallazgos</button>
         `;

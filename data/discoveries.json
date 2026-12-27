@@ -719,6 +719,484 @@
   },
   "featured": [
     {
+      "id": "penteract_5d_26_32",
+      "title": "Penteracto 5D Récord 26/32 (21.619.742.597 → 20,45 mil billones)",
+      "category": "Nuevo Récord 5D · 5/5 Mov. Fijos",
+      "subtitle": "Las mismas 14 letras (אבזטיכמצקרשתתת) movidas en 5 ejes fijos generan 26 primos en 32 vértices",
+      "layout": "hypercube_5d",
+      "primes": [
+        21619742597,
+        21699742517,
+        21919742297,
+        21999742217,
+        321699442517,
+        321919442297,
+        321999442217,
+        421219742597,
+        421299742517,
+        421519742297,
+        421599742217,
+        721219442597,
+        721299442517,
+        721519442297,
+        721599442217,
+        "20449007610302591",
+        "20449007690302511",
+        "20449007910302291",
+        "20449307610002591",
+        "20449307690002511",
+        "20449307910002291",
+        "20449407210302591",
+        "20449407290302511",
+        "20449407510302291",
+        "20449707290002511",
+        "20449707510002291"
+      ],
+      "missing": [
+        {
+          "number": 321619442597,
+          "factors": "17 × 18.918.790.741"
+        },
+        {
+          "number": "20449007990302211",
+          "factors": "2.063 × 9.912.267.566.797"
+        },
+        {
+          "number": "20449307990002211",
+          "factors": "61 × 335.234.557.213.151"
+        },
+        {
+          "number": "20449407590302211",
+          "factors": "149 × 137.244.346.243.639"
+        },
+        {
+          "number": "20449707210002591",
+          "factors": "1.361 × 15.025.501.256.431"
+        },
+        {
+          "number": "20449707590002211",
+          "factors": "17 × 1.202.923.975.882.483"
+        }
+      ],
+      "vertices5d": [
+        {
+          "val": 21619742597,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 21699742517,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 21919742297,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 21999742217,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 321619442597,
+          "isPrime": false,
+          "factors": "17 × 18.918.790.741"
+        },
+        {
+          "val": 321699442517,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 321919442297,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 321999442217,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 421219742597,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 421299742517,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 421519742297,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 421599742217,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 721219442597,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 721299442517,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 721519442297,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 721599442217,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": "20449007610302591",
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": "20449007690302511",
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": "20449007910302291",
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": "20449007990302211",
+          "isPrime": false,
+          "factors": "2.063 × 9.912.267.566.797"
+        },
+        {
+          "val": "20449307610002591",
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": "20449307690002511",
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": "20449307910002291",
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": "20449307990002211",
+          "isPrime": false,
+          "factors": "61 × 335.234.557.213.151"
+        },
+        {
+          "val": "20449407210302591",
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": "20449407290302511",
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": "20449407510302291",
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": "20449407590302211",
+          "isPrime": false,
+          "factors": "149 × 137.244.346.243.639"
+        },
+        {
+          "val": "20449707210002591",
+          "isPrime": false,
+          "factors": "1.361 × 15.025.501.256.431"
+        },
+        {
+          "val": "20449707290002511",
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": "20449707510002291",
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": "20449707590002211",
+          "isPrime": false,
+          "factors": "17 × 1.202.923.975.882.483"
+        }
+      ],
+      "insight": "Récord constructivo 5D de movimiento fijo estricto (5/5 ejes): la cara inferior (E=0, 11–12 cifras) logra 15/16 primos y el 5º eje (+20.448.985.990.559.994, 17 cifras) suma otros 11/16 primos (26/32 = 81,25 %), todos con las mismas 14 letras hebreas en 9 familias base 10."
+    },
+    {
+      "id": "penteract_5d_12d_25_32",
+      "title": "Penteracto 5D Compacto 25/32 (11.023.959.677 → 959.673.011.027 · 4 bloques)",
+      "category": "Récord 5D < 10¹² · Eje Acoplado",
+      "subtitle": "13 letras (אגזטיכנעקרתתת): acoplar ת + {א,ט} en un eje rompe el techo 24/32 sin salir de 12 cifras",
+      "layout": "hypercube_5d",
+      "primes": [
+        11023959677,
+        19423551677,
+        59473511627,
+        111223859477,
+        119623451477,
+        159673411427,
+        419423151677,
+        451073519627,
+        459473111627,
+        511223459477,
+        519623051477,
+        551273419427,
+        559673011427,
+        411023959277,
+        459473511227,
+        511223859077,
+        519623451077,
+        559673411027,
+        811023559277,
+        819423151277,
+        851073519227,
+        911223459077,
+        919623051077,
+        951273419027,
+        959673011027
+      ],
+      "missing": [
+        {
+          "number": 51073919627,
+          "factors": "19 × 2.688.101.033"
+        },
+        {
+          "number": 151273819427,
+          "factors": "8.971 × 16.862.537"
+        },
+        {
+          "number": 411023559677,
+          "factors": "503.743 × 815.939"
+        },
+        {
+          "number": 419423551277,
+          "factors": "683 × 614.090.119"
+        },
+        {
+          "number": 451073919227,
+          "factors": "44.449 × 10.148.123"
+        },
+        {
+          "number": 551273819027,
+          "factors": "169.919 × 3.244.333"
+        },
+        {
+          "number": 859473111227,
+          "factors": "47 × 18.286.661.941"
+        }
+      ],
+      "vertices5d": [
+        {
+          "val": 11023959677,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 19423551677,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 51073919627,
+          "isPrime": false,
+          "factors": "19 × 2.688.101.033"
+        },
+        {
+          "val": 59473511627,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 111223859477,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 119623451477,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 151273819427,
+          "isPrime": false,
+          "factors": "8.971 × 16.862.537"
+        },
+        {
+          "val": 159673411427,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 411023559677,
+          "isPrime": false,
+          "factors": "503.743 × 815.939"
+        },
+        {
+          "val": 419423151677,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 451073519627,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 459473111627,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 511223459477,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 519623051477,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 551273419427,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 559673011427,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 411023959277,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 419423551277,
+          "isPrime": false,
+          "factors": "683 × 614.090.119"
+        },
+        {
+          "val": 451073919227,
+          "isPrime": false,
+          "factors": "44.449 × 10.148.123"
+        },
+        {
+          "val": 459473511227,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 511223859077,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 519623451077,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 551273819027,
+          "isPrime": false,
+          "factors": "169.919 × 3.244.333"
+        },
+        {
+          "val": 559673411027,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 811023559277,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 819423151277,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 851073519227,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 859473111227,
+          "isPrime": false,
+          "factors": "47 × 18.286.661.941"
+        },
+        {
+          "val": 911223459077,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 919623051077,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 951273419027,
+          "isPrime": true,
+          "factors": ""
+        },
+        {
+          "val": 959673011027,
+          "isPrime": true,
+          "factors": ""
+        }
+      ],
+      "insight": "Con movimientos de un solo canal (centenas solas o decenas/unidades solas), el techo en 4 bloques es 24/32. Al acoplar ת (400) y {א,ט} en el mismo eje (+8.399.592.000) se alcanzan 25/32 primos debajo de un billón (9 multiconjuntos base 10)."
+    },
+    {
+      "id": "hypercube_4d_uniform12_123831797179",
+      "title": "1er Teseracto 4D Uniforme 16/16 (123.831.797.179 → 729.173.591.437 · 12 cifras)",
+      "category": "Hipercubo 4D Uniforme · 4/4 Fijos",
+      "subtitle": "16 primos de 12 cifras exactas con las mismas 14 letras (אגזטכלעצקקשתתת), en 6 familias base 10",
+      "layout": "hypercube_4d",
+      "primes": [
+        123831797179,
+        123931797079,
+        129873791137,
+        129973791037,
+        323831597179,
+        323931597079,
+        329873591137,
+        329973591037,
+        523031797579,
+        523131797479,
+        529073791537,
+        529173791437,
+        723031597579,
+        723131597479,
+        729073591537,
+        729173591437
+      ],
+      "missing": [],
+      "insight": "En 10 cifras ningún teseracto 16/16 de longitud uniforme tenía los 4 ejes fijos. En 12 cifras aparecen 11 teseractos uniformes 16/16 con 4/4 movimientos fijos: este es el primero por origen (123.831.797.179), y 271.593.364.817 → 591.667.714.073 tiene el menor vértice máximo."
+    },
+    {
       "id": "tesseract_k1_pure_570",
       "title": "Teseracto 4D Simétrico Puro en k=1 (457 → 683 · Cero ת Extra)",
       "category": "Nuevo Hallazgo · Simetría 4D",
@@ -2422,6 +2900,296 @@
           "fermat2Rem": 22690454
         }
       ]
+    },
+    "records12to18": {
+      "doi": "10.5281/zenodo.25675080",
+      "fiveDRecords": [
+        {
+          "label": "Récord global 5D estricto (6 bloques)",
+          "rule": "5/5 ejes fijos",
+          "digits": "11–17",
+          "primesCount": "26 / 32 (15 + 11)",
+          "originRaw": "21619742597",
+          "originFmt": "21.619.742.597",
+          "maxVertexRaw": "20449707590002211",
+          "maxVertexFmt": "20.449.707.590.002.211",
+          "lettersCount": 14,
+          "bag": "אבזטיכמצקרשתתת",
+          "base10Families": 9,
+          "featId": "penteract_5d_26_32"
+        },
+        {
+          "label": "Récord compacto 4 bloques (< 10¹²)",
+          "rule": "5/5 ejes fijos (eje acoplado ת + {א,ט})",
+          "digits": "11–12",
+          "primesCount": "25 / 32 (13 + 12)",
+          "originRaw": "11023959677",
+          "originFmt": "11.023.959.677",
+          "maxVertexRaw": "959673011027",
+          "maxVertexFmt": "959.673.011.027",
+          "lettersCount": 13,
+          "bag": "אגזטיכנעקרתתת",
+          "base10Families": 9,
+          "featId": "penteract_5d_12d_25_32"
+        },
+        {
+          "label": "Récord 5 bloques (< 10¹⁵)",
+          "rule": "5/5 ejes fijos",
+          "digits": "12–15",
+          "primesCount": "25 / 32 (14 + 11)",
+          "originRaw": "227706489533",
+          "originFmt": "227.706.489.533",
+          "maxVertexRaw": "400489136627303",
+          "maxVertexFmt": "400.489.136.627.303",
+          "lettersCount": 13,
+          "bag": "גוזטכלפקרשתתת",
+          "base10Families": 3,
+          "featId": null
+        },
+        {
+          "label": "Récord bolsa fija sobre teseracto 16/16",
+          "rule": "Bolsa fija (3/5 ejes fijos)",
+          "digits": "12–17",
+          "primesCount": "26 / 32 (16 + 10)",
+          "originRaw": "207581713429",
+          "originFmt": "207.581.713.429",
+          "maxVertexRaw": "20303819181400207",
+          "maxVertexFmt": "20.303.819.181.400.207",
+          "lettersCount": 13,
+          "bag": "אגזטיכפקרשתתת",
+          "base10Families": 7,
+          "featId": null
+        }
+      ],
+      "strict4DTesseracts12D": [
+        {
+          "id": 1,
+          "originRaw": "661779197",
+          "originFmt": "661.779.197",
+          "maxVertexRaw": "379997260001",
+          "maxVertexFmt": "379.997.260.001",
+          "digitsLabel": "9–12",
+          "uniform": false,
+          "lettersCount": 11,
+          "bag": "אזטסעצקרשתת",
+          "blockSum": 1637,
+          "base10Families": 4
+        },
+        {
+          "id": 2,
+          "originRaw": "823251199",
+          "originFmt": "823.251.199",
+          "maxVertexRaw": "1999020253",
+          "maxVertexFmt": "1.999.020.253",
+          "digitsLabel": "9–10",
+          "uniform": false,
+          "lettersCount": 10,
+          "bag": "אגטכנצקרתת",
+          "blockSum": 1273,
+          "base10Families": 4
+        },
+        {
+          "id": 3,
+          "originRaw": "11237908783",
+          "originFmt": "11.237.908.783",
+          "maxVertexRaw": "438983201317",
+          "maxVertexFmt": "438.983.201.317",
+          "digitsLabel": "11–12",
+          "uniform": false,
+          "lettersCount": 13,
+          "bag": "אגזחילפקרשתתת",
+          "blockSum": 1939,
+          "base10Families": 4
+        },
+        {
+          "id": 4,
+          "originRaw": "13344979607",
+          "originFmt": "13.344.979.607",
+          "maxVertexRaw": "673847114309",
+          "maxVertexFmt": "673.847.114.309",
+          "digitsLabel": "11–12",
+          "uniform": false,
+          "lettersCount": 13,
+          "bag": "גדזטימעקרשתתת",
+          "blockSum": 1943,
+          "base10Families": 7
+        },
+        {
+          "id": 5,
+          "originRaw": "13637708549",
+          "originFmt": "13.637.708.549",
+          "maxVertexRaw": "718149433607",
+          "maxVertexFmt": "718.149.433.607",
+          "digitsLabel": "11–12",
+          "uniform": false,
+          "lettersCount": 13,
+          "bag": "גזחטילמקרשתתת",
+          "blockSum": 1907,
+          "base10Families": 4
+        },
+        {
+          "id": 6,
+          "originRaw": "21267819943",
+          "originFmt": "21.267.819.943",
+          "maxVertexRaw": "847913221069",
+          "maxVertexFmt": "847.913.221.069",
+          "digitsLabel": "11–12",
+          "uniform": false,
+          "lettersCount": 14,
+          "bag": "אגזטיכמסקרתתתת",
+          "blockSum": 2050,
+          "base10Families": 7
+        },
+        {
+          "id": 7,
+          "originRaw": "123831797179",
+          "originFmt": "123.831.797.179",
+          "maxVertexRaw": "729173591437",
+          "maxVertexFmt": "729.173.591.437",
+          "digitsLabel": "12",
+          "uniform": true,
+          "lettersCount": 14,
+          "bag": "אגזטכלעצקקשתתת",
+          "blockSum": 1930,
+          "base10Families": 6
+        },
+        {
+          "id": 8,
+          "originRaw": "141896669353",
+          "originFmt": "141.896.669.353",
+          "maxVertexRaw": "953099246761",
+          "maxVertexFmt": "953.099.246.761",
+          "digitsLabel": "12",
+          "uniform": true,
+          "lettersCount": 14,
+          "bag": "אגוטמנסצקרשתתת",
+          "blockSum": 2059,
+          "base10Families": 4
+        },
+        {
+          "id": 9,
+          "originRaw": "207581713429",
+          "originFmt": "207.581.713.429",
+          "maxVertexRaw": "819681303127",
+          "maxVertexFmt": "819.681.303.127",
+          "digitsLabel": "12",
+          "uniform": true,
+          "lettersCount": 13,
+          "bag": "אגזטיכפקרשתתת",
+          "blockSum": 1930,
+          "base10Families": 4
+        },
+        {
+          "id": 10,
+          "originRaw": "211857129983",
+          "originFmt": "211.857.129.983",
+          "maxVertexRaw": "829283511557",
+          "maxVertexFmt": "829.283.511.557",
+          "digitsLabel": "12",
+          "uniform": true,
+          "lettersCount": 15,
+          "bag": "אגזטיכנפקקרתתתת",
+          "blockSum": 2180,
+          "base10Families": 2
+        },
+        {
+          "id": 11,
+          "originRaw": "233318987459",
+          "originFmt": "233.318.987.459",
+          "maxVertexRaw": "883757138219",
+          "maxVertexFmt": "883.757.138.219",
+          "digitsLabel": "12",
+          "uniform": true,
+          "lettersCount": 14,
+          "bag": "גזחטילנפקרשתתת",
+          "blockSum": 1997,
+          "base10Families": 4
+        },
+        {
+          "id": 12,
+          "originRaw": "271593364817",
+          "originFmt": "271.593.364.817",
+          "maxVertexRaw": "591667714073",
+          "maxVertexFmt": "591.667.714.073",
+          "digitsLabel": "12",
+          "uniform": true,
+          "lettersCount": 14,
+          "bag": "אגדזיסעצקרשתתת",
+          "blockSum": 2045,
+          "base10Families": 4
+        },
+        {
+          "id": 13,
+          "originRaw": "303587641459",
+          "originFmt": "303.587.641.459",
+          "maxVertexRaw": "983759041207",
+          "maxVertexFmt": "983.759.041.207",
+          "digitsLabel": "12",
+          "uniform": true,
+          "lettersCount": 13,
+          "bag": "אגזטמנפקרשתתת",
+          "blockSum": 1990,
+          "base10Families": 3
+        },
+        {
+          "id": 14,
+          "originRaw": "337043869991",
+          "originFmt": "337.043.869.991",
+          "maxVertexRaw": "837791169443",
+          "maxVertexFmt": "837.791.169.443",
+          "digitsLabel": "12",
+          "uniform": true,
+          "lettersCount": 14,
+          "bag": "אגזטלמסצקשתתתת",
+          "blockSum": 2240,
+          "base10Families": 6
+        },
+        {
+          "id": 15,
+          "originRaw": "357011983969",
+          "originFmt": "357.011.983.969",
+          "maxVertexRaw": "781163557819",
+          "maxVertexFmt": "781.163.557.819",
+          "digitsLabel": "12",
+          "uniform": true,
+          "lettersCount": 15,
+          "bag": "אגזטינספקקשתתתת",
+          "blockSum": 2320,
+          "base10Families": 4
+        },
+        {
+          "id": 16,
+          "originRaw": "387601863599",
+          "originFmt": "387.601.863.599",
+          "maxVertexRaw": "899987301263",
+          "maxVertexFmt": "899.987.301.263",
+          "digitsLabel": "12",
+          "uniform": true,
+          "lettersCount": 14,
+          "bag": "אגזטספצקרשתתתת",
+          "blockSum": 2450,
+          "base10Families": 4
+        },
+        {
+          "id": 17,
+          "originRaw": "449217574783",
+          "originFmt": "449.217.574.783",
+          "maxVertexRaw": "677484743119",
+          "maxVertexFmt": "677.484.743.119",
+          "digitsLabel": "12",
+          "uniform": true,
+          "lettersCount": 14,
+          "bag": "גדזטימעפקרשתתת",
+          "blockSum": 2023,
+          "base10Families": 4
+        }
+      ],
+      "phaseTransition32": {
+        "thresholdDigits": "33–34 cifras (11–12 bloques)",
+        "expectedBelow10e24": "1,3 × 10⁻⁸",
+        "guaranteedFixedDigits": 129,
+        "guaranteedAll22Digits": 294
+      }
     }
   }
 }

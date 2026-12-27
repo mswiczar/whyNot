@@ -1,0 +1,5 @@
+desde,hasta,primos,compuestos,pasan_total,pasan_total_y_tres_clases,pasan_total_y_fermat2
+2,50000,5133,44866,5,0,0
+50001,250000,16911,183089,0,0,0
+250001,1000000,56454,693546,5,0,0
+1000001,1500000,35657,464343,0,0,0

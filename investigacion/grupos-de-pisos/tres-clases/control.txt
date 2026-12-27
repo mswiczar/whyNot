@@ -1,0 +1,5 @@
+Comparación directa y por serie, n de 2 a 2500 sin discrepancias.
+Evaluaciones independientes de la identidad de Newton: 37500
+Grupos del 7 antes de reducir: (42, 43, 42)
+Primo 1.201, configuración: (0, 1, 0)
+Los cálculos comprueban identidades y casos pequeños. La infinitud se deduce del teorema citado.

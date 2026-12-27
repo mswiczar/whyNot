@@ -1,0 +1,9 @@
+Bordes, alfabeto y acumulados completos verificados
+Intervalo de 2 a 10000
+Primos 1229 · compuestos 8770
+Pisos contados directamente 651750 · franjas contrastadas 54546
+Diferencias frente al recuento y la criba 0
+Compuestos que pasan al fusionar todas las franjas 859
+Primeros diez 22 51 69 74 76 78 87 94 124 129
+Excepciones de la suma global detectadas 10
+Primo de nueve cifras 999999937 · 14 franjas nulas

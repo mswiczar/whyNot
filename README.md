@@ -32,6 +32,7 @@
 - [El siguiente primo en guímel](investigacion/guimel/INFORME.md) · Dos ensayos de la posición de resto 3. En el segundo, el filtro de criba y Fermat anticipó un salto de 13 pisos. Se confirmó un primo de 299 cifras y se verificaron los 12 descartes anteriores.
 - [Simetrías de tres letras y primalidad](investigacion/simetria-tres-letras/INFORME.md) · Las 215 sumas candidatas dan tanto primos como compuestos. El ensayo compara filtros sobre 399.839 enteros y verifica los resultados con una criba independiente.
 - [Álef y bet en las pruebas de primalidad](investigacion/alef-y-bet/INFORME.md) · Los cinco casos originales y siete nuevos hasta 100 millones. El estudio explica por qué la base 1 no aporta información y cuándo hace falta confirmar el resultado de la base 2.
+- [Primalidad por franjas de pisos](investigacion/grupos-de-pisos/INFORME.md) · Prueba exacta con $\lfloor\log_4 n\rfloor$ grupos de longitudes consecutivas, [cálculo sin recorrer cada piso](investigacion/grupos-de-pisos/franjas.py) y [límite de los tres grupos periódicos](investigacion/grupos-de-pisos/tres-clases/DEMOSTRACION.md). El contraste cubre 9.999 enteros y un primo de nueve cifras.
 
 Para una revisión independiente, empezá por el [prompt para Claude](investigacion/hipercubos/PROMPT-CLAUDE.md) en una conversación nueva, antes de leer el informe.
 

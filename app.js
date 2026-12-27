@@ -11,9 +11,9 @@ import {
   terminalFamily,
   toExactBigInt,
   toGematria
-} from "./gematria.js?v=2.8.0";
-import { HarmonicEngine } from "./audio.js?v=2.8.0";
-import { Planetarium4D } from "./planetarium.js?v=2.8.0";
+} from "./gematria.js?v=2.9.0";
+import { HarmonicEngine } from "./audio.js?v=2.9.0";
+import { Planetarium4D } from "./planetarium.js?v=2.9.0";
 
 function normalizeExactVal(raw) {
   const b = toExactBigInt(raw);
@@ -60,7 +60,7 @@ class WhyNotApp {
     this.db.init();
     const elapsed = (performance.now() - t0).toFixed(0);
 
-    const resp = await fetch("./data/discoveries.json?v=2.8.0");
+    const resp = await fetch("./data/discoveries.json?v=2.9.0");
     this.discoveries = await resp.json();
 
     for (const entries of Object.values(this.discoveries.lexicon)) {
@@ -866,9 +866,10 @@ class WhyNotApp {
             La ley de Hardy–Littlewood demuestra por qué no aparece un <code>32/32</code> a escala de laptop: debajo de <code>10²⁴</code> la esperanza global es <code>1,3 × 10⁻⁸</code> y el umbral de transición de fase donde nace el primer <code>32/32</code> se sitúa recién en <strong>33–34 cifras (11–12 bloques)</strong>.
           </p>
           <div class="research-actions-row">
-            <button type="button" class="btn-accent" data-proj-feat="penteract_5d_26_32">✦ Ver Penteracto 5D Récord 26/32 en 3D</button>
-            <button type="button" class="btn-ghost" data-proj-feat="penteract_5d_12d_25_32">✦ Penteracto 5D 25/32 (&lt; 10¹²)</button>
-            <button type="button" class="btn-ghost" data-proj-feat="hypercube_4d_uniform12_123831797179">✦ 1er Teseracto 4D Uniforme 12c (16/16)</button>
+            <button type="button" class="btn-accent" data-proj-feat="magic_square_3x3_8letters">✦ Cuadrado Mágico 3×3 (8L · 271.336.623)</button>
+            <button type="button" class="btn-ghost" data-proj-feat="penteract_5d_26_32">✦ Penteracto 5D Récord 26/32</button>
+            <button type="button" class="btn-ghost" data-proj-feat="hypercube_4d_uniform12_123831797179">✦ 1er Teseracto 4D Uniforme 12c</button>
+            <a href="./cuadrado-magico/" class="btn-ghost" style="text-decoration:none;display:inline-flex;align-items:center">⊞ Publicación Mágico 3×3</a>
           </div>
         </div>
 

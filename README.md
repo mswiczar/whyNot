@@ -10,6 +10,7 @@
 - **Preprint oficial (Zenodo / CERN):** **Moises Swiczar**, *«Prime Hilbert cubes with fixed Hebrew letter movements»* — [DOI: 10.5281/zenodo.25675080](https://doi.org/10.5281/zenodo.25675080)
 - **Publicación · Hipercubo de 16 primos con las mismas diez letras:** [Español](https://whynot.moshito.work/hipercubo/) · [English](https://whynot.moshito.work/hipercubo/en/)
 - **Publicación · Hipercubos de primos de dimensión arbitraria:** [Español](https://whynot.moshito.work/dimension-arbitraria/) · [English](https://whynot.moshito.work/dimension-arbitraria/en/)
+- **Publicación · Cuadrados mágicos `3×3` de nueve primos con las mismas letras:** [Español](https://whynot.moshito.work/cuadrado-magico/) · [English](https://whynot.moshito.work/cuadrado-magico/en/)
 
 ## Investigación de hipercubos de primos
 

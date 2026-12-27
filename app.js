@@ -1077,11 +1077,12 @@ class WhyNotApp {
     p4DBody.innerHTML = `
       <div class="research-lead">
         <p>
-          Al agrupar en bloques posicionales de tres cifras, el origen <strong>823.251.199</strong> genera un <strong>hipercubo aditivo 4D perfecto de 16 primos</strong> usando exactamente las mismas 10 letras hebreas (<strong dir="rtl">${hc.letters}</strong>) en sus 16 vértices. Además, por conteo de Cauchy–Schwarz se demostró la existencia de hipercubos 5D de <strong>32 primos con inventario fijo</strong> en 135 cifras.
+          Al agrupar en bloques posicionales de tres cifras, el origen <strong>823.251.199</strong> genera un <strong>hipercubo aditivo 4D perfecto de 16 primos</strong> usando exactamente las mismas 10 letras hebreas (<strong dir="rtl">${hc.letters}</strong>) en sus 16 vértices. Además, mediante el Teorema de los Números Primos y el teorema de hipergrafos de Erdős (1964) queda demostrada la existencia incondicional de <strong>infinitos hipercubos de <code>2ᵈ</code> primos con las mismas letras para toda dimensión <code>d ≥ 1</code></strong>.
         </p>
         <div class="research-actions-row">
           <button type="button" class="btn-accent" data-proj-feat="hypercube_4d_823251199">✦ Ver Teseracto 4D en 3D</button>
-          <a href="./hipercubo/" class="btn-ghost" style="text-decoration:none;display:inline-flex;align-items:center">📄 Publicación completa (/hipercubo/)</a>
+          <a href="./hipercubo/" class="btn-ghost" style="text-decoration:none;display:inline-flex;align-items:center">📄 Hipercubo 16p (/hipercubo/)</a>
+          <a href="./dimension-arbitraria/" class="btn-ghost" style="text-decoration:none;display:inline-flex;align-items:center">∞ Teorema Dimensión d (/dimension-arbitraria/)</a>
         </div>
       </div>
 

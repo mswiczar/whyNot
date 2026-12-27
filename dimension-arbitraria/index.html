@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Hipercubos de primos de dimensión arbitraria con las mismas letras · whyNot</title>
+  <meta name="description" content="Demostración incondicional (vía el Teorema de los Números Primos y Erdős 1964) de que para todo entero positivo d existen infinitos hipercubos aditivos de Hilbert de 2^d primos con idéntico inventario de bloques y letras hebreas.">
+  <link rel="alternate" hreflang="es" href="https://whynot.moshito.work/dimension-arbitraria/">
+  <link rel="alternate" hreflang="en" href="https://whynot.moshito.work/dimension-arbitraria/en/">
+  <link rel="stylesheet" href="../hipercubo/styles.css?v=2.5.0">
+  <style>
+    .math-block {
+      overflow-x: auto;
+      padding: 0.95rem 1.1rem;
+      margin-block: 1rem 1.25rem;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 0.65rem;
+      text-align: center;
+      font-size: 1.08rem;
+    }
+    .math-boxed {
+      border: 2px solid var(--accent-fill);
+      background-color: var(--bg-subtle);
+    }
+    math {
+      font-size: 1.05em;
+    }
+    .ref-list {
+      padding-inline-start: 1.35rem;
+    }
+    .ref-list li + li {
+      margin-block-start: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav-inner">
+      <a href="../" class="brand-link">
+        <span class="brand-badge" dir="rtl">א׳</span>
+        <span>whyNot · Investigación</span>
+      </a>
+      <nav class="nav-links" aria-label="Secciones de la demostración">
+        <a href="#teorema">1. Teorema</a>
+        <a href="#erdos">2. Erdős (1964)</a>
+        <a href="#existencia">7. Existencia</a>
+        <a href="#consecuencias">9. Consecuencias</a>
+        <a href="../hipercubo/">Hipercubo 16p</a>
+        <div class="lang-switch" role="group" aria-label="Idioma / Language">
+          <a href="./" lang="es" hreflang="es" aria-current="page">ES</a>
+          <a href="./en/" lang="en" hreflang="en">EN</a>
+        </div>
+        <a href="../?feat=hypercube_4d_823251199" class="btn-observatory">✦ Observatorio 3D/4D</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="paper">
+    <article>
+      <header class="paper-header">
+        <p class="paper-kicker">Teoría combinatoria y analítica de números · Demostración incondicional</p>
+        <h1 class="paper-title">Hipercubos de primos de dimensión arbitraria con las mismas letras</h1>
+
+        <div class="paper-abstract">
+          <p>
+            El <a href="../hipercubo/">hipercubo de 16 primos que comienza en 823.251.199</a> suscita una pregunta natural: ¿existe algún límite para la cantidad de dimensiones de un hipercubo de primos cuyos vértices conservan exactamente las mismas letras hebreas?
+          </p>
+          <p>
+            <strong>La respuesta es negativa.</strong> Para cualquier número de dimensiones existen infinitos hipercubos de estas características. Más aún, puede exigirse que cada eje permute siempre los mismos bloques de tres cifras y que los distintos ejes operen sobre regiones disjuntas del número. Este resultado se deduce incondicionalmente del teorema de los números primos y de un teorema de combinatoria extrema que Paul Erdős publicó en 1964.
+          </p>
+        </div>
+      </header>
+
+      <section id="teorema">
+        <h2>1. Enunciado del teorema</h2>
+        <p>
+          Para todo entero positivo <math><mi>d</mi></math>, existen infinitos hipercubos aditivos de Hilbert de la forma
+        </p>
+        <div class="math-block">
+          <math display="block">
+            <mi>H</mi>
+            <mo>=</mo>
+            <mrow>
+              <mo>{</mo>
+              <mrow>
+                <mi>P</mi>
+                <mo>+</mo>
+                <munderover>
+                  <mo>∑</mo>
+                  <mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow>
+                  <mi>d</mi>
+                </munderover>
+                <msub><mi>ε</mi><mi>i</mi></msub>
+                <msub><mi>h</mi><mi>i</mi></msub>
+                <mspace width="0.6em"></mspace>
+                <mo>:</mo>
+                <mspace width="0.6em"></mspace>
+                <msub><mi>ε</mi><mi>i</mi></msub>
+                <mo>∈</mo>
+                <mrow><mo>{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>}</mo></mrow>
+              </mrow>
+              <mo>}</mo>
+            </mrow>
+          </math>
+        </div>
+        <p>
+          donde <math><mi>P</mi></math> y los incrementos <math><mrow><msub><mi>h</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>h</mi><mi>d</mi></msub></mrow></math> son enteros positivos y se cumplen simultáneamente las siguientes condiciones:
+        </p>
+        <ol>
+          <li>Los <math><msup><mn>2</mn><mi>d</mi></msup></math> vértices son números primos distintos.</li>
+          <li>Todos tienen la misma cantidad de cifras decimales.</li>
+          <li>Todos contienen los mismos bloques de tres cifras, con idénticas multiplicidades.</li>
+          <li>Todos conservan las mismas letras hebreas, con idénticas multiplicidades.</li>
+          <li>Todos conservan el mismo valor gemátrico sin ponderación posicional.</li>
+          <li>Cada eje corresponde a una permutación fija de bloques.</li>
+          <li>Las permutaciones de los distintos ejes afectan regiones disjuntas del número.</li>
+        </ol>
+        <p>
+          El inventario de letras permanece constante dentro de cada hipercubo y puede variar entre distintos hipercubos.
+        </p>
+      </section>
+
+      <section id="erdos">
+        <h2>2. Un resultado de Paul Erdős</h2>
+        <p>
+          En 1964, Paul Erdős demostró un teorema sobre hipergrafos multipartitos completos <a href="#ref-1">[1]</a>. Su corolario admite la siguiente formulación en términos de productos cartesianos.
+        </p>
+        <p>
+          Sea <math><mrow><mi>d</mi><mo>≥</mo><mn>2</mn></mrow></math> un entero fijo y sean <math><mrow><msub><mi>X</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>X</mi><mi>d</mi></msub></mrow></math> conjuntos de <math><mi>N</mi></math> elementos cada uno. Existe una constante positiva <math><msub><mi>C</mi><mi>d</mi></msub></math>, independiente de <math><mi>N</mi></math>, tal que, para todo <math><mi>N</mi></math> suficientemente grande, cualquier subconjunto
+        </p>
+        <div class="math-block">
+          <math display="block">
+            <mi>S</mi>
+            <mo>⊆</mo>
+            <mrow>
+              <msub><mi>X</mi><mn>1</mn></msub>
+              <mo>×</mo>
+              <mo>⋯</mo>
+              <mo>×</mo>
+              <msub><mi>X</mi><mi>d</mi></msub>
+            </mrow>
+          </math>
+        </div>
+        <p>que satisfaga</p>
+        <div class="math-block">
+          <math display="block">
+            <mrow><mo>|</mo><mi>S</mi><mo>|</mo></mrow>
+            <mo>&gt;</mo>
+            <msub><mi>C</mi><mi>d</mi></msub>
+            <msup>
+              <mi>N</mi>
+              <mrow>
+                <mi>d</mi>
+                <mo>−</mo>
+                <mfrac>
+                  <mn>1</mn>
+                  <msup><mn>2</mn><mrow><mi>d</mi><mo>−</mo><mn>1</mn></mrow></msup>
+                </mfrac>
+              </mrow>
+            </msup>
+          </math>
+        </div>
+        <p>contiene un producto cartesiano completo de la forma</p>
+        <div class="math-block">
+          <math display="block">
+            <mrow><mo>{</mo><msub><mi>a</mi><mn>1</mn></msub><mo>,</mo><msub><mi>b</mi><mn>1</mn></msub><mo>}</mo></mrow>
+            <mo>×</mo>
+            <mrow><mo>{</mo><msub><mi>a</mi><mn>2</mn></msub><mo>,</mo><msub><mi>b</mi><mn>2</mn></msub><mo>}</mo></mrow>
+            <mo>×</mo>
+            <mo>⋯</mo>
+            <mo>×</mo>
+            <mrow><mo>{</mo><msub><mi>a</mi><mi>d</mi></msub><mo>,</mo><msub><mi>b</mi><mi>d</mi></msub><mo>}</mo></mrow>
+          </math>
+        </div>
+        <p>
+          donde <math><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>≠</mo><msub><mi>b</mi><mi>i</mi></msub></mrow></math> para todo <math><mi>i</mi></math>. En otras palabras, si un conjunto contiene suficientes puntos de una cuadrícula de dimensión <math><mi>d</mi></math>, necesariamente contiene las <math><msup><mn>2</mn><mi>d</mi></msup></math> combinaciones que resultan de elegir entre dos valores distintos en cada coordenada. La cota anterior corresponde al caso de dos elementos por parte del teorema de Erdős (y de hecho admite la constante explícita universal <math><mrow><msub><mi>C</mi><mi>d</mi></msub><mo>=</mo><mn>2</mn></mrow></math> para todo <math><mrow><mi>N</mi><mo>≥</mo><mn>4</mn></mrow></math> mediante aplicación iterada de Cauchy–Schwarz).
+        </p>
+      </section>
+
+      <section id="representacion">
+        <h2>3. La representación de los números</h2>
+        <p>
+          Fíjese una dimensión arbitraria <math><mrow><mi>d</mi><mo>≥</mo><mn>2</mn></mrow></math>. Sea <math><mi>m</mi></math> un entero positivo y defínase
+        </p>
+        <div class="math-block">
+          <math display="block">
+            <mi>N</mi><mo>=</mo><msup><mn>1000</mn><mi>m</mi></msup><mtext>.</mtext>
+          </math>
+        </div>
+        <p>
+          Considérense los números de exactamente <math><mrow><mn>3</mn><mi>m</mi><mi>d</mi></mrow></math> cifras decimales. Cada número se divide en <math><mi>d</mi></math> regiones consecutivas de igual longitud, donde cada región contiene <math><mi>m</mi></math> bloques de tres cifras. La representación en base <math><mi>N</mi></math> de cada entero resulta entonces única:
+        </p>
+        <div class="math-block">
+          <math display="block">
+            <mi>n</mi>
+            <mo>=</mo>
+            <msub><mi>R</mi><mn>1</mn></msub><msup><mi>N</mi><mrow><mi>d</mi><mo>−</mo><mn>1</mn></mrow></msup>
+            <mo>+</mo>
+            <msub><mi>R</mi><mn>2</mn></msub><msup><mi>N</mi><mrow><mi>d</mi><mo>−</mo><mn>2</mn></mrow></msup>
+            <mo>+</mo>
+            <mo>⋯</mo>
+            <mo>+</mo>
+            <msub><mi>R</mi><mrow><mi>d</mi><mo>−</mo><mn>1</mn></mrow></msub><mi>N</mi>
+            <mo>+</mo>
+            <msub><mi>R</mi><mi>d</mi></msub>
+          </math>
+        </div>
+        <p>
+          donde <math><mrow><mn>0</mn><mo>≤</mo><msub><mi>R</mi><mi>i</mi></msub><mo>&lt;</mo><mi>N</mi></mrow></math> y la primera región satisface <math><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>≥</mo><mi>N</mi><mo>/</mo><mn>10</mn></mrow></math>. Los ceros iniciales de las regiones interiores conservan sus posiciones; el bloque <code>000</code> también conserva su posición aunque carece de representación alfabética. Cada entero queda identificado con un punto de la cuadrícula <math><mrow><mi>n</mi><mo>⟷</mo><mo>(</mo><msub><mi>R</mi><mn>1</mn></msub><mo>,</mo><msub><mi>R</mi><mn>2</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>R</mi><mi>d</mi></msub><mo>)</mo></mrow></math>.
+        </p>
+      </section>
+
+      <section id="inventarios">
+        <h2>4. La cantidad de inventarios posibles</h2>
+        <p>
+          Cada región contiene <math><mi>m</mi></math> bloques cuyos valores pertenecen a <math><mrow><mo>{</mo><mn>000</mn><mo>,</mo><mn>001</mn><mo>,</mo><mn>002</mn><mo>,</mo><mo>…</mo><mo>,</mo><mn>999</mn><mo>}</mo></mrow></math>. El inventario de una región se define mediante las multiplicidades de cada uno de esos <math><mn>1.000</mn></math> bloques independientemente de su orden. Cada cantidad varía entre <math><mn>0</mn></math> y <math><mi>m</mi></math>, por lo que el número de inventarios posibles de una región queda acotado por <math><msup><mrow><mo>(</mo><mi>m</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mn>1000</mn></msup></math>, y para las <math><mi>d</mi></math> regiones conjuntamente por:
+        </p>
+        <div class="math-block">
+          <math display="block">
+            <msup>
+              <mrow><mo>(</mo><mi>m</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow>
+              <mrow><mn>1000</mn><mi>d</mi></mrow>
+            </msup><mtext>.</mtext>
+          </math>
+        </div>
+        <p>
+          Esta cota deliberadamente amplia resulta suficiente: para cualquier dimensión fija <math><mi>d</mi></math>, la cantidad de inventarios posibles crece <strong>polinómicamente</strong> con <math><mi>m</mi></math>, mientras que la cantidad de enteros disponibles crece <strong>exponencialmente</strong>.
+        </p>
+      </section>
+
+      <section id="primos">
+        <h2>5. La cantidad de números primos</h2>
+        <p>
+          Sea <math><mrow><mi>π</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></math> la cantidad de números primos menores o iguales que <math><mi>x</mi></math>. Por el teorema de los números primos <a href="#ref-2">[2]</a>, <math><mrow><mi>π</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>∼</mo><mi>x</mi><mo>/</mo><mo>log</mo><mi>x</mi></mrow></math> cuando <math><mrow><mi>x</mi><mo>→</mo><mi>∞</mi></mrow></math>. La cantidad de primos de exactamente <math><mrow><mn>3</mn><mi>m</mi><mi>d</mi></mrow></math> cifras satisface:
+        </p>
+        <div class="math-block">
+          <math display="block">
+            <mrow>
+              <mi>π</mi><mo>(</mo><msup><mi>N</mi><mi>d</mi></msup><mo>)</mo>
+              <mo>−</mo>
+              <mi>π</mi><mrow><mo>(</mo><mfrac><msup><mi>N</mi><mi>d</mi></msup><mn>10</mn></mfrac><mo>)</mo></mrow>
+            </mrow>
+            <mo>∼</mo>
+            <mfrac>
+              <mrow><mn>9</mn><msup><mi>N</mi><mi>d</mi></msup></mrow>
+              <mrow><mn>10</mn><mi>d</mi><mo>log</mo><mi>N</mi></mrow>
+            </mfrac><mtext>.</mtext>
+          </math>
+        </div>
+        <p>
+          Como <math><mrow><mo>log</mo><mi>N</mi><mo>=</mo><mi>m</mi><mo>log</mo><mn>1000</mn></mrow></math>, existe una constante positiva <math><msub><mi>c</mi><mi>d</mi></msub></math> tal que, para todo <math><mi>m</mi></math> suficientemente grande, la cantidad de primos de <math><mrow><mn>3</mn><mi>m</mi><mi>d</mi></mrow></math> cifras supera <math><mrow><msub><mi>c</mi><mi>d</mi></msub><msup><mi>N</mi><mi>d</mi></msup><mo>/</mo><mi>m</mi></mrow></math>.
+        </p>
+      </section>
+
+      <section id="palomar">
+        <h2>6. El principio del palomar</h2>
+        <p>
+          Al clasificar todos esos primos según la <math><mi>d</mi></math>-tupla de inventarios de sus respectivas regiones (a lo sumo <math><msup><mrow><mo>(</mo><mi>m</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mrow><mn>1000</mn><mi>d</mi></mrow></msup></math> clases), por el principio del palomar existe al menos una clase cuyo conjunto <math><mi>S</mi></math> de primos verifica:
+        </p>
+        <div class="math-block">
+          <math display="block">
+            <mrow><mo>|</mo><mi>S</mi><mo>|</mo></mrow>
+            <mo>≥</mo>
+            <mfrac>
+              <mrow><msub><mi>c</mi><mi>d</mi></msub><msup><mi>N</mi><mi>d</mi></msup></mrow>
+              <mrow><mi>m</mi><msup><mrow><mo>(</mo><mi>m</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mrow><mn>1000</mn><mi>d</mi></mrow></msup></mrow>
+            </mfrac><mtext>.</mtext>
+          </math>
+        </div>
+        <p>
+          Todos los integrantes de <math><mi>S</mi></math> contienen los mismos bloques de tres cifras, con las mismas multiplicidades, dentro de cada región por separado, y por ende conservan exactamente las mismas letras hebreas.
+        </p>
+      </section>
+
+      <section id="existencia">
+        <h2>7. La existencia del hipercubo</h2>
+        <p>
+          Para aplicar el resultado de Erdős basta demostrar que
+        </p>
+        <div class="math-block">
+          <math display="block">
+            <mfrac>
+              <mrow><msub><mi>c</mi><mi>d</mi></msub><msup><mi>N</mi><mi>d</mi></msup></mrow>
+              <mrow><mi>m</mi><msup><mrow><mo>(</mo><mi>m</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mrow><mn>1000</mn><mi>d</mi></mrow></msup></mrow>
+            </mfrac>
+            <mo>&gt;</mo>
+            <msub><mi>C</mi><mi>d</mi></msub>
+            <msup>
+              <mi>N</mi>
+              <mrow><mi>d</mi><mo>−</mo><mfrac><mn>1</mn><msup><mn>2</mn><mrow><mi>d</mi><mo>−</mo><mn>1</mn></mrow></msup></mfrac></mrow>
+            </msup>
+            <mspace width="1em"></mspace>
+            <mo>⟺</mo>
+            <mspace width="1em"></mspace>
+            <mfrac>
+              <msup><mn>1000</mn><mrow><mi>m</mi><mo>/</mo><msup><mn>2</mn><mrow><mi>d</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></msup>
+              <mrow><mi>m</mi><msup><mrow><mo>(</mo><mi>m</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mrow><mn>1000</mn><mi>d</mi></mrow></msup></mrow>
+            </mfrac>
+            <mo>&gt;</mo>
+            <mfrac><msub><mi>C</mi><mi>d</mi></msub><msub><mi>c</mi><mi>d</mi></msub></mfrac><mtext>.</mtext>
+          </math>
+        </div>
+        <p>
+          Para cualquier dimensión fija <math><mi>d</mi></math>, el numerador crece exponencialmente con <math><mi>m</mi></math> y el denominador crece polinómicamente:
+        </p>
+        <div class="math-block math-boxed">
+          <math display="block">
+            <munder>
+              <mo>lim</mo>
+              <mrow><mi>m</mi><mo>→</mo><mi>∞</mi></mrow>
+            </munder>
+            <mfrac>
+              <msup><mn>1000</mn><mrow><mi>m</mi><mo>/</mo><msup><mn>2</mn><mrow><mi>d</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></msup>
+              <mrow><mi>m</mi><msup><mrow><mo>(</mo><mi>m</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mrow><mn>1000</mn><mi>d</mi></mrow></msup></mrow>
+            </mfrac>
+            <mo>=</mo>
+            <mi>∞</mi><mtext>.</mtext>
+          </math>
+        </div>
+        <p>
+          La desigualdad se cumple necesariamente para todo <math><mi>m</mi></math> suficientemente grande. El teorema de Erdős garantiza entonces dos valores distintos <math><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>&lt;</mo><msub><mi>b</mi><mi>i</mi></msub></mrow></math> en cada región tales que <math><mrow><mo>{</mo><msub><mi>a</mi><mn>1</mn></msub><mo>,</mo><msub><mi>b</mi><mn>1</mn></msub><mo>}</mo><mo>×</mo><mo>⋯</mo><mo>×</mo><mo>{</mo><msub><mi>a</mi><mi>d</mi></msub><mo>,</mo><msub><mi>b</mi><mi>d</mi></msub><mo>}</mo><mo>⊆</mo><mi>S</mi></mrow></math>.
+        </p>
+      </section>
+
+      <section id="construccion">
+        <h2>8. La construcción de los ejes</h2>
+        <p>
+          Defínanse el menor vértice <math><mrow><mi>P</mi><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></msubsup><msub><mi>a</mi><mi>i</mi></msub><msup><mi>N</mi><mrow><mi>d</mi><mo>−</mo><mi>i</mi></mrow></msup></mrow></math> y, para cada dimensión, el incremento positivo <math><mrow><msub><mi>h</mi><mi>i</mi></msub><mo>=</mo><mo>(</mo><msub><mi>b</mi><mi>i</mi></msub><mo>−</mo><msub><mi>a</mi><mi>i</mi></msub><mo>)</mo><msup><mi>N</mi><mrow><mi>d</mi><mo>−</mo><mi>i</mi></mrow></msup></mrow></math>. Los vértices del hipercubo son exactamente:
+        </p>
+        <div class="math-block math-boxed">
+          <math display="block">
+            <mi>P</mi>
+            <mo>+</mo>
+            <munderover>
+              <mo>∑</mo>
+              <mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow>
+              <mi>d</mi>
+            </munderover>
+            <msub><mi>ε</mi><mi>i</mi></msub>
+            <msub><mi>h</mi><mi>i</mi></msub>
+            <mo>,</mo>
+            <mspace width="1.5em"></mspace>
+            <msub><mi>ε</mi><mi>i</mi></msub><mo>∈</mo><mrow><mo>{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>}</mo></mrow><mtext>.</mtext>
+          </math>
+        </div>
+        <p>
+          La activación del eje <math><mi>i</mi></math> sustituye <math><msub><mi>a</mi><mi>i</mi></msub></math> por <math><msub><mi>b</mi><mi>i</mi></msub></math> en su región. Como ambos contienen los mismos bloques con idénticas multiplicidades, existe una permutación fija de bloques que aplica a todas las aristas paralelas de ese eje, sin acarreo hacia otras regiones. La unicidad de la representación en base <math><mi>N</mi></math> garantiza <math><msup><mn>2</mn><mi>d</mi></msup></math> enteros primos distintos (para <math><mrow><mi>d</mi><mo>=</mo><mn>1</mn></mrow></math> basta el principio del palomar del apartado sexto). Al valer para todo <math><mi>m</mi></math> suficientemente grande, cada dimensión admite infinitos hipercubos de distintas longitudes decimales. Queda demostrado el teorema.
+        </p>
+      </section>
+
+      <section id="consecuencias">
+        <h2>9. Consecuencias</h2>
+        <p>
+          La conservación de los bloques completos impone una condición más fuerte que la conservación de las letras. Todos los vértices de estos hipercubos conservan simultáneamente:
+        </p>
+        <ul>
+          <li>El inventario de bloques de tres cifras (<code>000</code>–<code>999</code>).</li>
+          <li>El inventario y la suma de las cifras decimales.</li>
+          <li>El inventario de letras hebreas clásicas y el inventario en notación <em>sofit</em>.</li>
+          <li>La suma de los valores de los bloques sin ponderación posicional.</li>
+        </ul>
+        <p>
+          La demostración vale asimismo para bloques de cualquier longitud fija y cualquier alfabeto finito que asigne a cada bloque una codificación determinista.
+        </p>
+
+        <div tabindex="0" role="region" aria-labelledby="cap-dims" class="table-wrapper">
+          <table>
+            <caption id="cap-dims">Existencia infinita garantizada para toda dimensión d</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="num-col">Dimensión</th>
+                <th scope="col" class="num-col">Vértices primos</th>
+                <th scope="col">Cantidad de hipercubos</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row" class="num-col">4</th><td class="num-col">16</td><td>Infinita</td></tr>
+              <tr><th scope="row" class="num-col">5</th><td class="num-col">32</td><td>Infinita</td></tr>
+              <tr><th scope="row" class="num-col">6</th><td class="num-col">64</td><td>Infinita</td></tr>
+              <tr><th scope="row" class="num-col">8</th><td class="num-col">256</td><td>Infinita</td></tr>
+              <tr><th scope="row" class="num-col">10</th><td class="num-col">1.024</td><td>Infinita</td></tr>
+              <tr><th scope="row" class="num-col">20</th><td class="num-col">1.048.576</td><td>Infinita</td></tr>
+              <tr><th scope="row" class="num-col">30</th><td class="num-col">1.073.741.824</td><td>Infinita</td></tr>
+              <tr><th scope="row" class="num-col">100</th><td class="num-col"><math><msup><mn>2</mn><mn>100</mn></msup></math></td><td>Infinita</td></tr>
+              <tr class="row-highlight"><th scope="row" class="num-col"><math><mi>d</mi></math></th><td class="num-col"><math><msup><mn>2</mn><mi>d</mi></msup></math></td><td><strong>Infinita</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="alcance">
+        <h2>10. Alcance del resultado</h2>
+        <p>
+          La demostración establece la existencia de estas estructuras sin recurrir a ninguna conjetura abierta sobre los números primos ni suponer independencia estadística entre los vértices. Deja abierta, en cambio, la determinación del menor ejemplo para cada dimensión.
+        </p>
+        <p>
+          El <a href="../hipercubo/">hipercubo que comienza en 823.251.199</a> conserva las mismas diez letras mediante movimientos individuales de letras entre bloques (partiéndose en cuatro familias distintas de dígitos decimales). La demostración general emplea permutaciones de bloques completos y permite que el inventario crezca con la dimensión. La existencia asintótica para dimensión arbitraria y la localización de los ejemplos mínimos constituyen dos problemas matemáticos complementarios.
+        </p>
+        <p>
+          El verificador racional <a href="../investigacion/dimension-arbitraria/verificar_teorema.py"><code>verificar_teorema.py</code></a> comprueba la constante explícita <math><mrow><msub><mi>C</mi><mi>d</mi></msub><mo>=</mo><mn>2</mn></mrow></math>, las cotas polinómicas frente a las exponenciales y ejemplos explícitos de permutación de bloques en regiones disjuntas.
+        </p>
+      </section>
+
+      <section id="referencias">
+        <h2>Referencias bibliográficas</h2>
+        <ol class="ref-list">
+          <li id="ref-1">
+            Erdős, Paul. «On Extremal Problems of Graphs and Generalized Graphs». <em>Israel Journal of Mathematics</em>, vol. 2, n.º 3, 1964, págs. 183–190. Teorema 1 y su corolario sobre hipergrafos multipartitos completos. <a href="https://renyi.hu/~p_erdos/1964-13.pdf" target="_blank" rel="noopener noreferrer">Consultar el artículo original</a>.
+          </li>
+          <li id="ref-2">
+            National Institute of Standards and Technology. <em>Digital Library of Mathematical Functions</em>. Capítulo 27, sección 27.12, «Asymptotic Formulas: Primes». <a href="https://dlmf.nist.gov/27.12" target="_blank" rel="noopener noreferrer">Consultar la referencia matemática</a>.
+          </li>
+          <li id="ref-3">
+            Elsholtz, Christian. «Hilbert Cubes in the Set of Primes». <em>Elementare und Analytische Zahlentheorie</em>, Mathematisches Forschungsinstitut Oberwolfach, informe 12/2003, marzo de 2003, pág. 9. <a href="https://publications.mfo.de/bitstream/handle/mfo/2759/Report_03_12.pdf" target="_blank" rel="noopener noreferrer">Consultar el informe original</a>.
+          </li>
+        </ol>
+      </section>
+
+      <footer class="paper-footer">
+        <span>Proyecto <strong>whyNot</strong> · <a href="../">Observatorio 3D/4D</a> · <a href="../hipercubo/">Hipercubo de 16 primos</a> · <a href="./en/" hreflang="en">English version</a> · <a href="../investigacion/dimension-arbitraria/INFORME.md">Markdown (<code>INFORME.md</code>)</a></span>
+        <a href="https://github.com/mswiczar/whyNot" target="_blank" rel="noopener noreferrer">Código fuente en GitHub →</a>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

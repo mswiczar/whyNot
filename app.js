@@ -14,8 +14,9 @@ import {
   toGematria,
   toMinimalGematria
 } from "./gematria.js?v=3.0.0";
+import { pick, english, grouped, count as displayCount, workerStatus, axisLabel, letterName } from "./demo-language.js";
 import { HarmonicEngine } from "./audio.js?v=3.0.0";
-import { Planetarium4D } from "./planetarium.js?v=3.3.0";
+import { Planetarium4D } from "./planetarium.js?v=3.3.1";
 
 function normalizeExactVal(raw) {
   const b = toExactBigInt(raw);
@@ -63,8 +64,9 @@ class WhyNotApp {
     this.db.init();
     const elapsed = (performance.now() - t0).toFixed(0);
 
-    const resp = await fetch("./data/discoveries.json?v=3.3.0");
+    const resp = await fetch("./data/discoveries.json?v=3.3.1");
     this.discoveries = await resp.json();
+    this.displayCatalog = this.discoveries;
 
     for (const entries of Object.values(this.discoveries.lexicon)) {
       for (const item of entries) {
@@ -79,8 +81,9 @@ class WhyNotApp {
       this.inspectValue(pickedNumber, null, null, true);
     });
 
-    document.getElementById("statusCounter").textContent =
-      `Base rápida lista en ${elapsed} ms (78.498 primos) · Archivo de 9 cifras (50.847.534 primos) listo en disco`;
+    this.status(`Base rápida lista en ${elapsed} ms (78.498 primos) · Archivo de 9 cifras (50.847.534 primos) listo en disco`,
+      `78,498 primes ready in ${elapsed} ms · 50,847,534 primes available up to 9 digits`);
+    this.badge("9.592 primos","9,592 primes");
 
     this.renderFeaturedList();
     this.renderAlefBetKeyboard();
@@ -139,27 +142,69 @@ class WhyNotApp {
     requestAnimationFrame(loop);
   }
 
+  status(es,en) {
+    this.statusLabels=[es,en];
+    document.getElementById('statusCounter').textContent=pick(es,en);
+  }
+
+  badge(es,en) {
+    this.badgeLabels=[es,en];
+    document.getElementById('visibleCountBadge').textContent=pick(es,en);
+  }
+
+  renderLanguage(localizeCatalog) {
+    // Translate the view only. The math, the active point and the camera keep their state.
+    this.displayCatalog=localizeCatalog(this.discoveries,document.documentElement.lang);
+    this.wordMap.clear();
+    for(const group of Object.values(this.displayCatalog.lexicon)){
+      for(const word of group)this.wordMap.set(word.word,word);
+    }
+    this.status(...this.statusLabels);
+    this.badge(...this.badgeLabels);
+    this.renderFeaturedList();
+    this.renderAlefBetKeyboard();
+    this.updateAxesFormulaText();
+    this.renderTimeControl();
+    this.renderUnflattenLabel();
+    this.renderInspector();
+    this.updateTimelineReadout(false);
+    this.planetarium.refreshLabelLanguage();
+  }
+
+  renderTimeControl() {
+    document.getElementById('btnPlayTime').textContent=this.timePlaying ?
+      pick('▶ Tiempo Vivo','▶ Playing') : pick('⏸ Tiempo Pausado','⏸ Paused');
+  }
+
+  renderUnflattenLabel() {
+    document.getElementById('btnToggleUnflatten').textContent=this.planetarium.unflattenTarget<.5 ?
+      pick('✦ Desaplanar la Recta','✦ Unfold the line') : pick('― Aplanar a Recta 1D','― Back to the line');
+  }
+
   ensureWorker() {
     if (this.worker9d) return this.worker9d;
     this.worker9d = new Worker("./primes9dWorker.js?v=3.0.0", { type: "module" });
     this.worker9d.onmessage = (ev) => {
       const msg = ev.data;
-      const status = document.getElementById("statusCounter");
-      const badge = document.getElementById("visibleCountBadge");
       if (msg.type === "progress") {
-        status.textContent = msg.text;
+        this.status(msg.text,workerStatus(msg.text));
       } else if (msg.type === "ready") {
         this.planetarium.uploadWorkerBuffers(msg);
         this.updateAxesFormulaText();
+        const total = msg.totalVerified.toLocaleString("es-ES");
+        const shown = msg.renderedCount.toLocaleString("es-ES");
+        const totalEn = msg.totalVerified.toLocaleString("en-US");
+        const shownEn = msg.renderedCount.toLocaleString("en-US");
         if (msg.stride === 1) {
-          status.textContent = `${msg.totalVerified.toLocaleString("es-ES")} primos exactos leídos de disco (100% dibujados en GPU)`;
-          badge.textContent = `${msg.renderedCount.toLocaleString("es-ES")} en GPU`;
+          this.status(`${total} primos exactos leídos de disco (100% dibujados en GPU)`,`All ${totalEn} primes are shown`);
+          this.badge(`${shown} en GPU`,`${shownEn} on GPU`);
         } else {
-          status.textContent = `${msg.totalVerified.toLocaleString("es-ES")} primos leídos de disco · dibujando 1 de cada ${msg.stride} exacto (${msg.renderedCount.toLocaleString("es-ES")} en GPU, cero azar)`;
-          badge.textContent = `${msg.totalVerified.toLocaleString("es-ES")} (1/${msg.stride} GPU)`;
+          this.status(`${total} primos leídos de disco · dibujando 1 de cada ${msg.stride} (${shown} en GPU)`,
+            `${totalEn} primes loaded · showing every ${msg.stride}th prime (${shownEn} on GPU)`);
+          this.badge(`${total} (1/${msg.stride} GPU)`,`${totalEn} (1/${msg.stride} GPU)`);
         }
       } else if (msg.type === "error") {
-        status.textContent = `Error leyendo disco 9 cifras: ${msg.message}`;
+        this.status(`Error leyendo disco 9 cifras: ${msg.message}`,"Could not load the nine-digit prime table. Try again.");
       }
     };
     return this.worker9d;
@@ -171,13 +216,11 @@ class WhyNotApp {
       c.classList.toggle("is-selected", Number(c.dataset.digits) === digits);
     });
 
-    const badge = document.getElementById("visibleCountBadge");
-    const status = document.getElementById("statusCounter");
-
     if (digits <= 6) {
       const count = this.planetarium.rebuildLocalScale(digits, this.activeFilter);
-      badge.textContent = `${count.toLocaleString("es-ES")} primos`;
-      status.textContent = `Mostrando el 100% de los ${count.toLocaleString("es-ES")} primos reales hasta ${digits} cifras (cero azar)`;
+      this.badge(`${count.toLocaleString("es-ES")} primos`,`${count.toLocaleString("en-US")} primes`);
+      this.status(`Mostrando el 100% de los ${count.toLocaleString("es-ES")} primos reales hasta ${digits} cifras (cero azar)`,
+        `Showing all ${count.toLocaleString("en-US")} matching primes up to ${digits} digits`);
       this.updateAxesFormulaText();
     } else {
       // Filtros locales (Puentes ת / Solitarios preindexados) se resetean a Todos al leer stream de 7..9 cifras
@@ -187,7 +230,7 @@ class WhyNotApp {
           b.classList.toggle("is-selected", Number(b.dataset.filter) === 0);
         });
       }
-      badge.textContent = `Cargando ${DIGIT_CUMULATIVE[digits].toLocaleString("es-ES")}…`;
+      this.badge(`Cargando ${DIGIT_CUMULATIVE[digits].toLocaleString("es-ES")}…`,`Loading ${DIGIT_CUMULATIVE[digits].toLocaleString("en-US")}…`);
       const w = this.ensureWorker();
       w.postMessage({ digits });
     }
@@ -195,26 +238,7 @@ class WhyNotApp {
 
   updateAxesFormulaText() {
     const box = document.getElementById("axesFormulaBox");
-    if (!box) return;
-    if (this.planetarium.unflattenTarget < 0.25) {
-      box.textContent = "Recta 1D Real: X = valor exacto proporcional del número (sin escala logarítmica oculta), Y = 0, Z = 0.";
-      return;
-    }
-    if (this.planetarium.topologyTarget > 1.5) {
-      box.textContent = "22 Columnas Verticales (Sin Base): X = 22 posiciones א..ת (ד, ו y ח vacíos eternos) · Y = Piso mínimo de letras L = ⌊N/400⌋ + w(r) · Z = Forma Mínima I..IV.";
-      return;
-    }
-    if (this.planetarium.topologyTarget > 0.5) {
-      box.textContent = "9 Hojas Reales: Ángulo = columna exacta 1..9 (cero ancho artificial; 3, 6 y 9 vacíos) · Radio = ∛valor · Altura = hermandad/magnitud real.";
-      return;
-    }
-    if (this.activeDigits <= 3) {
-      box.textContent = "Cubo Real 10×10×10: X = Unidades (0..9, solo se encienden 1,3,7,9) · Y = Decenas (0..9) · Z = Centenas (0..9).";
-    } else if (this.activeDigits <= 6) {
-      box.textContent = "Espacio Real 4–6 cifras: X = Unidades (0..999) · Z = Miles ׳ (0..999) · Y = Cantidad exacta de primos hermanos por permutación.";
-    } else {
-      box.textContent = "Cubo Real de las 3 Vueltas (7–9 cifras): X = Unidades (0..999) · Z = Miles ׳ (0..999) · Y = Millones ״ (0..999).";
-    }
+    if (box) box.textContent = axisLabel(this.planetarium,this.activeDigits);
   }
 
   bindUI() {
@@ -244,7 +268,7 @@ class WhyNotApp {
       this.planetarium.setTimePlaying(this.timePlaying);
       btnPlayTime.classList.toggle("is-on", this.timePlaying);
       btnPlayTime.setAttribute("aria-pressed", String(this.timePlaying));
-      btnPlayTime.textContent = this.timePlaying ? "▶ Tiempo Vivo" : "⏸ Tiempo Pausado";
+      this.renderTimeControl();
     });
 
     const btnAudio = document.getElementById("btnAudio");
@@ -377,7 +401,7 @@ class WhyNotApp {
     const list = document.getElementById("featuredList");
     list.innerHTML = "";
     const wrapHeb = (txt) => txt.replace(/([\u0590-\u05FF׳״]+)/g, '<bdi dir="rtl">$1</bdi>');
-    for (const feat of this.discoveries.featured) {
+    for (const feat of this.displayCatalog.featured) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "feat-card";
@@ -387,7 +411,8 @@ class WhyNotApp {
         <span class="feat-title">${wrapHeb(feat.title)}</span>
         <span class="feat-sub">${wrapHeb(feat.subtitle)}</span>
       `;
-      btn.addEventListener("click", () => this.selectFeaturedConstellation(feat));
+      btn.classList.toggle("is-active",feat.id===this.visibleFeatureId);
+      btn.addEventListener("click", () => this.selectFeaturedConstellation(this.discoveries.featured.find(item=>item.id===feat.id)));
       list.appendChild(btn);
     }
   }
@@ -425,7 +450,7 @@ class WhyNotApp {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "heb-key";
-      btn.title = `${k.name} = ${k.val}`;
+      btn.title = `${letterName(k.name)} = ${k.val}`;
       btn.innerHTML = `<strong>${k.char}</strong><small>${k.val}</small>`;
       btn.addEventListener("click", () => {
         if (/^[\d.,\s]+$/.test(input.value.trim())) input.value = "";
@@ -438,7 +463,7 @@ class WhyNotApp {
     const gershayimBtn = document.createElement("button");
     gershayimBtn.type = "button";
     gershayimBtn.className = "heb-key";
-    gershayimBtn.title = "Guershayim de millones (×1.000.000)";
+    gershayimBtn.title = pick("Guershayim de millones (×1.000.000)","Gershayim for millions (×1,000,000)");
     gershayimBtn.innerHTML = `<strong>״</strong><small>×1M</small>`;
     gershayimBtn.addEventListener("click", () => {
       input.value += "״";
@@ -449,7 +474,7 @@ class WhyNotApp {
     const gereshBtn = document.createElement("button");
     gereshBtn.type = "button";
     gereshBtn.className = "heb-key";
-    gereshBtn.title = "Gueresh de miles (×1.000)";
+    gereshBtn.title = pick("Gueresh de miles (×1.000)","Geresh for thousands (×1,000)");
     gereshBtn.innerHTML = `<strong>׳</strong><small>×1000</small>`;
     gereshBtn.addEventListener("click", () => {
       input.value += "׳";
@@ -460,8 +485,8 @@ class WhyNotApp {
     const clearBtn = document.createElement("button");
     clearBtn.type = "button";
     clearBtn.className = "heb-key";
-    clearBtn.title = "Borrar";
-    clearBtn.innerHTML = `<strong>⌫</strong><small>borrar</small>`;
+    clearBtn.title = pick("Borrar","Clear");
+    clearBtn.innerHTML = `<strong>⌫</strong><small>${clearBtn.title}</small>`;
     clearBtn.addEventListener("click", () => {
       input.value = "";
       input.focus();
@@ -495,7 +520,7 @@ class WhyNotApp {
     const bn = toExactBigInt(n);
     const nFmt = formatExactInt(bn);
     const info = this.db.inspectNumber(n);
-    const lexEntries = this.discoveries.lexicon[bn.toString()] || [];
+
 
     if (focus3D) {
       const seenKeys = new Set();
@@ -534,23 +559,38 @@ class WhyNotApp {
     this.seqCursor = Math.max(0, this.activeSequence.findIndex((x) => toExactBigInt(x.number) === bn));
     this.tzerufCursor = 0;
 
+    this.inspection = {bn,info,hebrewTyped,customInsight,explicitFeat};
+    this.renderInspector();
+    this.updateTimelineReadout(false);
+    this.onSceneChange?.();
+  }
+
+  renderInspector() {
+    if(!this.inspection)return;
+    const {bn,info,hebrewTyped,explicitFeat}=this.inspection;
+    const nFmt=displayCount(bn);
+    const lexEntries=this.displayCatalog.lexicon[bn.toString()] || [];
+    const feature=this.displayCatalog.featured.find(card=>card.id===explicitFeat?.id)
+      || (english() && explicitFeat?.en ? {...explicitFeat,...explicitFeat.en} : explicitFeat);
+    const customInsight=feature?.insight || (this.inspection.customInsight && pick(this.inspection.customInsight,
+      "Every coordinate (X, Y, Z) comes from a formula applied to the number itself."));
     const container = document.getElementById("inspectorBody");
     const statusBadge = info.isPrime
-      ? `<span class="status-pill prime">✦ PRIMO · Columna ${info.terminal}</span>`
-      : `<span class="status-pill composite">◇ COMPUESTO · ${info.factors.map((f) => formatExactInt(f)).join(" × ")}</span>`;
+      ? `<span class="status-pill prime">${pick('✦ PRIMO · Columna','✦ PRIME · Column')} ${info.terminal}</span>`
+      : `<span class="status-pill composite">${pick('◇ COMPUESTO','◇ COMPOSITE')} · ${info.factors.map((f) => grouped(formatExactInt(f))).join(" × ")}</span>`;
 
     const sofitNote = info.gematria !== info.gematriaSofit
-      ? `Matriz 27 letras (Sofit): <strong dir="rtl">${info.gematriaSofit}</strong>`
-      : `Letras base: <strong dir="rtl">${info.hebrewLetters}</strong>`;
+      ? `${pick('Matriz 27 letras (Sofit):','27 letters (Sofit)')} <strong dir="rtl">${info.gematriaSofit}</strong>`
+      : `${pick('Letras base:','Base letters')} <strong dir="rtl">${info.hebrewLetters}</strong>`;
 
     const sibCountLabel = info.siblingsTruncated
-      ? `${info.digitSiblings.length}+ hallados`
-      : `${info.digitSiblings.length} ${info.digitSiblings.length === 1 && info.isPrime ? "(Solitario)" : "en familia"}`;
+      ? `${info.digitSiblings.length}+ ${pick('hallados','found')}`
+      : `${info.digitSiblings.length} ${info.digitSiblings.length === 1 && info.isPrime ? pick("(Solitario)","(solitary)") : pick("en familia","in this family")}`;
 
     const num9 = bn <= 999999999n ? Number(bn) : null;
     const blocksDisplay = num9 !== null
       ? `${Math.floor(num9 / 1000000)} · ${Math.floor(num9 / 1000) % 1000} · ${num9 % 1000}`
-      : nFmt.replace(/\./g, " · ");
+      : nFmt.replace(/[.,]/g, " · ");
 
     let html = `
       <div class="insp-hero">
@@ -566,15 +606,15 @@ class WhyNotApp {
 
       <div class="insp-meta-row">
         <div class="meta-box">
-          <span>Columna (1..9)</span>
-          <strong>Casillero ${info.misparKatan}</strong>
+          <span>${pick('Columna (1..9)','Column (1–9)')}</span>
+          <strong>${pick('Casillero','Position')} ${info.misparKatan}</strong>
         </div>
         <div class="meta-box">
-          <span>Hermanos Primos</span>
+          <span>${pick('Hermanos Primos','Prime permutations')}</span>
           <strong>${sibCountLabel}</strong>
         </div>
         <div class="meta-box">
-          <span>Bloques de Miles</span>
+          <span>${pick('Bloques de Miles','Thousands blocks')}</span>
           <strong>${blocksDisplay}</strong>
         </div>
       </div>
@@ -583,20 +623,20 @@ class WhyNotApp {
     if (info.minimal) {
       const m = info.minimal;
       const colsHtml = m.activeCols
-        .map((c) => c.isTav ? `<bdi dir="rtl">${c.char}</bdi>×${c.countFormatted}` : `<bdi dir="rtl">${c.char}</bdi>(${c.val})`)
+        .map((c) => c.isTav ? `<bdi dir="rtl">${c.char}</bdi>×${grouped(c.countFormatted)}` : `<bdi dir="rtl">${c.char}</bdi>(${c.val})`)
         .join(" + ");
       const altHtml = m.altMinimalForms
         ? (m.altMinimalForms.length === 1
-          ? ` · <strong>Combinación única</strong> en ${m.floorFormatted} letras`
-          : ` · ${m.altMinimalForms.length} formas mínimas: <strong dir="rtl">${m.altMinimalForms.join(" · ")}</strong>`)
+          ? ` · <strong>${pick('Combinación única','Only combination')}</strong> ${pick("en","in")} ${grouped(m.floorFormatted)} ${pick("letras","letters")}`
+          : ` · ${m.altMinimalForms.length} ${pick('formas mínimas:','shortest spellings')} <strong dir="rtl">${m.altMinimalForms.join(" · ")}</strong>`)
         : "";
       html += `
         <div class="min-gem-banner">
           <div class="min-gem-top">
-            <span><strong>Espacio Vertical 22L (Sin Base):</strong> Piso <code>L = ${m.floorFormatted}</code> · <strong>${m.shapeCode}</strong> (<code>${m.shapeFormula}</code>)</span>
-            <button type="button" class="link-btn" data-open-floor="${m.floorBig.toString()}">🏛 Ver Piso ${m.floorFormatted} →</button>
+            <span><strong>${pick('Espacio Vertical 22L (Sin Base):','22 letter columns ·')}</strong> ${pick("Piso","Floor")} <code>L = ${grouped(m.floorFormatted)}</code> · <strong>${pick(m.shapeCode,m.shapeCode.replace("Semilla","Seed").replace("Forma","Form").replace("Sin unidad","No units digit"))}</strong> (<code>${pick(m.shapeFormula,m.shapeFormula.replace("1 letra","1 letter").replace("compuesto","composite"))}</code>)</span>
+            <button type="button" class="link-btn" data-open-floor="${m.floorBig.toString()}">${pick('🏛 Ver Piso','🏛 View floor')} ${grouped(m.floorFormatted)} →</button>
           </div>
-          <div>Fichas activas en las 22 columnas: <strong dir="rtl">${m.hebCompact}</strong> [${colsHtml}]${altHtml}</div>
+          <div>${pick('Fichas activas en las 22 columnas:','Letters used across the 22 columns')} <strong dir="rtl">${grouped(m.hebCompact)}</strong> [${colsHtml}]${altHtml}</div>
         </div>
       `;
     }
@@ -606,11 +646,11 @@ class WhyNotApp {
       const lettersStr = t3.letters.map((l) => `${l.char} (${l.val})`).join(" + ");
       const hebOnly = t3.letters.map((l) => l.char).join(" ");
       const prefixLabel = toExactBigInt(t3.k) > 0n
-        ? `<strong>${t3.kFormatted} × <bdi dir="rtl">ת</bdi></strong> (${t3.prefixFormatted}) + `
+        ? `<strong>${grouped(t3.kFormatted)} × <bdi dir="rtl">ת</bdi></strong> (${grouped(t3.prefixFormatted)}) + `
         : `<strong>0 × <bdi dir="rtl">ת</bdi></strong> + `;
       html += `
         <div class="tav3-banner">
-          Escritura <code>k·ת + 3 letras</code>: ${prefixLabel}<strong dir="rtl">${hebOnly}</strong> [${lettersStr} = ${t3.suffixSum}]
+          ${pick('Escritura','Spelling')} <code dir="ltr">k·<bdi dir="rtl">ת</bdi> + 3 ${pick('letras','letters')}</code> · ${prefixLabel}<strong dir="rtl">${hebOnly}</strong> [${lettersStr} = ${t3.suffixSum}]
         </div>
       `;
     }
@@ -622,11 +662,11 @@ class WhyNotApp {
     if (!info.isPrime) {
       const uniqFactors = Array.from(new Set(info.factors.map((f) => toExactBigInt(f).toString())));
       const factorChips = uniqFactors
-        .map((fStr) => `<button type="button" class="sib-chip" data-jump="${fStr}"><span>${formatExactInt(fStr)}</span><span class="h" dir="rtl">${toGematria(fStr, false)}</span></button>`)
+        .map((fStr) => `<button type="button" class="sib-chip" data-jump="${fStr}"><span>${grouped(formatExactInt(fStr))}</span><span class="h" dir="rtl">${toGematria(fStr, false)}</span></button>`)
         .join("");
       html += `
         <div class="sub-block">
-          <h3>Factores Primos Exactos de ${nFmt}</h3>
+          <h3>${pick('Factores Primos Exactos de','Prime factors of')} ${nFmt}</h3>
           <div class="sibling-grid">${factorChips}</div>
         </div>
       `;
@@ -638,7 +678,7 @@ class WhyNotApp {
         .join("");
       html += `
         <div class="sub-block">
-          <h3>Resonancia en Guematría (valor ${nFmt})</h3>
+          <h3>${pick('Resonancia en Guematría (valor','Gematria matches (value')} ${nFmt})</h3>
           ${lexHtml}
         </div>
       `;
@@ -649,13 +689,13 @@ class WhyNotApp {
         .map((tz, idx) => {
           const hit = this.wordMap.get(tz);
           const cls = `tz-pill ${hit ? "has-meaning" : ""} ${idx === 0 ? "is-now" : ""}`;
-          const title = hit ? `${tz}: ${hit.meaning}` : `Permutación temporal #${idx + 1}`;
+          const title = hit ? `${tz}: ${hit.meaning}` : `${pick('Permutación temporal #','Permutation #')}${idx + 1}`;
           return `<span class="${cls}" data-tz-idx="${idx}" title="${title}">${tz}</span>`;
         })
         .join("");
       html += `
         <div class="sub-block">
-          <h3>Tzerufim · Giros internos en el Tiempo (mismo valor ${nFmt})</h3>
+          <h3>${pick('Tzerufim · Giros internos en el Tiempo (mismo valor','Tzerufim · Letter arrangements (same value')} ${nFmt})</h3>
           <div class="tzeruf-wheel" id="tzerufWheelBox">${tzHtml}</div>
         </div>
       `;
@@ -668,14 +708,14 @@ class WhyNotApp {
         const g = (bp < 1000000n && this.db.primeToIdx.has(Number(bp)))
           ? this.db.gematriaCache[this.db.primeToIdx.get(Number(bp))]
           : toGematria(bp, false);
-        return `<button type="button" class="sib-chip ${bp === bn ? "is-current" : ""}" data-jump="${bp.toString()}"><span>${formatExactInt(bp)}</span><span class="h" dir="rtl">${g}</span></button>`;
+        return `<button type="button" class="sib-chip ${bp === bn ? "is-current" : ""}" data-jump="${bp.toString()}"><span>${grouped(formatExactInt(bp))}</span><span class="h" dir="rtl">${g}</span></button>`;
       }).join("");
       const more = info.siblingsTruncated
-        ? `<small style="color:var(--text-muted)">Mostrando las primeras ${shown.length} permutaciones primas reales ordenadas</small>`
-        : (info.digitSiblings.length > 32 ? `<small style="color:var(--text-muted)">+${info.digitSiblings.length - 32} primos más en esta familia</small>` : "");
+        ? `<small style="color:var(--text-muted)">${pick('Mostrando las primeras','Showing the first')} ${shown.length} ${pick('permutaciones primas reales ordenadas','prime permutations in order')}</small>`
+        : (info.digitSiblings.length > 32 ? `<small style="color:var(--text-muted)">+${info.digitSiblings.length - 32} ${pick('primos más en esta familia','more primes in this family')}</small>` : "");
       html += `
         <div class="sub-block">
-          <h3>Hermanos Reales por Permutación (raíz ${info.digitKey})</h3>
+          <h3>${pick('Hermanos Reales por Permutación (raíz','Prime permutations (digit family')} ${info.digitKey})</h3>
           <div class="sibling-grid">${chips}</div>
           ${more}
         </div>
@@ -685,30 +725,30 @@ class WhyNotApp {
     if (info.hiddenBridges.length > 0) {
       const bChips = info.hiddenBridges.slice(0, 20).map((p) => {
         const g = this.db.gematriaCache[this.db.primeToIdx.get(p)];
-        return `<button type="button" class="sib-chip is-bridge" data-jump="${p}" title="Mismas letras hebreas exactas, cifras decimales distintas"><span>${formatExactInt(p)}</span><span class="h" dir="rtl">${g}</span></button>`;
+        return `<button type="button" class="sib-chip is-bridge" data-jump="${p}" title="${pick('Mismas letras hebreas exactas, cifras decimales distintas','Same Hebrew letters, different decimal digits')}"><span>${grouped(formatExactInt(p))}</span><span class="h" dir="rtl">${g}</span></button>`;
       }).join("");
       html += `
         <div class="sub-block">
-          <h3>⚡ Puentes Ocultos de Guematría (mismas letras ${info.hebrewLetters})</h3>
+          <h3>${pick('⚡ Puentes Ocultos de Guematría (mismas letras','⚡ Hidden gematria bridges (same letters')} ${info.hebrewLetters})</h3>
           <div class="sibling-grid">${bChips}</div>
         </div>
       `;
     }
 
-    const missingList = explicitFeat?.missing?.length ? explicitFeat.missing : info.compositeGaps.slice(0, 3);
+    const missingList = feature?.missing?.length ? feature.missing : info.compositeGaps.slice(0, 3);
     if (missingList.length > 0) {
       const gChips = missingList.map((m) => {
         const bm = toExactBigInt(m.number);
         return `
-        <button type="button" class="sib-chip is-gap" data-jump="${bm.toString()}" title="Compuesto: ${m.factors}">
-          <span>◇ ${formatExactInt(bm)}</span>
-          <small>(${m.factors})</small>
+        <button type="button" class="sib-chip is-gap" data-jump="${bm.toString()}" title="${pick('Compuesto:','Composite')} ${grouped(m.factors)}">
+          <span>◇ ${grouped(formatExactInt(bm))}</span>
+          <small>(${grouped(m.factors)})</small>
         </button>
       `;
       }).join("");
       html += `
         <div class="sub-block">
-          <h3>Vértices Rotos / Permutaciones Compuestas</h3>
+          <h3>${pick('Vértices Rotos / Permutaciones Compuestas','Missing vertices and composite permutations')}</h3>
           <div class="sibling-grid">${gChips}</div>
         </div>
       `;
@@ -741,12 +781,9 @@ class WhyNotApp {
       });
     });
 
-    document.getElementById("tlTitle").textContent = explicitFeat
-      ? explicitFeat.title
-      : `Constelación ${info.gematria} (${nFmt}) · ${this.activeSequence.length} estados`;
-
-    this.updateTimelineReadout(false);
-    this.onSceneChange?.();
+    document.getElementById("tlTitle").textContent = feature
+      ? feature.title
+      : `${pick('Constelación ','Constellation ')}${info.gematria} (${nFmt}) · ${this.activeSequence.length}${pick(' estados',' states')}`;
   }
 
   stepPermutation(delta, playSound = false) {
@@ -776,8 +813,8 @@ class WhyNotApp {
       const tzText = this.activeTzerufim.length > 1 && this.activeSequence.length === 1
         ? this.activeTzerufim[this.tzerufCursor]
         : curNode.gematria;
-      const tag = curNode.isPrime ? (curNode.isBridge ? "⚡ Puente ת" : "✦ Primo") : "◇ Hueco";
-      const curFmt = curNode.formatted || formatExactInt(curNode.number);
+      const tag = curNode.isPrime ? (curNode.isBridge ? pick("⚡ Puente ת","⚡ Bridge ת") : pick("✦ Primo","✦ Prime")) : pick("◇ Hueco","◇ Gap");
+      const curFmt = displayCount(toExactBigInt(curNode.number));
       readout.innerHTML = `<bdi dir="rtl">${tzText}</bdi> · <span>${curFmt}</span> <small>(${tag})</small>`;
 
       if (triggerAudio && this.audio.enabled) {
@@ -1147,6 +1184,10 @@ class WhyNotApp {
         if (this.guidedActive) document.getElementById("btnExitGuide").click();
         const customFeat = {
           id: `twelve_case_${c.caseNum}`,
+          en: {
+            title: `12 primes · Case ${c.caseNum} (${c.k.toLocaleString("en-US")} × ת + ${c.familyLetters})`,
+            insight: `Case ${c.caseNum} of seven found up to 20 trillion tavs. Start at 400k = ${c.prefix400.toLocaleString("en-US")} and use ${c.bases.map(b=>b.letter+"="+b.val).join(", ")}. All 12 numbers were verified by trial division.`
+          },
           title: `12 Primos · Caso ${c.caseNum} (${c.k.toLocaleString("es-ES")} × ת + ${c.familyLetters})`,
           layout: "quartet_grid",
           prefix400: c.prefix400,
@@ -1368,7 +1409,7 @@ class WhyNotApp {
         : "";
       summaryEl.innerHTML =
         `<strong>Piso Vertical L = ${data.floorFormatted}</strong> · Rango sin base: <code>[${data.minIntFormatted} .. ${data.maxIntFormatted}]</code> · ` +
-        `<strong>${data.totalIntegers}</strong> enteros (<strong>${data.candidateSlots}</strong> candidatos coprimos con 10) → ` +
+        `<strong>${data.totalIntegers}</strong> enteros (<strong>${data.candidateSlots}</strong> ${data.floorBig === 1n ? 'candidatos, incluidos 2 y 5' : 'candidatos coprimos con 10'}) → ` +
         `<strong>${data.primes.length} números primos verificados</strong>${quartetBadge}`;
 
       // Render 22 horizontal columns (א=1 .. ת=400)
@@ -1491,6 +1532,10 @@ class WhyNotApp {
       if (this.guidedActive) document.getElementById("btnExitGuide")?.click();
       const customFeat = {
         id: `vertical_floor_${d.floorBig.toString()}`,
+        en: {
+          title: `Floor L = ${d.floorBig.toLocaleString("en-US")} (${d.primes.length} primes · 22 letter columns)`,
+          insight: `Each number on this floor needs at least ${d.floorBig.toLocaleString("en-US")} letters. The ${d.primes.length} primes span four forms, I (${d.byShape[1]}), II (${d.byShape[2]}), III (${d.byShape[3]}) and IV (${d.byShape[4]}). Columns ד (4), ו (6) and ח (8) stay empty.`
+        },
         title: `Piso Vertical L = ${d.floorFormatted} (${d.primes.length} primos · 22 Columnas Sin Base)`,
         layout: "vertical_22_floor",
         useMinimalLabels: true,
@@ -1516,9 +1561,16 @@ class WhyNotApp {
   initGuidedTour() {
     const steps = [
       {
-        title: "Paso 1 de 6 · La Recta Numérica Real (sin comprimir ni trucar)",
-        text: "Aquí están los primos sobre la recta 1D con escala lineal 100% real (la distancia entre 0 y 50.000 mide exactamente lo mismo que entre 50.000 y 100.000; cero logaritmo oculto). Pulsa «Desaplanar al Cubo Real» para abrir sus coordenadas verdaderas.",
-        nextLabel: "Desaplanar al Cubo Real →",
+        es: {
+          title: "La recta numérica",
+          text: "Cada punto es un primo. En esta recta, ir de 0 a 50.000 ocupa el mismo espacio que ir de 50.000 a 100.000. ¿Qué vas a ver si separás los números en bloques de cifras?",
+          nextLabel: "Desaplanar al Cubo Real →"
+        },
+        en: {
+          title: "The number line",
+          text: "Each dot is a prime. The distance from 0 to 50,000 equals the distance from 50,000 to 100,000. What might you see if you split the same numbers into groups of digits?",
+          nextLabel: "Unfold into a cube →"
+        },
         enter: () => {
           this.planetarium.resetCameraOverview();
           this.setUnflattenUI(0.0);
@@ -1526,9 +1578,16 @@ class WhyNotApp {
         }
       },
       {
-        title: "Paso 2 de 6 · El Espacio Real del Número (cero esfera inventada)",
-        text: "Eliminamos la esfera artificial. Ahora cada punto está clavado en su coordenada exacta: Eje X = bloque Unidades (0..999), Eje Z = bloque Miles ׳ (0..999), y Eje Y (altura) = cuántos primos hermanos reales tiene al permutarse (los solitarios rojos quedan todos abajo en el piso). Y si activas 7, 8 o 9 cifras, el Eje Y pasa a ser el bloque Millones ״ (0..999), armando el cubo real de las 3 vueltas de Guematría.",
-        nextLabel: "Ver las 9 Hojas sin cuadrados falsos →",
+        es: {
+          title: "Las cifras dan coordenadas",
+          text: "En la vista de 4 a 6 cifras, las últimas tres ubican el punto en el eje X y los miles en Z. La altura indica cuántos primos se forman al reordenar las cifras. ¿Qué tienen en común los puntos más bajos?",
+          nextLabel: "Ver las 9 hojas →"
+        },
+        en: {
+          title: "Digits become coordinates",
+          text: "In the 4–6 digit view, the last three digits place a dot on the X axis and the thousands place it on Z. Height counts how many primes you can make by rearranging the digits. What do the lowest dots have in common?",
+          nextLabel: "See all 9 sheets →"
+        },
         enter: () => {
           this.planetarium.resetCameraOverview();
           this.setUnflattenUI(1.0);
@@ -1536,9 +1595,16 @@ class WhyNotApp {
         }
       },
       {
-        title: "Paso 3 de 6 · Las 9 Hojas Finas del Alef-Bet (cero cuadrados falsos)",
-        text: "Sacamos todo el desparramo artificial: ahora cada primo cae clavado exactamente en el ángulo de su casillero del 1 al 9. Por eso ves 6 hojas finas como cuchillas de luz (1, 2, 4, 5, 7 y 8) y 3 vacíos totales en 3, 6 y 9. La distancia al centro es la raíz cúbica del número y la altura mide cuántos primos hermanos tiene.",
-        nextLabel: "Ver el Cubo 2×2×2 y el Tiempo →",
+        es: {
+          title: "¿Por qué brillan seis hojas?",
+          text: "Sumá las cifras hasta llegar a una sola. Para 97, 9 + 7 = 16 y 1 + 6 = 7. Así llega a la hoja 7. Ningún primo mayor que 3 puede caer en las hojas 3, 6 o 9 porque sería múltiplo de 3.",
+          nextLabel: "Explorar el cubo 7/8 →"
+        },
+        en: {
+          title: "Why do six sheets light up?",
+          text: "Add the digits until one is left. For 97, 9 + 7 = 16 and 1 + 6 = 7. That puts 97 on sheet 7. No prime greater than 3 can land on sheets 3, 6 or 9 because it would be a multiple of 3.",
+          nextLabel: "Explore the 7/8 cube →"
+        },
         enter: () => {
           this.planetarium.resetCameraOverview();
           this.setUnflattenUI(1.0);
@@ -1546,9 +1612,16 @@ class WhyNotApp {
         }
       },
       {
-        title: "Paso 4 de 6 · El Cubo Real 7/8 y el Tiempo permutando",
-        text: "3 parejas de letras hebreas ({ק,ן}, {י,ל}, {א,ג}) intercambiándose de lado forman de verdad las 8 esquinas de un cubo 2×2×2. 7 esquinas son primos y 1 sola falla (cajita roja 713.131 = 47 × 15.173, donde 47 = אולי, «tal vez»). Activa el sonido abajo para oír cómo salta el Tiempo.",
-        nextLabel: "Subir hasta las 9 Cifras (50,8M) →",
+        es: {
+          title: "Siete esquinas primas",
+          text: "Intercambiar tres pares de letras hebreas da ocho esquinas. Buscá la roja. Es la única compuesta, 713.131 = 47 × 15.173. Activá los tonos para oír los saltos entre primos.",
+          nextLabel: "Explorar hasta 9 cifras →"
+        },
+        en: {
+          title: "Seven prime corners",
+          text: "Swapping three pairs of Hebrew letters gives eight corners. Find the red one. It is the only composite number, 713,131 = 47 × 15,173. Turn on tones to hear the jumps between primes.",
+          nextLabel: "Explore up to 9 digits →"
+        },
         enter: () => {
           this.setTopologyUI(0);
           const cubeFeat = this.discoveries.featured.find((f) => f.id === "broken_cube_47");
@@ -1556,9 +1629,16 @@ class WhyNotApp {
         }
       },
       {
-        title: "Paso 5 de 6 · Las 9 Cifras en Disco (50.847.534 primos) y Puentes de Guematría",
-        text: "Ya están guardados en disco los 50.847.534 primos hasta 999.999.999 (3 vueltas enteras CDU״CDU׳CDU). Puedes cargar el cubo completo de 9 cifras con el botón de abajo, o pasar al Paso 6 para ver los nuevos récords de 12 y 16 primos simultáneos.",
-        nextLabel: "Ver 12 y 16 Primos Simultáneos →",
+        es: {
+          title: "Doce primos conectados por letras",
+          text: "Compará 347.969 y 547.769. Sus cifras son distintas y se escriben con las mismas ocho letras hebreas. ¿Encontrás otro par? También podés explorar los 50.847.534 primos menores que mil millones.",
+          nextLabel: "Ver cuatro cuartetos de primos →"
+        },
+        en: {
+          title: "Twelve primes linked by letters",
+          text: "Compare 347,969 and 547,769. Their digits differ, yet both use the same eight Hebrew letters. Can you spot another pair? You can also explore the 50,847,534 primes below one billion.",
+          nextLabel: "See four prime quartets →"
+        },
         has9DLoader: true,
         enter: () => {
           this.setTopologyUI(0);
@@ -1567,9 +1647,16 @@ class WhyNotApp {
         }
       },
       {
-        title: "Paso 6 de 6 · 16 Primos Simultáneos (k·ת + 3 Letras), 12 Primos y Teseracto 4D",
-        text: "Con 3.215.009.637.779 letras ת seguidas de 3 letras ({20, 140, 260, 470} + {א,ג,ז,ט}) aparecen 16 primos simultáneos en 4 cuartetos completos; además demostramos que todo primo > 401 se escribe con k letras ת + 3 letras. Explóralos aquí en 3D o abre el informe interactivo completo.",
-        nextLabel: "🎛 Abrir Modo Avanzado",
+        es: {
+          title: "Dieciséis primos en cuatro filas",
+          text: "Cada fila termina en 1, 3, 7 y 9. Los dieciséis primos comparten 3.215.009.637.779 letras tav (ת) y se completan con tres letras más. ¿Qué cambia entre una fila y la siguiente? Comparalos con las 16 esquinas del teseracto.",
+          nextLabel: "🎛 Abrir Modo Avanzado"
+        },
+        en: {
+          title: "Sixteen primes in four rows",
+          text: "Each row has numbers ending in 1, 3, 7 and 9. All sixteen primes start with 3,215,009,637,779 copies of the letter tav (ת) and add three more letters. What changes from row to row? Compare them with the 16 corners of a tesseract.",
+          nextLabel: "🎛 Open advanced mode"
+        },
         hasResearchShortcuts: true,
         enter: () => {
           this.setTopologyUI(0);
@@ -1588,6 +1675,105 @@ class WhyNotApp {
     const btnExit = document.getElementById("btnExitGuide");
     const btnSound = document.getElementById("btnGuideSound");
     const dotsBox = document.getElementById("guidedDots");
+    const extra = document.getElementById("guidedExtra");
+    const stepTitle = document.getElementById("guidedTitle");
+    const stepText = document.getElementById("guidedText");
+    const synth = window.speechSynthesis;
+    const listen = document.createElement("button");
+    listen.type = "button";
+    listen.id = "btnGuideListen";
+    listen.className = "btn-ghost";
+    btnSound.before(listen);
+    let reading;
+    const language = () => /^en(?:-|$)/i.test(document.documentElement.lang) ? "en" : "es";
+    const localVoice = () => typeof window.SpeechSynthesisUtterance === "function"
+      && synth?.getVoices().find(v => v.localService && v.lang.toLowerCase().startsWith(language()));
+    const updateListen = () => {
+      listen.hidden = !localVoice();
+      listen.setAttribute("aria-pressed", String(!!reading));
+      listen.textContent = language() === "en"
+        ? (reading ? "Stop reading" : "Listen")
+        : (reading ? "Detener lectura" : "Escuchar");
+    };
+    const stopReading = () => {
+      if (!reading) return;
+      reading = null;
+      synth.cancel();
+      updateListen();
+    };
+    listen.addEventListener("click", () => {
+      if (reading) return stopReading();
+      const voice = localVoice();
+      if (!voice) return updateListen();
+      const text = stepTitle.textContent + ". " + stepText.textContent;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = voice.lang;
+      utterance.voice = voice;
+      utterance.onend = utterance.onerror = () => {
+        if (reading !== utterance) return;
+        reading = null;
+        updateListen();
+      };
+      synth.cancel();
+      reading = utterance;
+      updateListen();
+      synth.speak(utterance);
+    });
+    synth?.addEventListener?.("voiceschanged", updateListen);
+    window.addEventListener("whynot:assistant-open", stopReading);
+    window.addEventListener("whynot:assistant-speak", stopReading);
+    window.addEventListener("pagehide", stopReading);
+
+    const updateSound = () => {
+      const on = this.audio.enabled;
+      btnSound.textContent = language() === "en"
+        ? (on ? "🔊 Tones on" : "🔇 Turn on tones")
+        : (on ? "🔊 Tonos activos" : "🔇 Activar tonos");
+      btnSound.classList.toggle("is-on", on);
+      btnSound.setAttribute("aria-pressed", String(on));
+    };
+    // Translate in place so a language change keeps the selected vertex, camera,
+    // step and any unfinished search, without calling the step's enter() again.
+    const translateStep = () => {
+      const lang = language();
+      const en = lang === "en";
+      const st = steps[this.guidedIdx][lang];
+      const prefix = en ? "Step" : "Paso";
+      btnToggle.textContent = en
+        ? (this.guidedActive ? "🧭 Tour on" : "🧭 Guided tour")
+        : (this.guidedActive ? "🧭 Guía Activa" : "🧭 Guía Paso a Paso");
+      btnToggle.title = en ? "Switch between the guided tour and all controls" : "Alternar entre el recorrido guiado y todos los controles";
+      btnToggle.setAttribute("aria-pressed", String(this.guidedActive));
+      btnExit.title = en ? "Open all panels, filters and the Hebrew keyboard" : "Abrir todos los paneles, filtros y el teclado hebreo";
+      btnExit.textContent = en ? "🎛 Advanced mode" : "🎛 Modo Avanzado";
+      btnPrev.textContent = en ? "← Previous" : "← Anterior";
+      btnNext.textContent = st.nextLabel;
+      card.querySelector(".guided-mouse-tip").textContent = en
+        ? "Drag to rotate · Pinch or scroll to zoom · Tap a dot to see its number"
+        : "Arrastrá para girar · Usá dos dedos o la rueda para el zoom · Tocá un punto para ver su número";
+      [...dotsBox.children].forEach((node, i) => {
+        node.textContent = `${prefix} ${i + 1}`;
+        node.setAttribute("aria-label", `${prefix} ${i + 1} · ${steps[i][lang].title}`);
+      });
+      stepTitle.textContent = `${prefix} ${this.guidedIdx + 1} ${en ? "of" : "de"} ${steps.length} · ${st.title}`;
+      stepText.textContent = st.text;
+      if (steps[this.guidedIdx].has9DLoader) {
+        extra.querySelector("#btnLoad9DNow").textContent = en ? "📦 Load the 9-digit cube" : "📦 Cargar cubo de 9 cifras";
+        const input = extra.querySelector("#guidedSearchInput");
+        input.placeholder = en ? "Up to 9 digits, e.g. 101001001" : "Hasta 9 cifras, ej. 101001001";
+        input.setAttribute("aria-label", en ? "Search by number or Hebrew letters" : "Buscar por número o letras hebreas");
+        extra.querySelector("#guidedSearchBtn").textContent = en ? "Explore" : "Explorar";
+      } else if (steps[this.guidedIdx].hasResearchShortcuts) {
+        extra.querySelectorAll("[data-g-feat]").forEach(b => { b.textContent = b.dataset[lang]; });
+        extra.querySelector("#btnGuidedOpenResearch").textContent = en ? "🔬 All discoveries" : "🔬 Ver todos los hallazgos";
+      }
+      updateSound();
+      updateListen();
+    };
+    new MutationObserver(() => {
+      stopReading();
+      translateStep();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
     const setGuidedMode = (on) => {
       this.guidedActive = on;
@@ -1595,11 +1781,15 @@ class WhyNotApp {
       if (on) card.removeAttribute("hidden");
       else card.setAttribute("hidden", "");
       btnToggle.classList.toggle("is-on", on);
-      btnToggle.textContent = on ? "🧭 Guía Activa" : "🧭 Guía Paso a Paso";
       if (on) renderStep(this.guidedIdx);
+      else {
+        stopReading();
+        translateStep();
+      }
     };
 
     const renderStep = (idx) => {
+      stopReading();
       this.guidedIdx = Math.max(0, Math.min(steps.length - 1, idx));
       const st = steps[this.guidedIdx];
 
@@ -1608,23 +1798,19 @@ class WhyNotApp {
         const p = document.createElement("button");
         p.type = "button";
         p.className = `g-step-pill ${i === this.guidedIdx ? "is-current" : ""}`;
-        p.textContent = `Paso ${i + 1}`;
+        if (i === this.guidedIdx) p.setAttribute("aria-current", "step");
         p.addEventListener("click", () => renderStep(i));
         dotsBox.appendChild(p);
       });
 
-      document.getElementById("guidedTitle").textContent = st.title;
-      document.getElementById("guidedText").textContent = st.text;
       btnPrev.disabled = this.guidedIdx === 0;
-      btnNext.textContent = st.nextLabel;
 
-      const extra = document.getElementById("guidedExtra");
       extra.innerHTML = "";
       if (st.has9DLoader) {
         extra.innerHTML = `
-          <button type="button" id="btnLoad9DNow" class="btn-go" style="padding:0.52rem 0.9rem">📦 Cargar Cubo Real de 9 Cifras (50.847.534 primos)</button>
-          <input type="text" id="guidedSearchInput" placeholder="O busca hasta 9 cifras (ej: 101001001, קא״א׳א)">
-          <button type="button" id="guidedSearchBtn" class="btn-ghost">Explorar</button>
+          <button type="button" id="btnLoad9DNow" class="btn-go" style="padding:0.52rem 0.9rem"></button>
+          <input type="text" id="guidedSearchInput">
+          <button type="button" id="guidedSearchBtn" class="btn-ghost"></button>
         `;
         document.getElementById("btnLoad9DNow").addEventListener("click", () => {
           this.planetarium.resetCameraOverview();
@@ -1646,11 +1832,11 @@ class WhyNotApp {
         });
       } else if (st.hasResearchShortcuts) {
         extra.innerHTML = `
-          <button type="button" class="btn-go" data-g-feat="penteract_5d_26_32" style="padding:0.46rem 0.72rem">Penteracto 5D (26/32)</button>
-          <button type="button" class="btn-ghost" data-g-feat="hypercube_4d_uniform12_123831797179">Teseracto 4D 12c (16/16)</button>
-          <button type="button" class="btn-ghost" data-g-feat="tesseract_k1_pure_570">Teseracto Puro k=1</button>
-          <button type="button" class="btn-ghost" data-g-feat="sixteen_primes_3letters">16 Primos (4 Cuartetos)</button>
-          <button type="button" class="btn-accent-outline" id="btnGuidedOpenResearch">🔬 Ver Todos los Hallazgos</button>
+          <button type="button" class="btn-go" data-g-feat="penteract_5d_26_32" style="padding:0.46rem 0.72rem" data-es="Penteracto 5D (26/32)" data-en="5D penteract (26/32)"></button>
+          <button type="button" class="btn-ghost" data-g-feat="hypercube_4d_uniform12_123831797179" data-es="Teseracto 4D de 12 cifras (16/16)" data-en="12-digit tesseract (16/16)"></button>
+          <button type="button" class="btn-ghost" data-g-feat="tesseract_k1_pure_570" data-es="Teseracto puro k=1" data-en="Pure tesseract k=1"></button>
+          <button type="button" class="btn-ghost" data-g-feat="sixteen_primes_3letters" data-es="16 primos (4 cuartetos)" data-en="16 primes (4 quartets)"></button>
+          <button type="button" class="btn-accent-outline" id="btnGuidedOpenResearch"></button>
         `;
         extra.querySelectorAll("[data-g-feat]").forEach((b) => {
           b.addEventListener("click", () => {
@@ -1663,6 +1849,8 @@ class WhyNotApp {
         });
       }
 
+      translateStep();
+      card.scrollTop = 0;
       st.enter();
       this.onSceneChange?.();
     };
@@ -1678,11 +1866,9 @@ class WhyNotApp {
       }
     });
 
-    btnSound.addEventListener("click", () => {
-      document.getElementById("btnAudio").click();
-      btnSound.textContent = this.audio.enabled ? "🔊 Sonido Activado" : "🔇 Activar Sonido";
-      btnSound.classList.toggle("is-on", this.audio.enabled);
-    });
+    const audioControl = document.getElementById("btnAudio");
+    audioControl.addEventListener("click", updateSound);
+    btnSound.addEventListener("click", () => audioControl.click());
 
     renderStep(0);
   }
@@ -1692,8 +1878,7 @@ class WhyNotApp {
     const pct = Math.round(val01 * 100);
     document.getElementById("sliderUnflatten").value = String(pct);
     document.getElementById("unflattenPct").textContent = `${pct}%`;
-    document.getElementById("btnToggleUnflatten").textContent =
-      pct < 50 ? "✦ Desaplanar la Recta" : "― Aplanar a Recta 1D";
+    this.renderUnflattenLabel();
     this.updateAxesFormulaText();
     this.onTimelineChange?.();
   }
@@ -1711,5 +1896,5 @@ class WhyNotApp {
 const app = new WhyNotApp();
 export const ready = app.start().then(() => app).catch((err) => {
   console.error("Error iniciando whyNot:", err);
-  document.getElementById("statusCounter").textContent = `Error al cargar: ${err.message}`;
+  document.getElementById("statusCounter").textContent = pick(`Error al cargar: ${err.message}`,`Could not load the observatory. ${err.message}`);
 });

@@ -5,7 +5,7 @@ const LANGUAGE_KEY = "whynot.home.language";
 const COPY = {
   es: {
     panel: "Entender y preguntar",
-    language: "Idioma de la guía y del asistente",
+    language: "Idioma del observatorio y del asistente",
     choose: (count) => `Elegí entre ${count} constelaciones`,
     placeholder: "Elegí una figura",
     intro: "Cada constelación muestra una relación entre números. Elegí una para verla en el observatorio y saber en qué fijarte.",
@@ -30,7 +30,7 @@ const COPY = {
   },
   en: {
     panel: "Explore & ask",
-    language: "Guide and assistant language",
+    language: "Observatory and assistant language",
     choose: (count) => `Choose from ${count} constellations`,
     placeholder: "Choose a figure",
     intro: "Each constellation shows a relationship between numbers. Choose one to see it in the observatory and learn what to look for.",
@@ -54,18 +54,6 @@ const COPY = {
     voiceError: "This device has no English voice available."
   }
 };
-
-function readLanguage() {
-  const requested = new URLSearchParams(location.search).get("lang");
-  if (requested === "es" || requested === "en") return requested;
-  try {
-    const saved = localStorage.getItem(LANGUAGE_KEY);
-    if (saved === "es" || saved === "en") return saved;
-  } catch {
-    // Browser storage can be disabled.
-  }
-  return /^en(?:-|$)/i.test(navigator.language) ? "en" : "es";
-}
 
 export function installObservatoryPanel(app) {
   const hud = document.getElementById("hudGrid");
@@ -193,8 +181,8 @@ export function installObservatoryPanel(app) {
     representationNote.hidden = !text;
   }
 
-  function requestRepresentation(view) {
-    window.dispatchEvent(new CustomEvent("whynot:representation", { detail: { view } }));
+  function requestRepresentation(view, translateOnly=false) {
+    window.dispatchEvent(new CustomEvent("whynot:representation", { detail: { view, translateOnly } }));
   }
 
   function renderScene() {
@@ -231,7 +219,7 @@ export function installObservatoryPanel(app) {
   function updateLanguage(nextLanguage) {
     if (language === nextLanguage) return;
     language = nextLanguage;
-    document.documentElement.lang = language;
+    if(document.documentElement.lang !== language)document.documentElement.lang = language;
     const copy = COPY[language];
     languageGroup.setAttribute("aria-label", copy.language);
     for (const button of languageButtons) {
@@ -248,7 +236,7 @@ export function installObservatoryPanel(app) {
     renderScene();
     if (guide) {
       renderRepresentation(activeRepresentation);
-      requestRepresentation(activeRepresentation);
+      requestRepresentation(activeRepresentation,true);
     }
   }
 
@@ -284,10 +272,8 @@ export function installObservatoryPanel(app) {
         // The current view can use the selected language without browser storage.
       }
       const url = new URL(location.href);
-      if (url.searchParams.has("lang")) {
-        url.searchParams.set("lang", language);
-        history.replaceState(history.state, "", url);
-      }
+      url.searchParams.set("lang", language);
+      history.replaceState(history.state, "", url);
     });
   }
   new MutationObserver(() => {
@@ -349,6 +335,6 @@ export function installObservatoryPanel(app) {
     setOpen(false);
     setFigureView(true);
   });
-  updateLanguage(readLanguage());
+  updateLanguage(document.documentElement.lang);
   syncScene();
 }

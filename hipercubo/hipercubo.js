@@ -88,7 +88,7 @@ function renderExplorer() {
 
   const obsLink = document.getElementById("btnInspectVertex3D");
   if (obsLink) {
-    obsLink.href = `${BASE_REL}?q=${nBig.toString()}`;
+    obsLink.href = `${BASE_REL}?q=${nBig.toString()}&lang=${IS_EN ? "en" : "es"}`;
   }
 
   for (const axis of ["A", "B", "C", "D"]) {

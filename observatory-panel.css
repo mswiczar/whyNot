@@ -408,9 +408,44 @@ body:has(.wn-assistant-launcher[data-assistant="resume"]:not([hidden])) .wn-obse
   }
 
   .wn-observatory-hud #guidedCard {
-    max-block-size: min(100%, 29vh);
-    max-block-size: min(100%, 29dvh);
+    max-block-size: min(100%, 44vh);
+    max-block-size: min(100%, 44dvh);
     padding: 0.62rem;
+    gap: .42rem;
+  }
+
+  .wn-observatory-hud .guided-dots {
+    inline-size: 100%;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: .2rem;
+  }
+
+  .wn-observatory-hud .g-step-pill {
+    padding: .33rem 0;
+    font-size: clamp(.62rem, 2.9vw, .76rem);
+  }
+
+  .wn-observatory-hud .guided-actions {
+    gap: .32rem;
+  }
+
+  .wn-observatory-hud .guided-actions > button {
+    min-block-size: 2.25rem;
+    padding: .38rem;
+    flex: 1 1 auto;
+    white-space: normal;
+  }
+
+  .wn-observatory-hud #btnGuidePrev { order: -2; }
+  .wn-observatory-hud #btnGuideNext { order: -1; flex-basis: 64%; }
+
+  .wn-observatory-hud .guided-text {
+    line-height: 1.38;
+  }
+
+  .wn-observatory-hud #guidedCard:has(.guided-extra:not(:empty)) {
+    max-block-size: min(100%, 52dvh);
   }
 
   .wn-observatory-hud .guided-dots,

@@ -68,6 +68,7 @@ async function run() {
       assert.match(await state(),/plano/);
       await click('[data-mh-lang=en]');
       assert.equal(await get('html').getAttribute('lang'),'en');
+      assert.match(await get('.mh-open').getAttribute('href'),/demo=1&lang=en/);
       await fits();
       await open();
       await get('.wn-assistant-research').waitFor();
@@ -199,6 +200,45 @@ async function run() {
     }
     console.log('Respuesta de IA simulada, límite temático, seis publicaciones y controles A');
     if(engine===chromium){
+      for (const width of [375,1440]) {
+        await page.setViewportSize({width,height:width===375?812:900});
+        await visit('./?demo=1&lang=en');
+        await fits();
+        assert.match(await get('#statusCounter').textContent(),/primes/);
+        assert.match(await get('#btnGuideNext').innerText(),/Unfold/);
+        const language=lang=>click('.wn-observatory-language [data-language='+lang+']');
+        for(let step=1;step<=6;step++){
+          assert.match(await get('#guidedTitle').innerText(),new RegExp('Step '+step+' of 6'));
+          assert.doesNotMatch(await get('#guidedCard').innerText(),/Anterior|Explorar|Escuchar|Avanzado|Desaplanar/);
+          if(step===1||step===4)await screen('demo-en-'+width+'-'+step);
+          if(step===5){
+            await get('#guidedSearchInput').fill('347969');
+            await language('es');
+            assert.match(await get('#guidedTitle').innerText(),/Paso 5 de 6/);
+            await language('en');
+            assert.equal(await get('#guidedSearchInput').inputValue(),'347969');
+          }
+          if(step<6)await click('#btnGuideNext');
+        }
+        await click('#btnExitGuide');
+        assert.match(await get('#tlTitle').textContent(),/prime|quartet/i);
+        assert.match(await get('.hud-right h2').textContent(),/Explore a number/);
+        assert.match(await get('.time-controls a').first().getAttribute('href'),/hipercubo\/en\/$/);
+        assert.match(await get('#towerModalTitle').textContent(),/50,847,534/);
+        assert.match(await get('#vertical22ModalTitle').textContent(),/22/);
+        assert.doesNotMatch(await get('#researchModalTitle').textContent(),/Investigaciones/);
+        if(width===1440){
+          await get('#oracleInput').fill('97');
+          await click('#oracleForm button');
+          assert.match(await get('#inspectorBody').innerText(),/Zman · time/);
+          await screen('explorer-en');
+          await click('#btnOpenTowerModal');
+          await get('#towerModal').waitFor();
+          await screen('tower-en');
+          await click('#towerModal .btn-close');
+        }
+      }
+      console.log('Demo completa en inglés, cambio de idioma, controles avanzados y oráculo');
       await page.setViewportSize({width:1440,height:900});
       for(const q of ['demo=1','q=97','feat=hypercube_4d_823251199','feat=penteract_5d_12d_25_32','feat=penteract_5d_26_32']){
         await page.goto(root+'?'+q);
@@ -236,6 +276,13 @@ async function run() {
       await page.setViewportSize({width:375,height:812});
       await get('.holo-label.is-broken').click({timeout:10000});
       assert.match(await get('.wn-observation').innerText(),/713\.131/);
+      await click('.wn-observatory-language [data-language=en]');
+      assert.match(await get('.wn-observation').innerText(),/713,131/);
+      assert.match(await get('.wn-observation-ask').innerText(),/Ask about this point/);
+      assert.match(await get('#inspectorBody').textContent(),/Prime factors of 713,131/);
+      await click('.wn-observatory-language [data-language=es]');
+      assert.match(await get('.wn-observation').innerText(),/713\.131/);
+      assert.match(await state(),/n=713131/);
       await screen('punto-elegido');
       remote=true;
       await click('.wn-observation-ask');

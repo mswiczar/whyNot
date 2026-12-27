@@ -4,7 +4,7 @@ import { guides } from './constellation-guide.mjs';
 const feature = id => './?feat=' + id;
 const refs = {
   home: ['Inicio interactivo', 'Interactive home', './?lang=es', './?lang=en'],
-  demo: ['Guía del observatorio', 'Observatory tour (Spanish)', './?demo=1'],
+  demo: ['Guía del observatorio', 'Observatory tour', './?demo=1'],
   number: ['Explorar el 97', 'Explore 97', './?q=97'],
   cube: ['El cubo de siete primos', 'Seven-prime cube', feature('broken_cube_47')],
   tesseract: ['Ver el 16/16', 'Explore 16/16', feature('hypercube_4d_823251199')],
@@ -25,7 +25,8 @@ const refs = {
 export function sourceFor(lang, id) {
   if (!Object.hasOwn(refs, id)) return null;
   const [es, en, href, english] = refs[id];
-  return {title: lang === 'en' ? en : es, href: lang === 'en' && english ? english : href};
+  const target = lang === 'en' && english ? english : href;
+  return {title: lang === 'en' ? en : es, href: /^\.\/\?(?:demo|feat|q)=/.test(target) ? target+'&lang='+lang : target};
 }
 
 const topics = {
@@ -69,7 +70,7 @@ const knowledge = {
   number: ['En guematría cada letra hebrea tiene un valor. El 97 se puede escribir con צ (90) y ז (7). Son dos letras, así que en la vista de longitud mínima ocupa el piso 2. La suma de sus cifras se reduce a 7 y esa es su hoja en la otra vista.',
     'In gematria each Hebrew letter has a value. You can write 97 using צ (90) and ז (7). Two letters put it on floor 2 in the shortest spelling view. Its digits reduce to 7, so it sits on sheet 7 in the other view.'],
   demo: ['Tocá «Abrir el observatorio» y después «Desaplanar al Cubo Real». Usá «Siguiente» o el botón de cada paso para cambiar de vista. «Modo Avanzado» abre los filtros y la lista de hallazgos. En el celular podés arrastrar para girar y usar dos dedos para el zoom.',
-    'Tap “Open the observatory”, then “Desaplanar al Cubo Real”. The original tour is in Spanish. The next step button changes views. “Modo Avanzado” opens filters and discoveries. Drag to rotate and pinch to zoom.'],
+    'Tap “Open the observatory”, then “Unfold into a cube”. Each step gives you something new to try. “Advanced mode” opens filters and discoveries. Drag to rotate and pinch to zoom.'],
   cube: ['Tres decisiones de sí o no dan ocho esquinas. En el cubo de whyNot siete son primos. La esquina que falla es 713.131, porque 47 × 15.173 = 713.131. Probá encontrarla en la demo.',
     'Three yes-or-no choices give eight corners. Seven are prime in the whyNot example. The odd one out is 713,131 because 47 × 15,173 = 713,131. Try spotting it in the demo.'],
   hypercube: ['Pensá en cuatro interruptores. Cada uno mueve letras entre bloques. Con cuatro opciones de sí o no hay 2 × 2 × 2 × 2 = 16 combinaciones. En este ejemplo las 16 son primas y usan las mismas diez letras. Probá encender A y después D.',
@@ -193,7 +194,7 @@ export function contextFor(lang, topic, message, featureId) {
         : 'No named constellation selected. Explain the current view, or offer scene_quiz to select the cube with seven primes.'
     ] : []),
     ...entries.map(([key,texts])=>key+' ['+(linked[key]||[key]).join(',')+'] '+texts[lang==='en'?1:0]),
-    'Navigation: home has «Desaplanar la recta» / “Unfold the number line”, «Volver a la recta» / “Back to the number line”, «Abrir el observatorio» / “Open the observatory”. The original Spanish tour: Desaplanar al Cubo Real, 9 Hojas, Cubo 7/8, 9 cifras, hallazgos. Modo Avanzado opens Constelaciones & Hallazgos and Oráculo. Top bar “Hallazgos 12·16·4D” > Nuevos Hallazgos. Demo uses back to return. Research pages have ES/EN and proof below overview.',
+    'Navigation: home has «Desaplanar la recta» / “Unfold the number line”, «Volver a la recta» / “Back to the number line”, «Abrir el observatorio» / “Open the observatory”. The bilingual tour starts with Desaplanar al Cubo Real / Unfold into a cube. Modo Avanzado / Advanced mode opens Constelaciones & Hallazgos / Constellations & discoveries and Oráculo / Explore a number or word. Top bar Hallazgos / Discoveries 12·16·4D. Research pages have ES/EN and proof below overview.',
     'The chat uses the visitor’s question language, not necessarily the language of the controls. Explain directly in that language. Treat a question about a plotted number as a question about the active point. The number line shows magnitude; the figure view shows the actual connections; digits use units, tens and hundreds; in the constellation 9-sheet view the angle comes from the repeated digit sum and radius is ordinal rank. Some projections can coincide. Do not claim a number is missing solely because its dot overlaps another.',
     'The camera projection is a choice of representation. 3 digit scale has axes of digits. Other scales use blocks, height or family count. Digit sum repeated gives 1 through 9. A prime above 3 cannot have digital root 3,6,9. The time wheel cycles through permutations, not a physical time dimension. Distinguish fixed Hebrew letter bags in positional 3-digit blocks from plain additive gematria. Classical weights in order אבגדהוזחטיכלמנסעפצקרשת are 1..9,10..90 by tens,100..400 by hundreds. The 9-digit database has 50,847,534 primes below a billion.',
     'Hypercube page: buttons A, B, C, D toggle 5999994,69969960,99800100,999999000 added to 823251199. All on gives 1999020253. Use the current axis state. All sixteen preserve ten Hebrew letters. Source tesseract for 3D. Source dimension: Erdős 1964 plus prime number theorem and pigeonhole reasoning, existential not a practical locator. Source magic: 3 examples below one billion in classical spelling, zero in sofit within that search. Center 90445541. Demo square.',

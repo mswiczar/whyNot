@@ -296,7 +296,7 @@ test('a built-in English question keeps its explanation if the remote filter dec
   assert.doesNotMatch(reply.answer,/Shall we try/);
 });
 
-test('a comparison recovers the selected guide in either language without allowing unrelated questions', async (t) => {
+test('a comparison uses the verified guide in either language without calling a provider', async (t) => {
   let calls=0;
   const url=await start(t,{
     env:{DEEPSEEK_API_KEY:'mock-key',DIGITALOCEAN_INFERENCE_KEY:'mock-jev-key'},
@@ -308,10 +308,22 @@ test('a comparison recovers the selected guide in either language without allowi
     const reply=await (await post(url,{...q,lang,message})).json();
     assert.equal(reply.local,true);
     assert.ok(reply.answer.includes(guides[q.featureId][lang].distinctive));
+    assert.match(reply.answer,/solo cuatro|Only four/);
   }
   const unrelated=await (await post(url,{...q,lang:'es',message:'¿Qué tienen en común estos números? Escribime una receta de pizza.'})).json();
   assert.ok(!unrelated.answer.includes(guides[q.featureId].es.distinctive));
-  assert.equal(calls,2);
+  assert.equal(calls,0);
+});
+
+test('a response with internal scene controls falls back to verified mathematics',async t=>{
+  const url=await start(t,{
+    env:{DEEPSEEK_API_KEY:'mock-key'},contextFor:realContextFor,
+    fetch:async()=>completion({answer:'Eight paths through the center. Tap scene_explain.',sources:['magic'],action:'scene_explain'}),
+  });
+  const reply=await (await post(url,{lang:'en',topic:'observatory',featureId:'magic_square_3x3_8letters',
+    message:'What am I looking at?',history:[]})).json();
+  assert.doesNotMatch(reply.answer,/scene_/);
+  assert.match(reply.answer,/Only four/);
 });
 
 test('selected constellation is validated and stays with DeepSeek, not the classifier', async (t) => {

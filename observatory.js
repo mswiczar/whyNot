@@ -1,6 +1,8 @@
-import { guides } from './constellation-guide.mjs';
+import { guides, asksForCommonProperty } from './constellation-guide.mjs';
 import { installObservatoryPanel } from './observatory-panel.js';
 import { installLabHelp } from './lab-help.js';
+import { installResearchLanguage } from './demo-research-en.js';
+import { englishFactors } from './demo-catalog-en.js';
 
 export let scene;
 const clean = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[¿?¡!.,;:]/g,' ').replace(/\s+/g,' ').trim();
@@ -13,6 +15,7 @@ const exampleIds = {
 };
 
 function requestedAction(message) {
+  if(asksForCommonProperty(message))return 'scene_explain';
   const s = clean(message);
   if(/^(?:no |do not |do not$)/.test(s))return null;
   if(/que tiene de (raro|distinto|especial)|llama la atencion|what.*(unusual|different|special|stand out)|what stands out|que tienen en comun/.test(s))return 'scene_distinct';
@@ -45,12 +48,6 @@ function requestedAction(message) {
 export function installObservatory(app) {
   const body=document.body;
   body.dataset.article='observatory';
-  let lang=new URLSearchParams(location.search).get('lang');
-  if (!['es','en'].includes(lang)) {
-    try { lang=localStorage.getItem('whynot.home.language'); } catch { /* usar navegador */ }
-    if (!['es','en'].includes(lang)) lang=/^en/i.test(navigator.language)?'en':'es';
-  }
-  document.documentElement.lang=lang;
   const catalog=app.discoveries.featured;
   const canvas=document.getElementById('cosmosCanvas');
   const hasRig=()=>app.planetarium.rigNodes.length>0;
@@ -121,9 +118,9 @@ export function installObservatory(app) {
     }[view()];
     return {title:label(language),meaning,look:t('Elegí una constelación o pedime que te muestre el cubo de siete primos.','Choose a constellation or ask to see the cube with seven primes.')};
   }
-  function showRepresentation(mode,language){
+  function showRepresentation(mode,language,translateOnly=false){
     if(!current()||!['digits','line','nine','figure'].includes(mode))return '';
-    app.planetarium.showRigView(mode);
+    if(!translateOnly)app.planetarium.showRigView(mode);
     const t=tr(language);
     const text={
       figure:t('Las conexiones muestran la regla de esta constelación.', 'Connections show this constellation’s rule.'),
@@ -133,7 +130,7 @@ export function installObservatory(app) {
     }[mode];
     timeline();
     window.dispatchEvent(new CustomEvent('whynot:representation-changed',{detail:{view:mode,text}}));
-    caption(mode==='figure'?'':text);
+    if(!translateOnly || (!box.hidden && box.dataset.picked!=='true'))caption(mode==='figure'?'':text);
     reframe();
     return text;
   }
@@ -143,7 +140,7 @@ export function installObservatory(app) {
     if(!n)return information(language).meaning;
     const num=BigInt(n.number).toLocaleString(language==='en'?'en-US':'es-AR');
     const kind=n.isPrime?t('primo','prime'):t('compuesto','composite');
-    const factor=n.factors?' · '+n.factors:'';
+    const factor=n.factors?' · '+(language==='en'?englishFactors(n.factors):n.factors):'';
     const digits=String(n.number).padStart(3,'0').slice(-3);
     const root=1+Number((BigInt(n.number)-1n)%9n);
     return num+' · '+kind+factor+'. '+n.gematria+' · '+t('Últimas cifras','Last digits')+' '+[...digits].join(' · ')+
@@ -190,6 +187,7 @@ export function installObservatory(app) {
   const askPoint=box.querySelector('.wn-observation-ask');
   dismiss.onclick=()=>{box.hidden=true;};
   function caption(detail='',picked=false){
+    box.dataset.picked=String(picked);
     const language=document.documentElement.lang;
     const t=tr(language);
     const info=information(language);
@@ -266,14 +264,19 @@ export function installObservatory(app) {
     window.dispatchEvent(new Event('whynot:point'));
     return true;
   };
-  window.addEventListener('whynot:representation',e=>showRepresentation(e.detail?.view,document.documentElement.lang));
+  window.addEventListener('whynot:representation',e=>showRepresentation(e.detail?.view,document.documentElement.lang,e.detail?.translateOnly));
   document.getElementById('btnPlayTime').addEventListener('click',timeline);
   window.addEventListener('whynot:select',e=>select(e.detail?.id));
   window.addEventListener('whynot:assistant-open',timeline);
   scene={run,information,requestedAction,current};
   sync();
   installObservatoryPanel(app);
+  new MutationObserver(()=>{
+    if(box.dataset.picked==='true' && !box.hidden)caption(pointRelation(document.documentElement.lang),true);
+    reframe();
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   installLabHelp(app);
+  installResearchLanguage(app);
   const resize=new ResizeObserver(reframe);
   for(const part of [box,...document.querySelectorAll('.hud-topbar,#guidedCard,#timelineBar,.hud-left,.hud-right')])resize.observe(part);
   window.addEventListener('resize',reframe);

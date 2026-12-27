@@ -1,6 +1,8 @@
 // planetarium.js — Motor WebGL 4D 100% Determinista ("Cero Mentiras": sin azar, sin jitter, sin esferas inventadas)
 
 import * as THREE from "three";
+import { pick, count as displayCount } from "./demo-language.js";
+import { englishFactors } from "./demo-catalog-en.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { digitCount, formatExactInt, misparKatan, terminalFamily, toExactBigInt, toGematria, toMinimalGematria } from "./gematria.js?v=3.0.0";
 
@@ -396,6 +398,17 @@ export class Planetarium4D {
     );
   }
 
+  refreshLabelLanguage() {
+    for (const node of this.rigNodes) this.setLabelLanguage(node.labelEl,node.data);
+  }
+
+  setLabelLanguage(el,item) {
+    const numFmt=displayCount(toExactBigInt(item.number));
+    el.querySelector(".num").textContent=numFmt;
+    el.title=item.isPrime ? `${numFmt} (${item.gematria})`
+      : `${pick("Compuesto","Composite")} ${numFmt}: ${pick(item.factors || "",englishFactors(item.factors || ""))}`;
+  }
+
   focusConstellation(spec) {
     this.rigView = "figure";
     this.rigMotion = null;
@@ -638,11 +651,8 @@ export class Planetarium4D {
       el.className = `holo-label ${item.isPrime ? (item.isBridge ? "is-bridge" : "is-prime") : "is-broken"}`;
       const bItem = toExactBigInt(item.number);
       const shortHeb = (!spec.useMinimalLabels && bItem > 999999999n) ? `…${toGematria(Number(bItem % 1000n), false)}` : item.gematria;
-      const numFmt = item.formatted || formatExactInt(bItem);
-      el.innerHTML = `<span class="heb" dir="rtl">${shortHeb}</span><span class="num">${numFmt}</span>`;
-      el.title = item.isPrime
-        ? `${numFmt} (${item.gematria})`
-        : `Compuesto ${numFmt}: ${item.factors || ""}`;
+      el.innerHTML = `<span class="heb" dir="rtl">${shortHeb}</span><span class="num"></span>`;
+      this.setLabelLanguage(el,item);
       el.addEventListener("click", (ev) => {
         ev.stopPropagation();
         if (this.onPrimePicked) this.onPrimePicked(item.number);

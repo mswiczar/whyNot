@@ -3,12 +3,21 @@ const query = new URLSearchParams(location.search);
 const demo = document.getElementById("observatory");
 const home = document.getElementById("mobileHome");
 if (query.get("demo") === "1" || query.has("feat") || query.has("q")) {
-  document.title = "whyNot · Observatorio 4D de Primos, Guematría y Permutaciones";
+  const [{ initialLanguage }, { prepareDemoLanguage }, { localizeCatalog }] = await Promise.all([
+    import("./mobile-home.js"), import("./demo-language.js"), import("./demo-catalog-en.js")
+  ]);
+  document.documentElement.lang = initialLanguage();
   home.remove();
   demo.replaceWith(demo.content);
-  const { ready } = await import("./app.js?v=3.3.0");
+  const renderLabels = prepareDemoLanguage();
+  const { ready } = await import("./app.js?v=3.3.1");
   const app = await ready;
   if (app) {
+    app.renderLanguage(localizeCatalog);
+    new MutationObserver(() => {
+      renderLabels();
+      app.renderLanguage(localizeCatalog);
+    }).observe(document.documentElement, {attributes:true, attributeFilter:["lang"]});
     const { installObservatory } = await import("./observatory.js");
     installObservatory(app);
     await import("./assistant-entry.js");

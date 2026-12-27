@@ -1,3 +1,7 @@
+export function asksForCommonProperty(message) {
+  return /^(?:¿?qué tienen en común estos números|what do these numbers have in common)[?!.]?$/iu.test(message.trim());
+}
+
 export const guides = {
   vertical_floor3_70primes: {
     es: {
@@ -29,7 +33,7 @@ export const guides = {
     es: {
       title: "Cuadrado mágico de ocho letras",
       meaning: "Nueve primos comparten las mismas ocho letras hebreas, contando las repetidas. Al ordenarlos en un cuadrado, todas las filas, columnas y diagonales principales suman lo mismo.",
-      distinctive: "La cuadrícula revela ocho recorridos con la misma suma. Podés cruzar el centro 90.445.541 por la fila, la columna o cualquiera de las dos diagonales y siempre llegar a 271.336.623.",
+      distinctive: "Las tres filas, las tres columnas y las dos diagonales suman 271.336.623 cada una. De esos ocho recorridos, solo cuatro cruzan el centro, 90.445.541.",
       look: "Buscá el 90.445.541 en el centro y seguí su fila hacia 40.845.191 y 140.045.891.",
       ask: "Elegí dos caminos que crucen el centro. ¿Cómo se compensan las diferencias entre los números de los extremos?",
       question: "¿Cuánto suma esa fila?",
@@ -41,7 +45,7 @@ export const guides = {
     en: {
       title: "Eight-letter magic square",
       meaning: "Nine primes share the same eight Hebrew letters, counting repeats. In this square, every row, column, and main diagonal has the same sum.",
-      distinctive: "The grid reveals eight paths with the same sum. You can cross the center, 90,445,541, along its row, its column, or either diagonal and always get 271,336,623.",
+      distinctive: "Three rows, three columns and two diagonals each add up to 271,336,623. Only four of those eight paths cross the center, 90,445,541.",
       look: "Find 90,445,541 at the center and follow its row to 40,845,191 and 140,045,891.",
       ask: "Choose two paths through the center. How do the differences between the numbers at their ends balance out?",
       question: "What does that row add up to?",

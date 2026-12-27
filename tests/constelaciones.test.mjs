@@ -4,9 +4,34 @@ import { test } from 'node:test';
 import { contextFor, replyLanguage, suggestions } from '../assistant-content.mjs';
 import { isAssistantQuestionInScope, isAssistantAnswerInScope } from '../assistant-scope.mjs';
 import { guides } from '../constellation-guide.mjs';
+import { localizeCatalog } from '../demo-catalog-en.js';
 import { toGematria, toMinimalGematria, VAL_STD } from '../gematria.js';
 
-const { featured } = JSON.parse(await readFile(new URL('../data/discoveries.json', import.meta.url)));
+const catalog = JSON.parse(await readFile(new URL('../data/discoveries.json', import.meta.url)));
+const { featured } = catalog;
+test('El catálogo en inglés conserva números, factores, orden y palabras del original',()=>{
+  const translated=localizeCatalog(catalog,'en');
+  assert.equal(localizeCatalog(catalog,'es'),catalog);
+  assert.equal(translated.featured.length,27);
+  translated.featured.forEach((item,index)=>{
+    const es=featured[index];
+    assert.equal(item.id,es.id);
+    assert.deepEqual(item.primes,es.primes);
+    for(const field of ['title','category','subtitle','insight'])assert.notEqual(item[field],es[field],es.id+' '+field);
+    for(const vertex of [...item.missing||[],...item.vertices5d||[]]){
+      if (!vertex.factors)continue;
+      assert.doesNotMatch(vertex.factors,/tal vez|entendimiento|paloma/);
+      const product=vertex.factors.split('(')[0].split('×').reduce((acc,v)=>acc*BigInt(v.replaceAll(',','').trim()),1n);
+      assert.equal(product,BigInt(vertex.number??vertex.val));
+    }
+  });
+  for(const [key,entries] of Object.entries(catalog.lexicon)){
+    entries.forEach((word,i)=>{
+      assert.equal(translated.lexicon[key][i].word,word.word);
+      assert.notEqual(translated.lexicon[key][i].meaning,word.meaning);
+    });
+  }
+});
 const features = Object.fromEntries(featured.map(entry => [entry.id, entry]));
 const languages = ['es', 'en'];
 test('El asistente admite sus preguntas sobre las 27 figuras en los dos idiomas',()=>{
@@ -128,6 +153,7 @@ test('Los pisos, cuadrados, filas y espejos conservan los patrones de sus fichas
   primeIn('vertical_floor3_70primes', 607);
 
   const magicLines = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+  assert.equal(magicLines.filter(line => line.includes(4)).length,4);
   for (const [id, total, letterCount] of [
     ['magic_square_3x3_8letters', 271_336_623n, 8],
     ['magic_square_3x3_strict_9of9_b10', 1_204_756_210_389n, 11],

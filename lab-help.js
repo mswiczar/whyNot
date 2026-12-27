@@ -42,7 +42,7 @@ function floorHelp(dialog, en, format) {
   // The input can hold an unsubmitted edit. Use the last computed summary,
   // preserving the precision of large floor numbers.
   const [heading, total, , count] = dialog.querySelectorAll('#v22FloorSummary strong');
-  const digits = heading?.textContent.match(/[\d.]+/)?.[0].replaceAll('.', '');
+  const digits = heading?.textContent.match(/[\d.,]+/)?.[0].replace(/[.,]/g, '');
   if (!digits || !count) return en
     ? 'The 22 columns show which Hebrew letters appear in the primes on this floor.'
     : 'Las 22 columnas muestran qué letras hebreas aparecen en los primos de este piso.';

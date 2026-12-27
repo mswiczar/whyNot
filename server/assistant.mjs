@@ -5,7 +5,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { contextFor as siteContextFor, suggestions, localReply } from '../assistant-content.mjs';
-import { guides } from '../constellation-guide.mjs';
+import { guides, asksForCommonProperty } from '../constellation-guide.mjs';
 import {
   assistantScopeReply, isAssistantAnswerInScope, isAssistantContextInScope, isAssistantQuestionInScope,
 } from '../assistant-scope.mjs';
@@ -305,7 +305,11 @@ function visibleInstructions(text, lang, topic) {
   });
 }
 
-function validateAnswer(reply, context, { lang, topic }) {
+function guideReply(guide) {
+  return {answer:[guide.meaning,guide.distinctive,guide.look].join(' '),sources:['demo'],local:true};
+}
+
+function validateAnswer(reply, context, { lang, topic, featureId }) {
   const content = reply?.choices?.[0]?.message?.content;
   if (!isText(content, 8_000)) throw new Error('Invalid assistant response');
   const result = JSON.parse(content);
@@ -313,10 +317,13 @@ function validateAnswer(reply, context, { lang, topic }) {
   if (!isText(result?.answer, 3_000) || !Array.isArray(result.sources)) {
     throw new Error('Invalid assistant answer');
   }
+  // Scene IDs name internal callbacks, never controls that a visitor can tap.
+  if (/\bscene_\w+/i.test(result.answer) && featureId) return guideReply(guides[featureId][lang]);
   if (!isAssistantAnswerInScope(result.answer, topic)) return assistantScopeReply(lang);
   const allowedSources = new Set(context.sources);
   const sources = [...new Set(result.sources.filter((id) => allowedSources.has(id)))];
-  const answer = { answer: visibleInstructions(result.answer.trim(), lang, topic), sources };
+  const plain = result.answer.trim().replace(/\bscene_\w+/gi,lang==='es'?'la guía':'the guide');
+  const answer = { answer: visibleInstructions(plain, lang, topic), sources };
   if (context.actions.includes(result.action)) answer.action = result.action;
   return answer;
 }
@@ -457,6 +464,9 @@ export function createAssistantServer({
     if (!isAssistantQuestionInScope(input.message, { topic: input.topic })) {
       return sendJson(response, 200, assistantScopeReply(input.lang));
     }
+    if (input.featureId && asksForCommonProperty(input.message)) {
+      return sendJson(response, 200, guideReply(guides[input.featureId][input.lang]));
+    }
     if (!config.apiKey) {
       return sendJson(response, 503, { error: 'unavailable' });
     }
@@ -471,7 +481,7 @@ export function createAssistantServer({
         const text = input.message.replace(/[¿?!.]/g,'').trim();
         if (/^(qué (tienen en común estos números|tiene de (raro|especial|distinto)|significa esta (constelación|figura)|estoy viendo)|what (do these numbers have in common|am i looking at|stands out|is special about this (figure|constellation)))$/i.test(text)
           || input.message===guide.ask || input.message===guide.question) {
-          return {answer:guide.meaning+' '+guide.distinctive+' '+guide.look,sources:[],local:true};
+          return guideReply(guide);
         }
       }
       return suggestions(input.lang,input.topic).includes(input.message)
@@ -491,7 +501,7 @@ export function createAssistantServer({
       if (disconnect.signal.aborted) return;
       timeout = AbortSignal.timeout(config.timeoutMs);
       const answer = await getAnswer(fetchImpl, config, body, context, input, timeout, disconnect.signal);
-      sendJson(response, 200, answer.local ? safeFallback() : answer);
+      sendJson(response, 200, answer.local && !answer.sources?.length ? safeFallback() : answer);
     } catch (error) {
       if (disconnect.signal.aborted) return;
       if (timeout?.aborted) throw new HttpError(504, 'upstream_timeout');

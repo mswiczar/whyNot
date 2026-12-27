@@ -49,6 +49,12 @@
   flex-shrink: 0;
 }
 
+/* Overlapping grid panels with hidden="until-found" keep a layout box.
+   Leave browser text search enabled while clicks reach the active panel. */
+#researchModal .research-panels > [role="tabpanel"][hidden] {
+  pointer-events: none;
+}
+
 @media (max-width: 660px) {
   .lab-help {
     flex-direction: column;

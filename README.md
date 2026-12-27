@@ -1,10 +1,12 @@
 # whyNot · Observatorio 4D de Primos, Guematría y Permutaciones
 
+**Español** · [English](./README.en.md)
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25675080.svg)](https://doi.org/10.5281/zenodo.25675080)
 
 > *«¿Y si estamos viendo los números enteros en una recta numérica como aplanados, y en realidad viven agrupados en más dimensiones y en el tiempo?»*
 
-**whyNot** desaplaná los **50.847.534 números primos** menores que `1.000.000.000` (**1 a 9 cifras**: las 3 vueltas completas `CDU״CDU׳CDU`), los escribe en **Guematría** y usa **coordenadas 100% reales sin un solo número aleatorio** (cero esferas inventadas, cero `jitter`).
+**whyNot** es un laboratorio de matemática recreativa. ¿Qué cambia si en vez de ubicar el 97 sobre una recta usamos el 9 y el 7 como coordenadas? A eso le decimos **desaplanar la recta**. Podés explorar los **50.847.534 primos** menores que `1.000.000.000`, escribirlos en guematría y comparar las figuras que forman. Las coordenadas salen del propio número. Para números de hasta nueve cifras usamos tres bloques de centenas, decenas y unidades (`CDU״CDU׳CDU`).
 
 - **En vivo (Observatorio 3D/4D):** https://whynot.moshito.work
 - **Preprint oficial (Zenodo / CERN):** **Moises Swiczar**, *«Prime Hilbert cubes with fixed Hebrew letter movements»* — [DOI: 10.5281/zenodo.25675080](https://doi.org/10.5281/zenodo.25675080)
@@ -12,9 +14,11 @@
 - **Publicación · Hipercubos de primos de dimensión arbitraria:** [Español](https://whynot.moshito.work/dimension-arbitraria/) · [English](https://whynot.moshito.work/dimension-arbitraria/en/)
 - **Publicación · Cuadrados mágicos `3×3` de nueve primos con las mismas letras:** [Español](https://whynot.moshito.work/cuadrado-magico/) · [English](https://whynot.moshito.work/cuadrado-magico/en/)
 
-## Portada, observatorio y asistente · v3.3.0
+## Portada, observatorio y asistente · v3.3.1
 
-La portada en español e inglés invita a seguir el 97 desde la recta hasta una cuadrícula de decenas y unidades. **Escuchar y jugar** inicia un recorrido narrado. **Abrir el observatorio** entra a la demo original. Los enlaces `?demo=1`, `?q=97` y `?feat=hypercube_4d_823251199` abren directamente sus vistas.
+La portada en español e inglés invita a seguir el 97 desde la recta hasta una cuadrícula de decenas y unidades. **Escuchar y jugar** inicia un recorrido narrado. **Abrir el observatorio** lleva al [explorador de seis pasos en español](https://whynot.moshito.work/?demo=1&lang=es) o [en inglés](https://whynot.moshito.work/?demo=1&lang=en). El selector **ES / EN** cambia el idioma de la guía, el oráculo, los filtros y los paneles del laboratorio sin perder el paso ni la selección.
+
+Para empezar con una pregunta, abrí [el cubo de siete primos](https://whynot.moshito.work/?feat=broken_cube_47&lang=es) y tocá la esquina roja. ¿Por qué 713.131 rompe el patrón? También podés ir directo al [97](https://whynot.moshito.work/?q=97&lang=es) o al [hipercubo de 16 primos](https://whynot.moshito.work/?feat=hypercube_4d_823251199&lang=es).
 
 En **Preguntá o jugá** podés probar «mostrame el 37 en la recta», «ahora separá sus cifras», «¿cuántos cuartetos hay con 5 letras?» o «quiero jugar con un cubo». En el artículo del hipercubo, «activá el eje A» cambia su explorador. Los juegos comprueban las respuestas en el dispositivo. La lectura en voz alta usa las voces locales disponibles y el dictado opcional depende del navegador.
 

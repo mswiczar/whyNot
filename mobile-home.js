@@ -212,7 +212,7 @@ const HOME = `
     </footer>
   </div>`;
 
-function initialLanguage() {
+export function initialLanguage() {
   const requested = new URLSearchParams(window.location.search).get("lang");
   if (requested === "es" || requested === "en") return requested;
   try {
@@ -414,6 +414,11 @@ export function installMobileHome(root) {
     for (const node of textNodes) setCopy(node, copy[node.dataset.mhText]);
     for (const link of publicationLinks) {
       link.href = `./${link.dataset.mhPaper}/${language === "en" ? "en/" : ""}`;
+    }
+    for (const link of root.querySelectorAll('a[href*="?demo="], a[href*="?feat="], a[href*="?q="]')) {
+      const url = new URL(link.href);
+      url.searchParams.set('lang', language);
+      link.href = url.href;
     }
     updateViewCopy();
     paint();

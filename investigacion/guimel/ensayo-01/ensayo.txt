@@ -1,0 +1,7 @@
+python-flint 0.9.0 FLINT 3.6.0
+A primeros 491 cantidad de pruebas en guímel 94 segundos acumulados 1.90312
+Guímel es el único en el piso A 491 segundos acumulados con control del piso 2.0318
+Acierto previo A False
+B primeros 25 cantidad de pruebas en guímel 19 segundos acumulados 1.94133
+Guímel es el único en el piso B 25 segundos acumulados con control del piso 1.94192
+Acierto previo B False

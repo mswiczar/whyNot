@@ -1,0 +1,5 @@
+A salto 491 en su secuencia, anteriores compuestos 490 por criba 397 por Fermat 93
+A cifras 299 otras 399 posiciones del piso compuestas.
+B salto 25 en su secuencia, anteriores compuestos 24 por criba 6 por Fermat 18
+B cifras 300 otras 399 posiciones del piso compuestas.
+Primalidad de origen y de ambos resultados confirmada por FLINT.

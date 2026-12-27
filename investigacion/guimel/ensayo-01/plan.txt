@@ -1,0 +1,4 @@
+Partida: piso L0 = 6M del estudio prediccion-22. Guímel se entiende como r = 3 de la forma canónica de longitud L, es decir, n(L) = 400L - 397.
+Dos secuencias. A: todos los pisos posteriores a L0. B: solo los múltiplos de M posteriores a L0, que por construcción dejan r=3 como única posición posible.
+Para cada secuencia fijar antes de verificar una predicción puramente modular: el primer candidato que sobreviva a la criba hasta 1091 del estudio previo. Acierto únicamente si el primero es primo. No modificar el tope tras verificar.
+Luego filtrar por bits en orden creciente y certificar solo los supervivientes que haga falta. Verificar también el primer piso ordinario posterior a L0 donde guímel es el único primo del piso. Mantener separadas la predicción, la búsqueda y la confirmación. Las divisiones testigo pueden comprobarse después, fuera de la búsqueda.

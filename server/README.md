@@ -50,6 +50,10 @@ Cada llamada a DeepSeek limita la salida a 450 tokens, el material de referencia
 
 La respuesta incluye `answer` en texto plano, `sources` con IDs de fuentes de la página y, cuando corresponde, `action` con un ID permitido para un juego, un gráfico o un control de la página. Los errores devuelven un objeto con el campo `error` y un código estable.
 
+## Conversar en el observatorio
+
+El tema de página `observatory` acepta un `featureId` opcional del catálogo de 27 figuras. El servidor selecciona la ficha bilingüe de `constellation-guide.mjs`. El navegador envía la vista, el número elegido y la pregunta actual. Las únicas acciones admisibles para este tema se declaran en `assistant-content.mjs` y se aplican en `observatory.js`. El asistente puede cambiar de vista o seleccionar otro punto sin salir de la figura.
+
 ## Buzón de ideas
 
 `POST /api/research-ideas` recibe `idea` (12–500 caracteres), `lang` y `topic`. Devuelve `201 {"ok":true}` cuando guarda el texto en `research-ideas.jsonl`, con su fecha UTC, idioma y sección. El archivo queda en el directorio de estado con permisos `0600` y se consulta en el servidor. El buzón funciona sin clave de DeepSeek y solo guarda los campos indicados. Configurá `access_log off` en la ubicación del buzón para evitar registrar la IP en Nginx.
@@ -60,7 +64,7 @@ Creá un usuario de sistema `whynot` con su grupo homónimo y sin acceso interac
 
 ```bash
 sudo install -d -m 0755 /opt/whynot/server
-sudo install -m 0644 assistant-content.mjs assistant-scope.mjs /opt/whynot/
+sudo install -m 0644 assistant-content.mjs assistant-scope.mjs constellation-guide.mjs /opt/whynot/
 sudo install -m 0644 server/assistant.mjs server/assistant-state.mjs /opt/whynot/server/
 sudo install -m 0644 server/whynot-assistant.service /etc/systemd/system/
 ```

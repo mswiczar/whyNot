@@ -1,6 +1,8 @@
+import { guides } from './constellation-guide.mjs';
+
 // This filter is shared by the browser and the server. It accepts a bounded
 // vocabulary for numbers and whyNot, with explicit short contextual prompts.
-const topics = new Set(['home', 'hypercube', 'dimension', 'magic']);
+const topics = new Set(['home', 'hypercube', 'dimension', 'magic', 'observatory']);
 
 const math = new Set(`
   abscisa abscissa ordenada ordinate cuadricula cuadrícula trazar traza trazos horizontal vertical
@@ -61,6 +63,10 @@ const math = new Set(`
 `.trim().split(/\s+/));
 
 const navigation = new Set(`
+  capa capas color colores colors colour colours desafiame falla fallan fail fails gaps gap giro
+  highlight hueco huecos llevame senala senalame senalar
+  abro arrastrar desaplano girar interruptor interruptores linea modo mover opens prende proba
+  turning vuelvo
   veo vemos ves verlo verla verlos verlas miramos miro miras mirar volver volvemos volve mostralo
   mostrarlo mostralos ubicalo ubicarlo desplegarlo verlo ubicar ubico posicionarlo ponemelo
   switch back again displays visualize visualise display take seeing see put move change points
@@ -90,6 +96,9 @@ const navigation = new Set(`
 `.trim().split(/\s+/));
 
 const support = new Set(`
+  ask empty estoy haceme looking missing vacia vacias vacio vacios ven viendo wheres
+  ayudo build cada comparala construye created creo did funciona funcionan gives hizo infinitely
+  pensa quien vale valen we
   claro genial buena buenas bien listo fijate miralo mira mirar queres animas animate atreves
   intentamos intentar intentarlo probamos probarlo moviendo dorado punto puntos cruza cruce cruces
   cruzan queda quedo llevarlo ahi tocando tocar ubicalo ubicamos intentalo miramos intentas
@@ -172,6 +181,13 @@ const support = new Set(`
   who why will with within without wonder work worked works worth would ya yes yo you your youve zero
 `.trim().split(/\s+/));
 
+// Extra vocabulary for the explanations and UI instructions embedded in the
+// guide. None of these words admits a question or establishes scope by itself.
+const explanation = new Set(`
+  acierto aislado around belongs castellano celular dedos dragging english espanol follow hit
+  ingles neither original prediccion prediction spanish stays universal
+`.trim().split(/\s+/));
+
 const siteSignals = new Set(`
   axes axis boton botones button buttons challenge challenges demo demonstration demostracion
   demostraciones desaplana desaplanamiento desaplanar eje ejemplo ejemplos ejes estudio estudios example
@@ -187,6 +203,13 @@ const followUp = /^(?:(?:y |and )?(?:por que|why|como|how|como asi|how so|por qu
 const exactSite = /^(?:(?:que lograron con (?:la )?ia|what did ai help with|que demuestra este estudio|what does this prove|que es esto|de que se trata|que puedo hacer aca|what can i do here|por que why not)|(?:quiero proponer una investigacion|i want to suggest research|puedo proponer una idea para investigar|can i propose a research idea)|(?:mostrame|mostrarme|mostra|dibuja|graficame|ubica|marca|ver|explora|show(?: me)?|plot|draw|explore) (?:el |la |los |las |the |number |numero )?[-+]?\d+(?:[.,]\d+)*)$/u;
 const siteFollowUp = /^(?:what is this|what is this about|quiero entender como funciona esto|como funciona esto|que puedo hacer|quiero dejar algo para investigar|what happened with ai|show me what you did with ai|quiero ver el (?:16|25|26)|decime que tocar y como|tell me what to tap and how|que ves en esta pantalla|what do you see on this screen|donde esta el enlace del \d+|where is the link to (?:the )?\d+|y eso por que|and why is that|y el \d+|what about \d+)$/u;
 const courtesy = /^(?:hola|hola que tal|buenas|hello|hi|hey|buen dia|gracias|muchas gracias|thanks|thank you|por favor|please|si|yes|dale|ok|bueno|perfecto|perfect|okay)$/u;
+const languageEnglish = /^(?:please )?(?:(?:(?:can|could) you )?(?:explain(?: this| that| it)?(?: again)?|answer|respond|speak|tell me|say (?:that|it)) )?(?:in )?(?:english|spanish)(?: please)?$/u;
+const languageSpanish = /^(?:por favor )?(?:(?:me )?(?:lo )?(?:(?:podes|puedes|podrias) )?(?:explica(?:me(?:lo)?|r(?:melo)?|s)?(?: esto| eso)?|respond(?:er|eme|e)|contesta(?:me|r)?|decimelo|hablas?) )?(?:en )?(?:espanol|castellano|ingles)(?: por favor)?$/u;
+const languageSuffix = / (?:in (?:english|spanish)(?: please)?|en (?:ingles|espanol|castellano)(?: por favor)?)$/u;
+const repeatRequest = /^(?:(?:me )?(?:lo )?explicas?(?: esto| eso)? (?:de nuevo|otra vez)|(?:(?:can|could) you )?explain(?: this| that| it)? again|que significa (?:esto|eso))$/u;
+const proposeIdea = /^(?:(?:quiero|puedo) (?:proponer|sugerir) una idea|(?:i want to|can i) (?:propose|suggest) an idea)$/u;
+const observatoryFollowUp = /^(?:haceme una pregunta|preguntame|quiz me|ask me a question|what makes this unusual|what is special about this one|what is different about this|what is unusual about this|que significa esta|que representa todo esto|que tiene de particular|por que es raro|que es lo especial|que tiene de (?:raro|distinto|especial)(?: esta (?:figura|constelacion))?|que (?:es lo que )?llama la atencion(?: aca| en esta figura)?|que tengo que mirar|what should i look for|mostrame otro|mostrame otra|y los demas|and the others|what about the others|what stands out|que significa todo|que tienen en comun|que hay de especial|desafiame|por que falla|why does it fail|que (?:estoy viendo|veo)(?: aca)?|what am i (?:looking at|seeing)(?: here)?|(?:mostra(?:me)?|ver) (?:el|la) (?:siguiente|anterior)|show(?: me)? (?:the )?(?:next|previous)(?: one)?)$/u;
+const observatorySignal = /\b(?:constelaciones|constelacion|constellation|figure|figura|puntos?|points?|dots?|line|linea|huecos?|gaps?|colores|colours|colors)\b/u;
 const arithmetic = /^(?=.*[\dπ])[\s\d.,+−*/×÷%^=<>≤≥()√π·→|!–-]+$/u;
 const wordsArithmetic = /\b(?:\d+|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:mas|menos|por|entre|dividido por|plus|minus|times|over|divided by)\s+(?:\d+|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|one|two|three|four|five|six|seven|eight|nine|ten)\b/u;
 const wordPattern = /[a-z]+\d*|\p{L}+/gu;
@@ -200,9 +223,9 @@ function withoutPunctuation(clause) {
   return clause.replace(/[¿¡?!,;:()“”"«»]/gu, ' ').replace(/\s+/gu, ' ').trim();
 }
 
-function hasAllowedVocabulary(clause) {
+function hasAllowedVocabulary(clause, extra) {
   const words = clause.match(wordPattern) ?? [];
-  return words.every((word) => math.has(word) || navigation.has(word) || support.has(word)
+  return words.every((word) => math.has(word) || navigation.has(word) || support.has(word) || extra?.has(word)
     || hebrew.test(word) || /^(?:[xyzdq]\d+|[αβγδθλμπστφω])$/.test(word));
 }
 
@@ -211,10 +234,21 @@ function hasMathSignal(clause) {
   return words.some((word) => (math.has(word) && !/^(?:[xyz]|bet|times)$/.test(word)) || siteSignals.has(word) || hebrew.test(word))
     || /\b\d+d\b/u.test(clause)
     || /\b(?:16 (?:de|of) 16|2[56] (?:de|of|out of) 32|7 (?:de|of) 8)\b/.test(clause)
-    || /^(?:que (?:hicimos|logramos|lograron|hicieron)|como (?:ayudo|trabajaron)) (?:con )?(?:la )?ia$/.test(clause)
+    || /\b(?:punto dorado|gold(?:en)? dot|(?:switch|interruptor) [abcd])\b/.test(clause)
+    || /^(?:que (?:hicimos|logramos|lograron|hicieron|hizo)|como (?:ayudo|trabajaron)) (?:con )?(?:la )?ia$/.test(clause)
+    || /^(?:how did ai help|what did ai do)(?: (?:here|with this))?$/.test(clause)
     || wordsArithmetic.test(clause)
     || /\d\s*[+−*/×÷%^=<>≤≥]\s*[\dxyz]/u.test(clause)
     || /\b[xyz]\s*[+−*/×÷%^=<>≤≥]\s*\d/u.test(clause);
+}
+
+// Permit a short conversational bridge inside a numerical explanation. The
+// request itself still passes the stricter input guard and both topic checks.
+function narrative(clause) {
+  const words = clause.match(wordPattern) || [];
+  const unknown = words.filter(w=>!explanation.has(w) && !math.has(w) && !navigation.has(w) &&
+    !support.has(w) && !hebrew.test(w));
+  return words.length<=15 && unknown.length<=2 && words.length-unknown.length>=2;
 }
 
 function guardedText(text) {
@@ -229,14 +263,48 @@ function clausesOf(text) {
   return text.split(/[!?;\n]+|(?<!\d)\.|\.(?!\d)/gu).map(withoutPunctuation).filter(Boolean);
 }
 
+// Only the exact questions printed on the current collection of public cards
+// can match this exception. Extra instructions must still pass the filter.
+const cardQuestions = new Set();
+const exhibitWords = new Set();
+for (const entry of Object.values(guides)) {
+  for (const card of [entry.es,entry.en]) {
+    for (const prompt of [card.ask,card.question]) cardQuestions.add(withoutPunctuation(clean(prompt)));
+    const text = [card.meaning,card.distinctive,card.look,card.ask,card.question,card.hint,card.why].join(' ');
+    for (const w of clean(text).match(wordPattern) || []) {
+      exhibitWords.add(w);
+      explanation.add(w);
+    }
+  }
+}
+
+// Short commands without a mathematical subject need the matching page.
+function matchesPage(clause, topic) {
+  if (!topics.has(topic)) return false;
+  if (topic === 'observatory' && /^(?:que tengo que mirar|what should i look for|que estoy viendo|por que es especial|como lo veo por cifras|que hay de raro|de que se trata esta figura|what do these numbers have in common|que tienen en comun estos numeros)$/.test(clause)) return true;
+  if (followUp.test(clause) || siteFollowUp.test(clause) || repeatRequest.test(clause)
+    || languageEnglish.test(clause) || languageSpanish.test(clause)) return true;
+  // With a language qualifier, validate the subject separately.
+  const subject = clause.replace(languageSuffix, '');
+  if (subject !== clause && hasAllowedVocabulary(subject) && hasMathSignal(subject)) return true;
+  if (topic === 'hypercube') {
+    return /^(?:reset|reinicia|reiniciar)$/.test(clause)
+      || (/\b(?:interruptor(?:es)?|switches)\b/u.test(clause) && hasAllowedVocabulary(clause));
+  }
+  return topic === 'observatory' && (observatoryFollowUp.test(clause)
+    || /^(?:how about a different view|what makes (?:this|it) different|what happens if i change the view|en que se diferencia del otro|que pasa si saco la tav)$/.test(clause)
+    || ((observatorySignal.test(clause) || hasMathSignal(clause)) && hasAllowedVocabulary(clause,exhibitWords)));
+}
+
 export function isAssistantQuestionInScope(message, { topic } = {}) {
   const text = guardedText(message);
   if (!text) return false;
   if (arithmetic.test(text)) return true;
+  if (topic==='observatory' && cardQuestions.has(withoutPunctuation(text))) return true;
   const clauses = clausesOf(text);
   return clauses.some((clause) => !courtesy.test(clause)) && clauses.every((clause) => (
-    courtesy.test(clause) || arithmetic.test(clause) || exactSite.test(clause)
-    || (topics.has(topic) && (followUp.test(clause) || siteFollowUp.test(clause)))
+    courtesy.test(clause) || arithmetic.test(clause) || exactSite.test(clause) || proposeIdea.test(clause)
+    || matchesPage(clause, topic)
     || (hasAllowedVocabulary(clause) && hasMathSignal(clause))
   ));
 }
@@ -246,7 +314,7 @@ export function isAssistantContextInScope(message) {
   if (!text) return false;
   const clauses = clausesOf(text);
   return clauses.some((clause) => hasMathSignal(clause) || arithmetic.test(clause))
-    && clauses.every((clause) => hasAllowedVocabulary(clause) || hasMathSignal(clause));
+    && clauses.every((clause) => hasAllowedVocabulary(clause, explanation) || hasMathSignal(clause) || narrative(clause));
 }
 
 export function isAssistantAnswerInScope(message, topic) {
@@ -256,9 +324,11 @@ export function isAssistantAnswerInScope(message, topic) {
   // Una respuesta puede encadenar una explicación matemática, una instrucción
   // de la interfaz y una invitación corta a seguir jugando.
   return clauses.length > 0 && clauses.every((clause) => (
-    hasAllowedVocabulary(clause) || hasMathSignal(clause) || siteFollowUp.test(clause)
+    hasAllowedVocabulary(clause, explanation) || hasMathSignal(clause) || siteFollowUp.test(clause) || narrative(clause)
     || /^(?:te animas|queres probar|te gustaria probar|fijate |mira |can you spot |want to try |give it a try|try it)/.test(clause)
-  )) && (hasMathSignal(text) || isAssistantQuestionInScope(text, { topic }) || clauses.every((clause) => courtesy.test(clause)));
+  )) && (hasMathSignal(text) || isAssistantQuestionInScope(text, { topic })
+    || (topic==='observatory' && /\d/.test(text) && hasAllowedVocabulary(text,explanation))
+    || clauses.every((clause) => courtesy.test(clause)));
 }
 
 export function assistantScopeReply(lang) {

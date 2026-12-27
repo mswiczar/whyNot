@@ -6,7 +6,13 @@ if (query.get("demo") === "1" || query.has("feat") || query.has("q")) {
   document.title = "whyNot · Observatorio 4D de Primos, Guematría y Permutaciones";
   home.remove();
   demo.replaceWith(demo.content);
-  import("./app.js?v=3.0.0");
+  const { ready } = await import("./app.js?v=3.3.0");
+  const app = await ready;
+  if (app) {
+    const { installObservatory } = await import("./observatory.js");
+    installObservatory(app);
+    await import("./assistant-entry.js");
+  }
 } else {
   demo.remove();
   document.documentElement.classList.add("presentation");

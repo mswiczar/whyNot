@@ -28,7 +28,7 @@ async function run() {
       if(request.method()==='GET')return route.fulfill({json:{available:remote,jev:remote}});
       const body=request.postDataJSON();
       api.push(body);
-      return route.fulfill({json:{answer:'Probá las decenas y las unidades.',action:'ver_plano',sources:['number']}});
+      return route.fulfill({json:{answer:body.lang==='en'?'Read the tens and ones on the grid.':'Probá las decenas y las unidades.',action:body.topic==='observatory'?'scene_point':'ver_plano',sources:['number']}});
     });
     // Simulaciones de la síntesis y el reconocimiento de voz.
     await page.addInitScript(()=>{
@@ -172,6 +172,13 @@ async function run() {
     assert.equal(api.length,1);
     assert(!JSON.stringify(api).includes('Madrid'));
     assert.match(api[0].activity,/home/);
+    await ask('What does unfolding mean?');
+    await get('.wn-assistant-log').getByText('Read the tens and ones on the grid.').waitFor();
+    assert.equal(api.at(-1).lang,'en');
+    assert.equal(await get('.wn-assistant-log .wn-assistant-message').last().getAttribute('lang'),'en');
+    await ask('¿Por qué el 97 es primo?');
+    await get('.wn-assistant-log .wn-assistant-visual').nth(2).waitFor();
+    assert.equal(api.at(-1).lang,'es');
     await close();
     remote=false;
     for(const article of pages)for(const lang of ['es','en']){
@@ -197,11 +204,56 @@ async function run() {
         await page.goto(root+'?'+q);
         await get('#featuredList .feat-card').first().waitFor({state:'attached',timeout:15000});
         assert.equal(await get('#mobileHome').count(),0);
-        assert.equal(await get('#whynot-assistant').count(),0);
+        await get('#whynot-assistant').waitFor({state:'attached'});
+        assert.equal(await get('#wn-observatory-feature option').count(),28);
         if(q.startsWith('feat='))assert.equal(await get('.feat-card.is-active').getAttribute('data-id'),q.slice(5));
         if(q==='demo=1')assert(await get('#guidedCard').isVisible());
       }
       console.log('Observatorio y accesos directos originales');
+      await visit('./?feat=broken_cube_47&lang=es');
+      await click('#wn-observatory-toggle');
+      const feature = get('#wn-observatory-feature');
+      const ids=await feature.locator('option').evaluateAll(opts=>opts.map(x=>x.value).filter(Boolean));
+      for(const id of ids){
+        await feature.selectOption(id);
+        assert.equal(await get('body').getAttribute('data-feature-id'),id);
+        assert((await get('.wn-observatory-distinctive').innerText()).length>12,id);
+        assert((await get('.wn-observatory-invitation').innerText()).includes('?'),id);
+      }
+      await feature.selectOption('broken_cube_47');
+      for(const view of ['digits','nine','line','figure']){
+        const b=get('.wn-observatory-representations [data-view="'+view+'"]');
+        await b.click();
+        assert.equal(await b.getAttribute('aria-pressed'),'true');
+        assert.equal(await get('.holo-label').count(),8);
+        assert.match(await state(),new RegExp('vista='+view));
+      }
+      await click('[data-assistant="constelacion"]');
+      await get('.wn-scene-quiz').waitFor();
+      assert.equal(await get('.wn-scene-quiz button').count(),3);
+      await close();
+      await click('#wn-observatory-toggle');
+      await page.setViewportSize({width:375,height:812});
+      await get('.holo-label.is-broken').click({timeout:10000});
+      assert.match(await get('.wn-observation').innerText(),/713\.131/);
+      await screen('punto-elegido');
+      remote=true;
+      await click('.wn-observation-ask');
+      await get('.wn-assistant-mode[data-mode=remote]').waitFor();
+      assert.match(await msg(),/713\.131/);
+      await ask('Why is this point composite?');
+      await get('.wn-assistant-log').getByText(/Read the tens/).waitFor();
+      assert.equal(api.at(-1).featureId,'broken_cube_47');
+      assert.equal(api.at(-1).lang,'en');
+      assert.match(api.at(-1).activity,/713131/);
+      await close();
+      await click('.wn-observatory-language [data-language=en]');
+      await click('.wn-observatory-quick-ask');
+      await get('.wn-assistant-mode[data-mode=remote]').waitFor();
+      assert.match(await get('#whynot-assistant-title').innerText(),/assistant/i);
+      await screen('observatorio-chat-en');
+      await close();
+      console.log('27 constelaciones, cuatro vistas, consulta de vértice y estado bilingüe');
     }
     assert.deepEqual(errors,[]);
     console.log('OK');

@@ -12,13 +12,17 @@
 - **Publicación · Hipercubos de primos de dimensión arbitraria:** [Español](https://whynot.moshito.work/dimension-arbitraria/) · [English](https://whynot.moshito.work/dimension-arbitraria/en/)
 - **Publicación · Cuadrados mágicos `3×3` de nueve primos con las mismas letras:** [Español](https://whynot.moshito.work/cuadrado-magico/) · [English](https://whynot.moshito.work/cuadrado-magico/en/)
 
-## Portada y asistente · v3.2.1
+## Portada, observatorio y asistente · v3.3.0
 
 La portada en español e inglés invita a seguir el 97 desde la recta hasta una cuadrícula de decenas y unidades. **Escuchar y jugar** inicia un recorrido narrado. **Abrir el observatorio** entra a la demo original. Los enlaces `?demo=1`, `?q=97` y `?feat=hypercube_4d_823251199` abren directamente sus vistas.
 
 En **Preguntá o jugá** podés probar «mostrame el 37 en la recta», «ahora separá sus cifras», «¿cuántos cuartetos hay con 5 letras?» o «quiero jugar con un cubo». En el artículo del hipercubo, «activá el eje A» cambia su explorador. Los juegos comprueban las respuestas en el dispositivo. La lectura en voz alta usa las voces locales disponibles y el dictado opcional depende del navegador.
 
 Los cinco pasos de la visita del 97 incluyen pistas y la figura del cubo con siete primos. En el chat, probá «Mostrame el 25/32». Cambiá de cubo y tocá un vértice para leer su valor y su clasificación. Podés minimizar la conversación y retomarla en la misma página.
+
+Dentro del observatorio, **Entender y preguntar** permite elegir entre 27 constelaciones. Cada ficha explica qué tiene de particular y propone una pregunta abierta y un reto. Al tocar un punto, se detiene el movimiento y aparece una nota sobre el número. Usá **Preguntar por este punto** para conversar en español o inglés. El asistente conserva la selección y puede cambiar de representación, mostrar un compuesto o señalar el siguiente punto. Las ayudas también están en los paneles de hallazgos, pisos y cantidades por cifras.
+
+Las vistas **Figura**, **Cifras**, **9 hojas** y **Recta** redistribuyen los mismos puntos. En Cifras se usan las tres últimas cifras. En 9 hojas el ángulo indica la raíz digital y el radio sigue el orden de los valores. Una proyección puede superponer números. El catálogo muestra una selección de ocho miembros de la familia de 4.333 primos que reordenan 12345679. El censo y las fichas bilingües se verifican con `node --test tests/constelaciones.test.mjs`.
 
 La guía local funciona con archivos estáticos. Para el chat por inferencia y el buzón privado, consultá la [configuración del asistente](server/README.md). TypeSafe Jev usa DigitalOcean Serverless Inference y DeepSeek responde por su API directa. Las claves se guardan fuera de la raíz pública. Los comandos de la interfaz emplean acciones predefinidas y nunca ejecutan código generado.
 

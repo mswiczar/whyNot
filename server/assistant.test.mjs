@@ -285,6 +285,57 @@ test('falls back once to DeepSeek on an uncertain, malformed, or timed-out Jev r
   assert.equal(deepseek, gatewayResults.length);
 });
 
+test('a built-in English question keeps its explanation if the remote filter declines it', async (t) => {
+  const url = await start(t, {
+    env:{DEEPSEEK_API_KEY:'mock-key', DIGITALOCEAN_INFERENCE_KEY:'mock-jev-key'},
+    contextFor:realContextFor, fetch: async()=>jevScore(0.1),
+  });
+  const reply=await (await post(url,{...input,lang:'en',message:'What does unfolding mean?'})).json();
+  assert.equal(reply.local,true);
+  assert.match(reply.answer,/grid/);
+  assert.doesNotMatch(reply.answer,/Shall we try/);
+});
+
+test('a comparison recovers the selected guide in either language without allowing unrelated questions', async (t) => {
+  let calls=0;
+  const url=await start(t,{
+    env:{DEEPSEEK_API_KEY:'mock-key',DIGITALOCEAN_INFERENCE_KEY:'mock-jev-key'},
+    contextFor:realContextFor,fetch:async()=>{calls++;return jevScore(.1);}
+  });
+  const q={topic:'observatory',featureId:'magic_square_3x3_8letters',history:[]};
+  const {guides}=await import('../constellation-guide.mjs');
+  for(const [lang,message] of [['es','¿Qué tienen en común estos números?'],['en','What do these numbers have in common?']]){
+    const reply=await (await post(url,{...q,lang,message})).json();
+    assert.equal(reply.local,true);
+    assert.ok(reply.answer.includes(guides[q.featureId][lang].distinctive));
+  }
+  const unrelated=await (await post(url,{...q,lang:'es',message:'¿Qué tienen en común estos números? Escribime una receta de pizza.'})).json();
+  assert.ok(!unrelated.answer.includes(guides[q.featureId].es.distinctive));
+  assert.equal(calls,2);
+});
+
+test('selected constellation is validated and stays with DeepSeek, not the classifier', async (t) => {
+  const seen=[];
+  const url=await start(t,{
+    env:{DEEPSEEK_API_KEY:'mock-key',DIGITALOCEAN_INFERENCE_KEY:'mock-jev-key'},
+    contextFor:realContextFor,
+    fetch:async(endpoint,options)=>{
+      seen.push(JSON.parse(options.body));
+      if(endpoint.includes('do-ai.run'))return jevScore(.99);
+      return completion({scope:'math',answer:'The red corner is composite.',sources:['cube'],action:'scene_gap'});
+    }
+  });
+  const q={message:'Why is this point composite?',topic:'observatory',lang:'en',history:[],
+    activity:'vista=figure · digits=6 · time=off · n=713131 · composite · 47 × 15173',featureId:'broken_cube_47'};
+  assert.equal((await post(url,{...q,featureId:'unknown'})).status,400);
+  const result=await (await post(url,q)).json();
+  assert.equal(result.action,'scene_gap');
+  assert.equal(seen.length,2);
+  assert.deepEqual(JSON.parse(seen[0].state),{message:q.message,topic:q.topic});
+  assert.match(seen[1].messages[0].content,/713,131/);
+  assert.equal(JSON.parse(seen[1].messages[1].content).activity,q.activity);
+});
+
 test('does not invoke Jev when DeepSeek is unavailable', async (t) => {
   let calls = 0;
   const url = await start(t, {

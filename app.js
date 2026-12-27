@@ -15,7 +15,7 @@ import {
   toMinimalGematria
 } from "./gematria.js?v=3.0.0";
 import { HarmonicEngine } from "./audio.js?v=3.0.0";
-import { Planetarium4D } from "./planetarium.js?v=3.0.0";
+import { Planetarium4D } from "./planetarium.js?v=3.3.0";
 
 function normalizeExactVal(raw) {
   const b = toExactBigInt(raw);
@@ -53,6 +53,7 @@ class WhyNotApp {
     this.tempo = 4;
     this.timePlaying = true;
     this.selectedFeaturedId = null;
+    this.visibleFeatureId = '';
     this.guidedActive = true;
     this.guidedIdx = 0;
   }
@@ -62,7 +63,7 @@ class WhyNotApp {
     this.db.init();
     const elapsed = (performance.now() - t0).toFixed(0);
 
-    const resp = await fetch("./data/discoveries.json?v=3.0.0");
+    const resp = await fetch("./data/discoveries.json?v=3.3.0");
     this.discoveries = await resp.json();
 
     for (const entries of Object.values(this.discoveries.lexicon)) {
@@ -74,6 +75,7 @@ class WhyNotApp {
     const canvas = document.getElementById("cosmosCanvas");
     const labels = document.getElementById("holoLabels");
     this.planetarium = new Planetarium4D(canvas, labels, this.db, (pickedNumber) => {
+      if(this.onPointPicked?.(pickedNumber)) return;
       this.inspectValue(pickedNumber, null, null, true);
     });
 
@@ -262,8 +264,10 @@ class WhyNotApp {
 
     document.getElementById("btnResetView").addEventListener("click", () => {
       this.selectedFeaturedId = null;
+      this.visibleFeatureId = '';
       document.querySelectorAll(".feat-card").forEach((c) => c.classList.remove("is-active"));
       this.planetarium.resetCameraOverview();
+      this.onSceneChange?.();
     });
 
     document.querySelectorAll("#digitScaleRow .chip").forEach((chip) => {
@@ -486,6 +490,8 @@ class WhyNotApp {
 
   inspectValue(rawN, hebrewTyped = null, customInsight = null, focus3D = false, explicitFeat = null) {
     const n = normalizeExactVal(rawN);
+    this.visibleFeatureId = explicitFeat?.id || '';
+    this.inspectedValue = n;
     const bn = toExactBigInt(n);
     const nFmt = formatExactInt(bn);
     const info = this.db.inspectNumber(n);
@@ -740,6 +746,7 @@ class WhyNotApp {
       : `Constelación ${info.gematria} (${nFmt}) · ${this.activeSequence.length} estados`;
 
     this.updateTimelineReadout(false);
+    this.onSceneChange?.();
   }
 
   stepPermutation(delta, playSound = false) {
@@ -755,6 +762,7 @@ class WhyNotApp {
   updateTimelineReadout(triggerAudio = false) {
     const highlighted = this.planetarium.highlightRigStep(this.seqCursor);
     const curNode = highlighted || this.activeSequence[this.seqCursor];
+    this.onTimelineChange?.();
 
     const wheel = document.getElementById("tzerufWheelBox");
     if (wheel && this.activeTzerufim.length > 0) {
@@ -1656,6 +1664,7 @@ class WhyNotApp {
       }
 
       st.enter();
+      this.onSceneChange?.();
     };
 
     btnToggle.addEventListener("click", () => setGuidedMode(!this.guidedActive));
@@ -1686,6 +1695,7 @@ class WhyNotApp {
     document.getElementById("btnToggleUnflatten").textContent =
       pct < 50 ? "✦ Desaplanar la Recta" : "― Aplanar a Recta 1D";
     this.updateAxesFormulaText();
+    this.onTimelineChange?.();
   }
 
   setTopologyUI(topo) {
@@ -1694,11 +1704,12 @@ class WhyNotApp {
     });
     this.planetarium.setTopology(topo);
     this.updateAxesFormulaText();
+    this.onTimelineChange?.();
   }
 }
 
 const app = new WhyNotApp();
-app.start().catch((err) => {
+export const ready = app.start().then(() => app).catch((err) => {
   console.error("Error iniciando whyNot:", err);
   document.getElementById("statusCounter").textContent = `Error al cargar: ${err.message}`;
 });

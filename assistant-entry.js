@@ -53,7 +53,8 @@ try {
     new MutationObserver(describeAxes).observe(document.getElementById("readoutNumber"),
       { childList: true, subtree: true, characterData: true });
   }
-  installAssistant({ topic, base });
+  const scene = topic === 'observatory' ? (await import('./observatory.js')).scene : null;
+  installAssistant({ topic, base, scene });
 } catch (error) {
   // La presentación y los enlaces a los estudios siguen funcionando.
   console.error("whyNot assistant", error);

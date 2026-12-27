@@ -875,3 +875,22 @@
 .wn-assistant-compact .wn-assistant-form textarea {
   max-height: 4.25rem;
 }
+
+.wn-scene-actions, .wn-scene-quiz { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.7rem; }
+.wn-scene-actions button, .wn-scene-quiz button {
+  flex:auto;
+  padding:.45rem .68rem;
+  min-height:44px;
+  font:600 .86rem/1.35 system-ui,sans-serif;
+  color:var(--wn-assistant-cyan);
+  background:#152c45;
+  border:1px solid #466184;
+  border-radius:.7rem;
+  cursor:pointer;
+}
+.wn-scene-actions button:first-child { color:var(--wn-assistant-gold); }
+.wn-scene-quiz button { text-align:left; flex-basis:100%; }
+.wn-scene-quiz button[data-correct=true] { background:#0c4038; color:#aff9d8; }
+.wn-scene-quiz button[data-correct=false] { opacity:.65; }
+.wn-scene-quiz p { margin:0; font-size:.9rem; color:var(--wn-assistant-gold); }
+.wn-scene-quiz p:empty { display:none; }

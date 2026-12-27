@@ -397,6 +397,11 @@ export class Planetarium4D {
   }
 
   focusConstellation(spec) {
+    this.rigView = "figure";
+    this.rigMotion = null;
+    this.camera.clearViewOffset();
+    this.camera.zoom=1;
+    this.camera.updateProjectionMatrix();
     while (this.rigGroup.children.length > 0) {
       const ch = this.rigGroup.children[0];
       if (ch.geometry) ch.geometry.dispose();
@@ -644,7 +649,7 @@ export class Planetarium4D {
       });
       this.labelsContainer.appendChild(el);
 
-      this.rigNodes.push({ mesh, labelEl: el, data: item, pos });
+      this.rigNodes.push({ mesh, labelEl: el, data: item, pos, original: pos.clone() });
     });
 
     const stdPoints = [];
@@ -791,7 +796,73 @@ export class Planetarium4D {
     this.rigGroup.add(this.timeOrb);
 
     const camOffset = new THREE.Vector3(scale * 2.4, scale * 1.6, scale * 3.1 + 8);
+    this.rigAnchor = { center, scale, offset: camOffset, compact: this.compactLabels };
     this.flyTo(center, center.clone().add(camOffset));
+  }
+
+  frameRig({left,top,right,bottom}) {
+    const w=window.innerWidth,h=window.innerHeight;
+    const camera=this.camera;
+    camera.clearViewOffset();
+    camera.zoom=1;
+    camera.aspect=w/h;
+    camera.updateProjectionMatrix();
+    if(!this.rigNodes.length || right-left<100 || bottom-top<85)return;
+    // Medir la extensión proyectada sin modificar el zoom elegido con el ratón.
+    const measure=camera.clone();
+    measure.position.copy(this.rigAnchor.center).add(this.rigAnchor.offset);
+    measure.lookAt(this.rigAnchor.center);
+    measure.updateMatrixWorld();
+    let dx=0,dy=0;
+    for(const node of this.rigNodes){
+      const projected=node.original.clone().project(measure);
+      dx=Math.max(dx,Math.abs(projected.x)*w);
+      dy=Math.max(dy,Math.abs(projected.y)*h);
+    }
+    const targetWidth=right-left-90, targetHeight=bottom-top-94;
+    if(this.rigView==='figure'){
+      camera.zoom=Math.max(.25,Math.min(1,targetWidth/(dx||1),targetHeight/(dy||1)));
+    }else{
+      camera.zoom=Math.max(.25,Math.min(1,(right-left)/w*1.15,(bottom-top)/h*1.3));
+    }
+    camera.setViewOffset(w,h,(w-left-right)/2,(h-top-bottom)/2,w,h);
+  }
+
+  // Cambiar la proyección conserva los mismos nodos y el mismo índice activo.
+  showRigView(view) {
+    if (!this.rigNodes.length || !['figure','line','digits','nine'].includes(view) || view === this.rigView) return;
+    this.rigView = view;
+    const { center, scale, offset, compact } = this.rigAnchor;
+    const values = this.rigNodes.map(node => toExactBigInt(node.data.number));
+    const min = values.reduce((a,b)=>a<b?a:b), max = values.reduce((a,b)=>a>b?a:b);
+    const rank = values.map(n=>values.filter(m=>m<n).length);
+    const size = scale * 1.24;
+    const targets = values.map((n,i)=>{
+      if(view === 'figure')return this.rigNodes[i].original.clone();
+      if(view === 'line'){
+        const x = min === max ? 0 : 2 * Number(n-min) / Number(max-min) - 1;
+        return center.clone().add(new THREE.Vector3(x * size,0,0));
+      }
+      if(view === 'digits'){
+        const digit = divisor => Number(n/divisor%10n)/9 - .5;
+        return center.clone().add(new THREE.Vector3(digit(1n),digit(10n),digit(100n)).multiplyScalar(size*1.5));
+      }
+      const angle=(misparKatan(n)-1)*2*Math.PI/9;
+      const radius=size*(.35+.6*rank[i]/Math.max(1,values.length-1));
+      return center.clone().add(new THREE.Vector3(Math.cos(angle)*radius,Math.sin(angle)*radius,0));
+    });
+    const nodeMeshes = new Set(this.rigNodes.map(node=>node.mesh));
+    const edges = this.rigGroup.children.filter(o=>o.isLineSegments && !nodeMeshes.has(o));
+    for(const edge of edges)edge.visible=false;
+    this.compactLabels = view==='figure' ? compact : true;
+    this.rigMotion = {targets,starts:this.rigNodes.map(node=>node.pos.clone()),edges,
+      progress:window.matchMedia('(prefers-reduced-motion: reduce)').matches?1:0};
+    const front = view==='line'||view==='nine';
+    const displacement = front ? new THREE.Vector3(0,0,3.15*size/Math.min(1,this.camera.aspect))
+      : offset.clone().multiplyScalar(1/Math.min(1,this.camera.aspect*1.5));
+    this.flyTo(center,center.clone().add(displacement));
+    if(this.rigMotion.progress===1)this.camAnim.progress=1;
+    this.highlightRigStep(this.activeRigIdx || 0);
   }
 
   highlightRigStep(stepIdx) {
@@ -822,6 +893,11 @@ export class Planetarium4D {
   }
 
   resetCameraOverview() {
+    this.rigMotion = null;
+    this.rigView = "figure";
+    this.camera.clearViewOffset();
+    this.camera.zoom=1;
+    this.camera.updateProjectionMatrix();
     this.labelsContainer.innerHTML = "";
     while (this.rigGroup.children.length > 0) {
       this.rigGroup.remove(this.rigGroup.children[0]);
@@ -864,14 +940,28 @@ export class Planetarium4D {
       const dx = e.clientX - this.pointerDownPos.x;
       const dy = e.clientY - this.pointerDownPos.y;
       if (dx * dx + dy * dy > 25) return;
-      if (!this.activePrimes) return;
-
       const rect = this.canvas.getBoundingClientRect();
       const mouse = new THREE.Vector2(
         ((e.clientX - rect.left) / rect.width) * 2 - 1,
         -((e.clientY - rect.top) / rect.height) * 2 + 1
       );
       this.raycaster.setFromCamera(mouse, this.camera);
+
+      // Los vértices de la figura (incluidas las esquinas compuestas) se
+      // seleccionan antes que la nube de primos que queda detrás.
+      let picked = null;
+      let distance = e.pointerType === 'touch' ? 22 : 14;
+      for (const node of this.rigNodes) {
+        const projected = node.pos.clone().project(this.camera);
+        if (Math.abs(projected.z)>1)continue;
+        const d = Math.hypot((projected.x-mouse.x)*rect.width/2,(projected.y-mouse.y)*rect.height/2);
+        if (d<distance) { picked=node; distance=d; }
+      }
+      if(picked && this.onPrimePicked) {
+        this.onPrimePicked(picked.data.number);
+        return;
+      }
+      if (!this.activePrimes) return;
 
       let bestPrime = null;
       let bestDistSq = 3.0;
@@ -905,7 +995,8 @@ export class Planetarium4D {
     const v = new THREE.Vector3();
 
     for (const node of this.rigNodes) {
-      if (this.compactLabels && node.labelEl.dataset.keepVisible !== "1") {
+      if ((this.compactLabels && node.labelEl.dataset.keepVisible !== "1")
+        || ((this.rigView!=='figure' || (w<620 && this.rigNodes.length>8)) && !node.labelEl.classList.contains('is-active') && !node.labelEl.classList.contains('is-broken'))) {
         node.labelEl.style.display = "none";
         continue;
       }
@@ -914,7 +1005,8 @@ export class Planetarium4D {
         node.labelEl.style.display = "none";
         continue;
       }
-      const x = (v.x * 0.5 + 0.5) * w;
+      const padding = w < 620 ? 47 : 16;
+      const x = Math.min(w-padding,Math.max(padding,(v.x * 0.5 + 0.5) * w));
       const y = (-v.y * 0.5 + 0.5) * h;
       node.labelEl.style.display = "inline-flex";
       node.labelEl.style.transform = `translate3d(${x.toFixed(1)}px, ${(y - 18).toFixed(1)}px, 0) translateX(-50%)`;
@@ -922,6 +1014,21 @@ export class Planetarium4D {
   }
 
   tick(dt) {
+    if(this.rigMotion){
+      const motion=this.rigMotion;
+      motion.progress=Math.min(1,motion.progress+dt*1.9);
+      const t=motion.progress*motion.progress*(3-2*motion.progress);
+      this.rigNodes.forEach((node,i)=>{
+        node.pos.lerpVectors(motion.starts[i],motion.targets[i],t);
+        node.mesh.position.copy(node.pos);
+      });
+      const active=this.rigNodes[this.activeRigIdx];
+      if(active && this.timeOrb)this.timeOrb.position.copy(active.pos);
+      if(t===1){
+        if(this.rigView==='figure')for(const edge of motion.edges)edge.visible=true;
+        this.rigMotion=null;
+      }
+    }
     this.unflattenCurrent += (this.unflattenTarget - this.unflattenCurrent) * Math.min(1, dt * 4.2);
     this.topologyCurrent += (this.topologyTarget - this.topologyCurrent) * Math.min(1, dt * 4.0);
 

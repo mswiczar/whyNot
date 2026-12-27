@@ -1595,17 +1595,17 @@
     },
     {
       "id": "giant_8d_no8",
-      "title": "La Megafamilia sin el 8 (12345679 → 97.654.321)",
+      "title": "La Megafamilia sin el 8 (12.345.769 → 97.654.321)",
       "category": "8 Cifras · 4.333 Primos",
       "subtitle": "Si usas del 1 al 9 juntos suman 45 (divisible por 3). Al quitar el 8 nacen 4.333 primos hermanos",
       "primes": [
         12345769,
-        12345967,
-        12346579,
-        12347569,
-        12347659,
+        12346597,
+        12354967,
+        12356749,
+        12356947,
+        97652413,
         97653421,
-        97654213,
         97654321
       ],
       "missing": [],

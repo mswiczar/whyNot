@@ -1,3 +1,4 @@
+import { guides } from './constellation-guide.mjs';
 // Material público compartido por la guía local y el servidor de DeepSeek.
 // Los enlaces se resuelven aquí. El proveedor solo puede elegir identificadores.
 const feature = id => './?feat=' + id;
@@ -28,6 +29,7 @@ export function sourceFor(lang, id) {
 }
 
 const topics = {
+  observatory: ['¿Qué estoy viendo?', 'What am I looking at?', 'Haceme una pregunta sobre esta figura', 'Ask me a question about this figure', 'Mostrame otra constelación', 'Show another constellation'],
   home: ['¿Qué significa desaplanar?', 'What does unfolding mean?', 'Mostrame el 37 en el plano', 'Show 37 on the grid', '¿Qué lograron con IA?', 'What did AI help with?'],
   hypercube: ['¿Por qué hay 16 vértices?', 'Why are there 16 vertices?', 'Activá el eje A', 'Turn on axis A', '¿Y con cinco ejes?', 'What about five axes?'],
   dimension: ['¿Qué demuestra este estudio?', 'What does this prove?', '¿Por qué hay 16 vértices?', 'Why are there 16 vertices?', 'Mostrame el cubo', 'Show me the cube'],
@@ -38,7 +40,24 @@ export function suggestions(lang, topic) {
   return (topics[topic] || topics.home).filter((_, i) => i % 2 === Number(lang === 'en'));
 }
 
+// Keep the page language for the controls. Short replies such as "97" or a
+// letter in a game inherit the previous question's language.
+export function replyLanguage(message, fallback = 'es') {
+  const s = normalize(message);
+  if (/\b(?:in english|en ingles)\b/.test(s)) return 'en';
+  if (/\b(?:in spanish|en espanol)\b/.test(s)) return 'es';
+  if (/[¿¡ñáéíóú]/i.test(message) || /\b(?:cuanto|cuantos|cuanta|cuantas|suma|fila|haceme|figura|constelacion|preguntame|diferente|ayuda|desafio|hola|ayudame|explicamelo|gracias)\b/.test(s)) return 'es';
+  if (/\b(?:sum|row|quartets|tens|ones|help|hello|challenge|thanks|unflatten|unfolding|play|axis|constellation|figure|ask|meaning|quiz|different)\b/.test(s)) return 'en';
+  const words = s.match(/[a-z]+/g) || [];
+  const english = /^(?:what|why|how|where|which|is|are|can|could|does|show|plot|unfold|unfolding|the|this|that|it|my|your|i|on|with|and|please|explain|tell|give|play|number|numbers|prime|primes|square|hypercube|cube|quartet|quartets|grid|line|hint|yes|another|next|help|hello|axis|turn|switch|dimension|meaning|thanks)$/;
+  const spanish = /^(?:que|por|como|donde|cual|es|son|hay|puedo|puede|podes|mostra|mostrame|desaplana|desaplanar|el|la|este|esto|ese|eso|del|las|los|en|con|y|favor|explica|explicame|decime|dame|quiero|jugamos|juguemos|jugar|numero|numeros|primo|primos|cuadrado|hipercubo|cubo|cuarteto|cuartetos|plano|recta|pista|si|dale|otro|otra|ayuda|hola|eje|activa|gracias)$/;
+  const score = words.reduce((n,w)=>n+Number(english.test(w))-Number(spanish.test(w)),0);
+  return score > 0 ? 'en' : score < 0 ? 'es' : fallback;
+}
+
 const knowledge = {
+  observatory: ['El observatorio muestra primos como puntos. Elegí una constelación para ver qué tienen en común y resolver una pregunta sobre ella.',
+    'The observatory shows primes as dots. Choose a constellation to see what connects its numbers and try a question about it.'],
   home: ['Probá mover el 97. En la recta importa su valor. En el plano, el 9 indica las decenas y el 7 las unidades. Tocá «Desaplanar la recta» y seguí el punto dorado. El número sigue valiendo 97.',
     'Try moving 97. Its value gives its position on the line. The grid uses 9 tens and 7 ones. Tap “Unfold the number line” and follow the gold dot. Its value stays 97.'],
   ai: ['Moises Swiczar planteó las preguntas de whyNot. Con ayuda de la IA se exploraron ejemplos, se escribieron programas y se revisaron resultados. En el 16/16 podés cambiar cuatro interruptores y verificar los 16 números. La evidencia son las cuentas y las pruebas que se pueden repetir.',
@@ -78,7 +97,9 @@ const knowledge = {
 export const actions = ['recta','cuarteto','cubo','ver_recta','ver_plano','ver_cubo',
   'mostrar_16','mostrar_25','mostrar_26','mostrar_cuartetos','proponer'];
 export const axes = ['eje_a','eje_b','eje_c','eje_d','ejes_cero'];
-const linked = {ai:['hypercube','dimension'], play:['home'], prime:['number'], hypercube:['hypercube','tesseract']};
+export const sceneActions = ['scene_explain','scene_distinct','scene_selected','scene_figure','scene_quiz','scene_point','scene_gap','scene_next','scene_prev',
+  'scene_line','scene_cube','scene_nine','scene_columns','scene_pause','scene_play'];
+const linked = {observatory:['demo'],ai:['hypercube','dimension'], play:['home'], prime:['number'], hypercube:['hypercube','tesseract']};
 const normalize = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿?¡!.,;:]+/g,' ').replace(/\s+/g,' ').trim();
 
 // L de 2 a 15, con repetición y tav adicional.
@@ -86,6 +107,9 @@ export const ceilings = [3,6,9,11,13,14,16,18,19,22,22,23,25,27];
 export const finalPrimes = [7,13,13,19,19,19,19,19,23,23,29,31,37,29];
 
 function match(s, topic) {
+  if (topic === 'magic' && /\b(?:column|columna|row|fila|sum|suma|centro|center)\b/.test(s)) return 'magic';
+  if (/\b(?:demostracion|proof|demuestra|prove)\b/.test(s)) return topic;
+  if (/\b(?:axis|eje|switch|interruptor)\s*[abcd]\b/.test(s)) return 'hypercube';
   if (/^quiero ver el 16$|enlace.*\b16\b|link.*\b16\b|\b(los|the) 16$/.test(s)) return 'hypercube';
   if (/^quiero ver el 25$|25\s*(\/|de|of|out of)\s*32|penteracto compacto/.test(s)) return 'twentyfive';
   if (/^quiero ver el 26$|26\s*(\/|de|of|out of)\s*32|5d|cinco ejes|five axes/.test(s)) return 'twentysix';
@@ -100,10 +124,10 @@ function match(s, topic) {
   if (/22|column|piso|floor|tav|1201/.test(s)) return 'floor';
   if (/guematr|gematr|hebr|letras|letters|hojas|sheets|alef|bet|97/.test(s)) return 'number';
   if (/\b(ia|ai)\b|lograron|achieve|inteligencia|moises|autor/.test(s)) return 'ai';
-  if (/observato|toca|click|demo|como uso|how do i use/.test(s)) return 'demo';
+  if (/observato|toca|click|\bdemo\b|como uso|how do i use/.test(s)) return 'demo';
   if (/recrea|jug|play|juego/.test(s)) return 'play';
-  if (/que es un primo|numeros primos|what is a prime|prime numbers/.test(s)) return 'prime';
-  if (/recta|line|plano|aplan|unfold|grid|de que se trata|whynot|que es esto|what is this/.test(s)) return 'home';
+  if (/que es un (numero )?primo|numeros primos|what is a prime|prime numbers/.test(s)) return 'prime';
+  if (/recta|line|plano|aplan|unfold|unflatten|grid|de que se trata|whynot|que es esto|what is this|website|gold dot|punto dorado/.test(s)) return 'home';
   if (/estudio|study|demuestra|explain this|paper|esto|this prove/.test(s)) return topic;
   return null;
 }
@@ -115,14 +139,16 @@ function explain(lang, key, action) {
 export function directAction(lang, topic, message) {
   const s = normalize(message);
   const say = (action, es, en) => ({answer:lang === 'en' ? en : es, sources:[], action});
+  if (/^(?:no |do not |don't |don't$|dont |why |por que |how does |como funciona )/.test(s))return null;
   if (/cuartet|quartet/.test(s) && /cuantos|how many|letras|letters|techo|tablas?|limits?|limites?|ceilings?|rompe|breaks/.test(s) &&
       !/por que|why|explica|explain/.test(s))
     return { ...say('mostrar_cuartetos', 'Probá cambiar la cantidad de letras. El primer filtro que rompe la progresión y el último que baja el techo pueden ser distintos.', 'Try changing the number of letters. The first filter to break the pattern can differ from the last one to lower the ceiling.'),sources:['limits'] };
-  if (/(propon|sugerir|dejar|mandar|suggest|submit|leave|share).*(idea|investiga|pregunta|research|question)/.test(s))
+  if (/(propon|propose|sugerir|dejar|mandar|suggest|submit|leave|share).*(idea|investiga|pregunta|research|question)/.test(s))
     return say('proponer','Escribí tu pregunta. Podés revisarla antes de enviarla al equipo de whyNot.', 'Write your question. You can review it before sending it to whyNot.');
   if (topic === 'hypercube') {
-    const axis = s.match(/(?:eje|axis|interruptor|switch)\s*([abcd])\b/);
-    if (/reinicia|apaga todos|reset|all off/.test(s)) return say('ejes_cero','Volvamos al vértice de partida.', 'Let’s return to the starting vertex.');
+    const axis = s.match(/\b(?:eje|axis|interruptor|switch)\s*([abcd])\b/);
+    if (/^(que|what|how|como|why|por que|no |do not )/.test(s)) return null;
+    if (/reinicia|apaga todos|reset|all off|turn off all axes/.test(s)) return say('ejes_cero','Volvamos al vértice de partida.', 'Let’s return to the starting vertex.');
     if (axis && /activa|encend|toca|apaga|cambia|mueve|move|toggle|turn |switch|desactiva/.test(s))
       return say('eje_'+axis[1], 'Mirá el vértice que queda al mover ese eje.', 'Look at the vertex after that move.');
   }
@@ -131,7 +157,7 @@ export function directAction(lang, topic, message) {
     return say(id, '¡Probemos! Tocá una respuesta o escribila. Si querés una ayuda, pedime una pista.', 'Let’s try it! Tap or type your answer. Ask for a hint whenever you like.');
   }
   const verb = /mostra|ponelo|pone |dibuj|marca |ubica|separa|desaplana|^aplana|ver |abr[ií] |show|draw|plot|open |unfold|flatten|split |place /;
-  if (!verb.test(s) || /\b(no|don t|por que|why|significa|mean|what is|que es)\b/.test(s)) return null;
+  if (!verb.test(s) || /\b(no|don t|por que|why|significa|mean|what is|que es|how does|funciona)\b/.test(s)) return null;
   const key = match(s,topic);
   const view = {twentyfive:'mostrar_25',twentysix:'mostrar_26',hypercube:'mostrar_16',clusters:'mostrar_cuartetos',cube:'ver_cubo'};
   if (view[key]) return explain(lang,key,view[key]);
@@ -153,16 +179,26 @@ export function localReply(lang, topic, message, lastSource) {
     'La guía local conoce los ejemplos del sitio. Probá con «¿Qué es la guematría?», «Mostrame el 37 en el plano» o «Juguemos con cuartetos».',sources:[]};
 }
 
-export function contextFor(lang, topic) {
+export function contextFor(lang, topic, message, featureId) {
+  const inScene = topic === 'observatory';
+  const guide = inScene && Object.hasOwn(guides,featureId) ? guides[featureId][lang] : null;
   const entries = Object.entries(knowledge).sort(([a],[b])=>Number(b===topic)-Number(a===topic));
   const text = [
     'Public whyNot guide. Answer for curious beginners. Prefer two or three short sentences, exact button names and one action. Give deeper math if requested. No claims of novelty or universal prediction.',
+    'Unfolding or desaplanar is the main idea of whyNot. Compare a number line with a new layout of the very same numbers. In English, call the action “Unfold the number line”.',
+    ...(inScene ? [
+      'You are INSIDE the live observatory. Anchor answers to the current selection and the number indicated in activity. If asked about this constellation, use its card below. Never assume a selected point is prime. Do not name a different constellation as current. Answer a why-question before suggesting an experiment.',
+      'Actions scene_quiz (ask the built-in question without revealing its solution), scene_explain, scene_gap (highlight a composite if present), scene_point (next point), scene_next/scene_prev (constellations), scene_pause/scene_play (time), scene_line, scene_cube, scene_nine and scene_columns directly control the live view. A request to see a composite is not a request to change constellations.',
+      guide ? 'Current card '+guide.title+'. '+guide.meaning+' '+guide.distinctive+' '+guide.look+' Conversation starter: '+guide.ask+' Challenge: '+guide.question+' Hint: '+guide.hint+' Explanation, only if asked: '+guide.why
+        : 'No named constellation selected. Explain the current view, or offer scene_quiz to select the cube with seven primes.'
+    ] : []),
     ...entries.map(([key,texts])=>key+' ['+(linked[key]||[key]).join(',')+'] '+texts[lang==='en'?1:0]),
     'Navigation: home has «Desaplanar la recta» / “Unfold the number line”, «Volver a la recta» / “Back to the number line”, «Abrir el observatorio» / “Open the observatory”. The original Spanish tour: Desaplanar al Cubo Real, 9 Hojas, Cubo 7/8, 9 cifras, hallazgos. Modo Avanzado opens Constelaciones & Hallazgos and Oráculo. Top bar “Hallazgos 12·16·4D” > Nuevos Hallazgos. Demo uses back to return. Research pages have ES/EN and proof below overview.',
+    'The chat uses the visitor’s question language, not necessarily the language of the controls. Explain directly in that language. Treat a question about a plotted number as a question about the active point. The number line shows magnitude; the figure view shows the actual connections; digits use units, tens and hundreds; in the constellation 9-sheet view the angle comes from the repeated digit sum and radius is ordinal rank. Some projections can coincide. Do not claim a number is missing solely because its dot overlaps another.',
     'The camera projection is a choice of representation. 3 digit scale has axes of digits. Other scales use blocks, height or family count. Digit sum repeated gives 1 through 9. A prime above 3 cannot have digital root 3,6,9. The time wheel cycles through permutations, not a physical time dimension. Distinguish fixed Hebrew letter bags in positional 3-digit blocks from plain additive gematria. Classical weights in order אבגדהוזחטיכלמנסעפצקרשת are 1..9,10..90 by tens,100..400 by hundreds. The 9-digit database has 50,847,534 primes below a billion.',
     'Hypercube page: buttons A, B, C, D toggle 5999994,69969960,99800100,999999000 added to 823251199. All on gives 1999020253. Use the current axis state. All sixteen preserve ten Hebrew letters. Source tesseract for 3D. Source dimension: Erdős 1964 plus prime number theorem and pigeonhole reasoning, existential not a practical locator. Source magic: 3 examples below one billion in classical spelling, zero in sofit within that search. Center 90445541. Demo square.',
     'Source clusters: k=3215009637779 tav, v=400k+b+{1,3,7,9}, b=20,140,260,470. Gaps 120,120,210. This is not the 16-vertex cube. Source sixgroups: k=2 and 9 final letters gives 6 quartets. Source limits: L includes the last letter, repeats and extra tav allowed. Modular maxima L=1..15: 1,3,6,9,11,13,14,16,18,19,22,22,23,25,27. Last primes lowering them: none,7,13,13,19,19,19,19,19,23,23,29,31,37,29. Different from the first prime excluding 3(L-1): 19 for L5, 17 for L6, 13 for all L>=7. Limits are not records of actual primes.',
     'Games recta, cuarteto, cubo start a challenge when asked. For a question about a running game use activity, give a concrete hint and do not start a new game. For explicit requests to show a number 0..99 on a line/grid choose ver_recta/ver_plano; ver_cubo shows the small cube. For results choose mostrar_16, mostrar_25, mostrar_26 or mostrar_cuartetos as appropriate. The latter shows a slider of 2 to 15 letters and the quartet ceilings. On hypercube page eje_a through eje_d and ejes_cero operate the actual controls. Other pages link to hypercube. Never claim to have executed something in advance. If a visitor has an idea, invite them to use proponer to suggest a research question. Only the visitor confirms sending. Never ask for private data.'
   ].join('\n');
-  return {text, sources:Object.keys(refs), actions:topic === 'hypercube' ? [...actions,...axes] : actions};
+  return {text, sources:Object.keys(refs), actions:inScene ? [...actions,...sceneActions] : topic === 'hypercube' ? [...actions,...axes] : actions};
 }

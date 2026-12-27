@@ -1,0 +1,59 @@
+.lab-help {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: .75rem 1rem;
+  padding: .75rem .9rem;
+  border-inline-start: 3px solid var(--accent-cyan);
+  border-radius: 3px 10px 10px 3px;
+  background: rgb(56 189 248 / 8%);
+}
+
+.lab-help p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-main);
+  font-size: .9rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.lab-help button {
+  flex: none;
+  min-height: 44px;
+  max-width: 100%;
+  padding: .55rem .9rem;
+  border: 1px solid var(--accent-cyan);
+  border-radius: .6rem;
+  background: transparent;
+  color: #b9e9ff;
+  font: inherit;
+  font-size: .86rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.lab-help button:hover {
+  background: rgb(56 189 248 / 15%);
+}
+
+.lab-help button:focus-visible {
+  outline: 2px solid var(--brand-color);
+  outline-offset: 3px;
+}
+
+/* Keep the tab row reachable when the dialog scrolls vertically. */
+#researchModal .research-tablist {
+  flex-shrink: 0;
+}
+
+@media (max-width: 660px) {
+  .lab-help {
+    flex-direction: column;
+    align-items: stretch;
+    gap: .55rem;
+    padding: .65rem .75rem;
+  }
+}

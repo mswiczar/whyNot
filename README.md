@@ -4,7 +4,9 @@
 
 **whyNot** desaplaná los **50.847.534 números primos** menores que `1.000.000.000` (**1 a 9 cifras**: las 3 vueltas completas `CDU״CDU׳CDU`), los escribe en **Guematría** y usa **coordenadas 100% reales sin un solo número aleatorio** (cero esferas inventadas, cero `jitter`).
 
-- **En vivo:** https://whynot.moshito.work
+- **En vivo (Observatorio 3D/4D):** https://whynot.moshito.work
+- **Publicación · Hipercubo de 16 primos con las mismas diez letras:** [Español](https://whynot.moshito.work/hipercubo/) · [English](https://whynot.moshito.work/hipercubo/en/)
+- **Publicación · Hipercubos de primos de dimensión arbitraria:** [Español](https://whynot.moshito.work/dimension-arbitraria/) · [English](https://whynot.moshito.work/dimension-arbitraria/en/)
 
 ## Investigación de hipercubos de primos
 
@@ -13,6 +15,7 @@
 - [Tres dimensiones](investigacion/hipercubos/tres-dimensiones/por-que-se-rompe-el-cubo.md) · Los 9.720 cubos de seis cifras y las reglas de intercambio.
 - [Cuatro dimensiones](investigacion/hipercubos/INFORME.md) · El censo de hasta diez cifras y el teseracto 16/16 con diez letras fijas (`823.251.199` → `1.999.020.253`).
 - [Cinco dimensiones](investigacion/hipercubos/quinta-dimension/CINCO.md) · Las 32 sumas, la prueba de existencia por bloques (`135` cifras) y el ensayo con dos álef.
+- [Dimensión arbitraria](investigacion/dimension-arbitraria/INFORME.md) · Demostración incondicional (Teorema de los Números Primos + Erdős 1964) de infinitos hipercubos de `2ᵈ` primos con idéntico inventario de bloques y letras hebreas para todo `d ≥ 1`, con [verificador racional y constructivo](investigacion/dimension-arbitraria/verificar_teorema.py).
 - [Revisión de cuartetos primos `400k + {1,3,7,9}`](investigacion/cuartetos/REVISION-CARBON.md) · Auditoría independiente del ensayo 8.032, aceleración exacta (`0,34 ms`) y prueba ciega de señal de letras.
 - [Doce primos simultáneos (`k·ת` + dos letras)](investigacion/doce-primos/INFORME.md) · Demostración del techo máximo de 3 cuartetos por módulo 21 y censo hasta 20 billones de `ת`: 7 casos y [84 primos verificados](investigacion/doce-primos/PRIMOS.md) (hasta `7.892.638.744.630.309`).
 - [Dieciséis primos simultáneos (`k·ת` + tres letras)](investigacion/tres-letras/INFORME.md) · Hallazgo de 4 cuartetos simultáneos en `k = 3.215.009.637.779` (`20, 140, 260, 470`), techo modular de 6 cuartetos (`24` primos), [23 parejas espejo alrededor de `1.050`](investigacion/tres-letras/EJEMPLOS.md) y demostración de que todo primo `> 401` se escribe como `k` letras `ת` seguidas de exactamente tres letras hebreas.

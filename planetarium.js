@@ -2,7 +2,7 @@
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { digitCount, formatExactInt, misparKatan, terminalFamily, toExactBigInt, toGematria } from "./gematria.js?v=2.9.0";
+import { digitCount, formatExactInt, misparKatan, terminalFamily, toExactBigInt, toGematria, toMinimalGematria } from "./gematria.js?v=3.0.0";
 
 const FAMILY_COLORS = {
   "א": new THREE.Color("#fbbf24"), // Oro (…1)
@@ -28,17 +28,20 @@ const SCALE_MAX_VAL = {
 const VERTEX_SHADER = /* glsl */ `
   attribute vec3 aPosCube;
   attribute vec3 aPosNine;
+  attribute vec3 aPosVert22;
   attribute vec3 aColor;
   attribute float aSize;
 
   uniform float uUnflatten;
-  uniform float uTopology; // 0 = Cubo Real de Guematría, 1 = 9 Hojas Reales del Alef-Bet
+  uniform float uTopology; // 0 = Cubo Real, 1 = 9 Hojas Reales, 2 = 22 Columnas Verticales Sin Base
   uniform float uPixelRatio;
 
   varying vec3 vColor;
 
   void main() {
-    vec3 target3D = mix(aPosCube, aPosNine, uTopology);
+    vec3 target3D = uTopology <= 1.0
+      ? mix(aPosCube, aPosNine, clamp(uTopology, 0.0, 1.0))
+      : mix(aPosNine, aPosVert22, clamp(uTopology - 1.0, 0.0, 1.0));
     float t = smoothstep(0.0, 1.0, uUnflatten);
     // Interpolación en línea recta pura: cero curvas falsas
     vec3 pos = mix(position, target3D, t);
@@ -122,6 +125,7 @@ export class Planetarium4D {
     this.pos1D = null;
     this.posCube = null;
     this.posNine = null;
+    this.posVert22 = null;
 
     this.raycaster = new THREE.Raycaster();
     this.pointerDownPos = { x: 0, y: 0 };
@@ -184,9 +188,11 @@ export class Planetarium4D {
     }
 
     const count = selectedIndices.length;
+    const maxFloor = Math.ceil(maxVal / 400) + 2;
     const pos1D = new Float32Array(count * 3);
     const posCube = new Float32Array(count * 3);
     const posNine = new Float32Array(count * 3);
+    const posVert22 = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
     const sizes = new Float32Array(count);
     const activePrimes = new Uint32Array(count);
@@ -232,6 +238,12 @@ export class Planetarium4D {
       posNine[k * 3 + 1] = height;
       posNine[k * 3 + 2] = Math.sin(angle) * rad;
 
+      // 4) Torre Vertical de 22 Columnas Sin Base (א..ת × Piso L_min × Forma Mínima I..IV)
+      const [vx, vy, vz] = this.computeVert22Coords(p, maxFloor);
+      posVert22[k * 3] = vx;
+      posVert22[k * 3 + 1] = vy;
+      posVert22[k * 3 + 2] = vz;
+
       const isSol = this.db.isSolitaire[idx] === 1;
       const isBridge = this.db.hasTBridge[idx] === 1;
       const tf = terminalFamily(p);
@@ -247,8 +259,40 @@ export class Planetarium4D {
       if (isSol && d >= 3) sizes[k] *= 1.4;
     }
 
-    this.uploadBuffers(pos1D, posCube, posNine, colors, sizes, activePrimes);
+    this.uploadBuffers(pos1D, posCube, posNine, posVert22, colors, sizes, activePrimes);
     return count;
+  }
+
+  computeVert22Coords(p, maxFloor) {
+    const q = Math.floor(p / 400);
+    const r = p % 400;
+    const h = Math.floor(r / 100);
+    const t = Math.floor(r / 10) % 10;
+    const u = r % 10;
+    const w = (h > 0 ? 1 : 0) + (t > 0 ? 1 : 0) + (u > 0 ? 1 : 0);
+    const L = q + w;
+    let colIdx = 22;
+    let shapeId = 4;
+    if (L === 1) {
+      shapeId = 0;
+      colIdx = u;
+    } else if (h === 0 && t === 0) {
+      shapeId = 1;
+      colIdx = 22;
+    } else if (h === 0) {
+      shapeId = 2;
+      colIdx = 9 + t;
+    } else if (t === 0) {
+      shapeId = 3;
+      colIdx = 18 + h;
+    } else {
+      shapeId = 4;
+      colIdx = u;
+    }
+    const x = (((colIdx - 1) / 21.0) - 0.5) * 154.0;
+    const y = ((L / Math.max(1, maxFloor)) - 0.5) * 136.0;
+    const z = ((shapeId - 2.5) * 22.0) + (((u - 5.0) / 4.0) * 4.5);
+    return [x, y, z];
   }
 
   // Sube buffers precalculados por primes9dWorker.js (7, 8 y 9 cifras desde archivo de disco)
@@ -258,22 +302,25 @@ export class Planetarium4D {
       payload.pos1D,
       payload.posCube,
       payload.posNine,
+      payload.posVert22,
       payload.colors,
       payload.sizes,
       payload.primes
     );
   }
 
-  uploadBuffers(pos1D, posCube, posNine, colors, sizes, activePrimes) {
+  uploadBuffers(pos1D, posCube, posNine, posVert22, colors, sizes, activePrimes) {
     this.pos1D = pos1D;
     this.posCube = posCube;
     this.posNine = posNine;
+    this.posVert22 = posVert22;
     this.activePrimes = activePrimes;
 
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(pos1D, 3));
     geo.setAttribute("aPosCube", new THREE.BufferAttribute(posCube, 3));
     geo.setAttribute("aPosNine", new THREE.BufferAttribute(posNine, 3));
+    geo.setAttribute("aPosVert22", new THREE.BufferAttribute(posVert22, 3));
     geo.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
     geo.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
 
@@ -301,9 +348,18 @@ export class Planetarium4D {
     const yn = this.posNine[k * 3 + 1];
     const zn = this.posNine[k * 3 + 2];
 
-    const tx = THREE.MathUtils.lerp(xc, xn, this.topologyCurrent);
-    const ty = THREE.MathUtils.lerp(yc, yn, this.topologyCurrent);
-    const tz = THREE.MathUtils.lerp(zc, zn, this.topologyCurrent);
+    let tx, ty, tz;
+    if (this.topologyCurrent <= 1.0 || !this.posVert22) {
+      const s = THREE.MathUtils.clamp(this.topologyCurrent, 0, 1);
+      tx = THREE.MathUtils.lerp(xc, xn, s);
+      ty = THREE.MathUtils.lerp(yc, yn, s);
+      tz = THREE.MathUtils.lerp(zc, zn, s);
+    } else {
+      const s = THREE.MathUtils.clamp(this.topologyCurrent - 1.0, 0, 1);
+      tx = THREE.MathUtils.lerp(xn, this.posVert22[k * 3], s);
+      ty = THREE.MathUtils.lerp(yn, this.posVert22[k * 3 + 1], s);
+      tz = THREE.MathUtils.lerp(zn, this.posVert22[k * 3 + 2], s);
+    }
 
     return new THREE.Vector3(
       THREE.MathUtils.lerp(x1, tx, t),
@@ -318,6 +374,10 @@ export class Planetarium4D {
     const clampedDigits = Math.min(9, Math.max(this.currentDigits, digitCount(bp)));
     const maxVal = SCALE_MAX_VAL[clampedDigits] || 1000000000;
     const pMod = bp > 999999999n ? Number(bp % 1000000000n) : Number(bp);
+    if (this.topologyTarget > 1.5) {
+      const [vx, vy, vz] = this.computeVert22Coords(pMod, Math.ceil(maxVal / 400) + 2);
+      return new THREE.Vector3(vx, vy, vz);
+    }
     if (this.topologyTarget > 0.5) {
       const mk = misparKatan(p);
       const angle = ((mk - 1) / 9.0) * Math.PI * 2.0;
@@ -355,7 +415,7 @@ export class Planetarium4D {
 
     const items = [];
     const layout = spec.layout || "auto";
-    const maxSlice = layout === "mirror_pairs" ? 46 : (layout === "box_m22" || layout === "hypercube_5d") ? 32 : 24;
+    const maxSlice = layout === "vertical_22_floor" ? 72 : layout === "mirror_pairs" ? 46 : (layout === "box_m22" || layout === "hypercube_5d") ? 32 : 24;
     const baseDigitKey = firstP ? toExactBigInt(firstP).toString().split("").sort().join("") : "";
 
     if (layout === "hypercube_5d" && Array.isArray(spec.vertices5d) && spec.vertices5d.length === 32) {
@@ -383,8 +443,8 @@ export class Planetarium4D {
           number: rawVal,
           formatted: formatExactInt(bp),
           isPrime: true,
-          isBridge: (layout === "quartet_grid" || layout === "box_m22") ? false : dk !== baseDigitKey,
-          gematria: toGematria(bp, false),
+          isBridge: (layout === "quartet_grid" || layout === "box_m22" || layout === "vertical_22_floor") ? false : dk !== baseDigitKey,
+          gematria: spec.useMinimalLabels ? (toMinimalGematria(bp)?.hebCompact || toGematria(bp, false)) : toGematria(bp, false),
           gematriaSofit: toGematria(bp, true),
           terminal: terminalFamily(bp)
         });
@@ -419,7 +479,7 @@ export class Planetarium4D {
 
     const n = items.length;
     this.compactLabels = n > 18;
-    const scale = layout === "hypercube_5d" ? 10.6 : layout === "hypercube_4d" ? 9.2 : layout === "quartet_grid" ? 8.8 : layout === "box_m22" ? 10.2 : layout === "mirror_pairs" ? 11.0 : (n <= 4 ? 5.2 : n === 8 ? 5.8 : 7.8);
+    const scale = layout === "vertical_22_floor" ? 11.4 : layout === "hypercube_5d" ? 10.6 : layout === "hypercube_4d" ? 9.2 : layout === "quartet_grid" ? 8.8 : layout === "box_m22" ? 10.2 : layout === "mirror_pairs" ? 11.0 : (n <= 4 ? 5.2 : n === 8 ? 5.8 : 7.8);
     const localPositions = [];
     const cmpExact = (a, b) => {
       const da = toExactBigInt(a.number);
@@ -499,6 +559,21 @@ export class Planetarium4D {
         const yRow = ((pairRank / Math.max(1, half - 1)) - 0.5) * (scale * 1.2);
         localPositions.push(new THREE.Vector3(signed * scale * 0.95, yRow, Math.abs(signed) * 2.2));
       });
+    } else if (layout === "vertical_22_floor" && n >= 1) {
+      // Tablero 3D exacto de un Piso Vertical L sobre las 22 posiciones horizontales (א..ת):
+      // X = posición real 1..22 (con ד, ו y ח vacíos), Y = estrato de Forma Mínima (I..IV), Z = resto módulo 400
+      items.sort(cmpExact);
+      for (const it of items) {
+        const minInfo = toMinimalGematria(it.number);
+        const colIdx = minInfo ? minInfo.leadColIdx : 22;
+        const sh = minInfo ? minInfo.shapeId : 4;
+        const rem = minInfo ? minInfo.remainder400 : 0;
+        localPositions.push(new THREE.Vector3(
+          (((colIdx - 1) / 21.0) - 0.5) * (scale * 2.35),
+          (sh - 2.5) * (scale * 0.44),
+          ((rem / 399.0) - 0.5) * (scale * 1.05)
+        ));
+      }
     } else if (layout === "magic_square_3x3" && n === 9) {
       // Cuadrado mágico Lo Shu 3×3 exacto en orden de filas: las 3 filas, las 3 columnas y las 2 diagonales suman 3 × centro
       for (let idx = 0; idx < 9; idx++) {
@@ -557,7 +632,7 @@ export class Planetarium4D {
       el.type = "button";
       el.className = `holo-label ${item.isPrime ? (item.isBridge ? "is-bridge" : "is-prime") : "is-broken"}`;
       const bItem = toExactBigInt(item.number);
-      const shortHeb = bItem > 999999999n ? `…${toGematria(Number(bItem % 1000n), false)}` : item.gematria;
+      const shortHeb = (!spec.useMinimalLabels && bItem > 999999999n) ? `…${toGematria(Number(bItem % 1000n), false)}` : item.gematria;
       const numFmt = item.formatted || formatExactInt(bItem);
       el.innerHTML = `<span class="heb" dir="rtl">${shortHeb}</span><span class="num">${numFmt}</span>`;
       el.title = item.isPrime
@@ -632,6 +707,25 @@ export class Planetarium4D {
         if (i + 1 < Math.floor(n / 2)) {
           stdPoints.push(this.rigNodes[i].pos, this.rigNodes[i + 1].pos);
           stdPoints.push(this.rigNodes[j].pos, this.rigNodes[j - 1].pos);
+        }
+      }
+    } else if (layout === "vertical_22_floor" && n >= 2) {
+      // Conecta primos de la misma Forma Mínima en oro y primos de igual columna entre formas en magenta
+      for (let i = 0; i < n; i++) {
+        const mi = toMinimalGematria(items[i].number);
+        for (let j = i + 1; j < n; j++) {
+          const mj = toMinimalGematria(items[j].number);
+          if (mi && mj && mi.shapeId === mj.shapeId) {
+            stdPoints.push(this.rigNodes[i].pos, this.rigNodes[j].pos);
+            break;
+          }
+        }
+        for (let j = i + 1; j < n; j++) {
+          const mj = toMinimalGematria(items[j].number);
+          if (mi && mj && mi.leadColIdx === mj.leadColIdx && mi.shapeId !== mj.shapeId) {
+            bridgePoints.push(this.rigNodes[i].pos, this.rigNodes[j].pos);
+            break;
+          }
         }
       }
     } else if (layout === "magic_square_3x3" && n === 9) {

@@ -5,15 +5,17 @@ import {
   MAX_SAFE_N,
   PrimeCosmosDB,
   digitCount,
+  enumerateVerticalFloor,
   formatExactInt,
   misparKatan,
   parseUserQuery,
   terminalFamily,
   toExactBigInt,
-  toGematria
-} from "./gematria.js?v=2.9.0";
-import { HarmonicEngine } from "./audio.js?v=2.9.0";
-import { Planetarium4D } from "./planetarium.js?v=2.9.0";
+  toGematria,
+  toMinimalGematria
+} from "./gematria.js?v=3.0.0";
+import { HarmonicEngine } from "./audio.js?v=3.0.0";
+import { Planetarium4D } from "./planetarium.js?v=3.0.0";
 
 function normalizeExactVal(raw) {
   const b = toExactBigInt(raw);
@@ -60,7 +62,7 @@ class WhyNotApp {
     this.db.init();
     const elapsed = (performance.now() - t0).toFixed(0);
 
-    const resp = await fetch("./data/discoveries.json?v=2.9.0");
+    const resp = await fetch("./data/discoveries.json?v=3.0.0");
     this.discoveries = await resp.json();
 
     for (const entries of Object.values(this.discoveries.lexicon)) {
@@ -82,6 +84,7 @@ class WhyNotApp {
     this.renderAlefBetKeyboard();
     this.renderTowerTable();
     this.renderResearchModal();
+    this.initVertical22Explorer();
     this.bindUI();
     this.initGuidedTour();
     this.updateAxesFormulaText();
@@ -136,7 +139,7 @@ class WhyNotApp {
 
   ensureWorker() {
     if (this.worker9d) return this.worker9d;
-    this.worker9d = new Worker("./primes9dWorker.js?v=2.6.0", { type: "module" });
+    this.worker9d = new Worker("./primes9dWorker.js?v=3.0.0", { type: "module" });
     this.worker9d.onmessage = (ev) => {
       const msg = ev.data;
       const status = document.getElementById("statusCounter");
@@ -193,6 +196,10 @@ class WhyNotApp {
     if (!box) return;
     if (this.planetarium.unflattenTarget < 0.25) {
       box.textContent = "Recta 1D Real: X = valor exacto proporcional del número (sin escala logarítmica oculta), Y = 0, Z = 0.";
+      return;
+    }
+    if (this.planetarium.topologyTarget > 1.5) {
+      box.textContent = "22 Columnas Verticales (Sin Base): X = 22 posiciones א..ת (ד, ו y ח vacíos eternos) · Y = Piso mínimo de letras L = ⌊N/400⌋ + w(r) · Z = Forma Mínima I..IV.";
       return;
     }
     if (this.planetarium.topologyTarget > 0.5) {
@@ -340,8 +347,13 @@ class WhyNotApp {
       researchDialog.showModal();
     });
 
+    const verticalDialog = document.getElementById("vertical22Modal");
+    document.getElementById("btnOpenVerticalModal").addEventListener("click", () => {
+      verticalDialog.showModal();
+    });
+
     if (!("closedBy" in HTMLDialogElement.prototype)) {
-      for (const dlg of [dialog, researchDialog]) {
+      for (const dlg of [dialog, researchDialog, verticalDialog]) {
         dlg.addEventListener("click", (event) => {
           if (event.target !== dlg) return;
           const rect = dlg.getBoundingClientRect();
@@ -393,6 +405,9 @@ class WhyNotApp {
 
     const firstVal = normalizeExactVal(feat.vertices5d?.[0]?.val ?? feat.primes[0]);
     this.setUnflattenUI(1.0);
+    if (feat.layout === "vertical_22_floor") {
+      this.setTopologyUI(2);
+    }
     this.planetarium.focusConstellation(feat);
     this.inspectValue(firstVal, null, feat.insight, false, feat);
   }
@@ -559,6 +574,27 @@ class WhyNotApp {
       </div>
     `;
 
+    if (info.minimal) {
+      const m = info.minimal;
+      const colsHtml = m.activeCols
+        .map((c) => c.isTav ? `<bdi dir="rtl">${c.char}</bdi>×${c.countFormatted}` : `<bdi dir="rtl">${c.char}</bdi>(${c.val})`)
+        .join(" + ");
+      const altHtml = m.altMinimalForms
+        ? (m.altMinimalForms.length === 1
+          ? ` · <strong>Combinación única</strong> en ${m.floorFormatted} letras`
+          : ` · ${m.altMinimalForms.length} formas mínimas: <strong dir="rtl">${m.altMinimalForms.join(" · ")}</strong>`)
+        : "";
+      html += `
+        <div class="min-gem-banner">
+          <div class="min-gem-top">
+            <span><strong>Espacio Vertical 22L (Sin Base):</strong> Piso <code>L = ${m.floorFormatted}</code> · <strong>${m.shapeCode}</strong> (<code>${m.shapeFormula}</code>)</span>
+            <button type="button" class="link-btn" data-open-floor="${m.floorBig.toString()}">🏛 Ver Piso ${m.floorFormatted} →</button>
+          </div>
+          <div>Fichas activas en las 22 columnas: <strong dir="rtl">${m.hebCompact}</strong> [${colsHtml}]${altHtml}</div>
+        </div>
+      `;
+    }
+
     if (info.tavThree) {
       const t3 = info.tavThree;
       const lettersStr = t3.letters.map((l) => `${l.char} (${l.val})`).join(" + ");
@@ -673,6 +709,14 @@ class WhyNotApp {
     }
 
     container.innerHTML = html;
+
+    container.querySelectorAll("[data-open-floor]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (this.openVerticalFloorModal) {
+          this.openVerticalFloorModal(btn.dataset.openFloor);
+        }
+      });
+    });
 
     container.querySelectorAll("[data-jump]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1280,6 +1324,185 @@ class WhyNotApp {
         btn.addEventListener("click", () => projectFeatFromModal(btn.dataset.projFeat));
       });
     }
+  }
+
+  initVertical22Explorer() {
+    const dialog = document.getElementById("vertical22Modal");
+    if (!dialog) return;
+    const form = document.getElementById("v22FloorForm");
+    const input = document.getElementById("v22FloorInput");
+    const btnPrev = document.getElementById("btnV22PrevFloor");
+    const btnNext = document.getElementById("btnV22NextFloor");
+    const btnProj = document.getElementById("btnV22Project3D");
+    const summaryEl = document.getElementById("v22FloorSummary");
+    const matrixEl = document.getElementById("v22MatrixGrid");
+    const filterRowEl = document.getElementById("v22ShapeFilterRow");
+    const primesGridEl = document.getElementById("v22PrimesGrid");
+
+    let currentFloorData = null;
+    let activeShapeFilter = "all"; // "all" | "1" | "2" | "3" | "4" | "unique"
+    const FORBIDDEN_INDICES = new Set([3, 5, 7]); // ד=4, ו=6, ח=8 (0-indexed)
+
+    const renderFloor = (rawFloor) => {
+      const clean = String(rawFloor).replace(/[.,\s]/g, "");
+      if (!/^\d+$/.test(clean) || BigInt(clean) < 1n) return;
+      const data = enumerateVerticalFloor(clean, this.db);
+      if (!data) return;
+      currentFloorData = data;
+      input.value = data.floorFormatted;
+
+      dialog.querySelectorAll("[data-v22-preset]").forEach((p) => {
+        p.classList.toggle("is-selected", p.dataset.v22Preset === data.floorBig.toString());
+      });
+
+      const quartetBadge = data.byShape[1] === 4
+        ? ` · <strong>★ ¡Cuarteto completo 4/4 en Forma I!</strong>`
+        : "";
+      summaryEl.innerHTML =
+        `<strong>Piso Vertical L = ${data.floorFormatted}</strong> · Rango sin base: <code>[${data.minIntFormatted} .. ${data.maxIntFormatted}]</code> · ` +
+        `<strong>${data.totalIntegers}</strong> enteros (<strong>${data.candidateSlots}</strong> candidatos coprimos con 10) → ` +
+        `<strong>${data.primes.length} números primos verificados</strong>${quartetBadge}`;
+
+      // Render 22 horizontal columns (א=1 .. ת=400)
+      const maxColCnt = Math.max(1, ...data.colOccupancy);
+      matrixEl.innerHTML = ALEFBET_KEYS.map((k, idx) => {
+        const cnt = data.colOccupancy[idx];
+        const isForb = FORBIDDEN_INDICES.has(idx);
+        const isTav = idx === 21;
+        const pct = cnt > 0 ? Math.max(12, Math.round((cnt / maxColCnt) * 100)) : 0;
+        const cls = [
+          "v22-col",
+          cnt > 0 ? "is-active-col" : "",
+          isForb ? "is-forbidden" : "",
+          isTav ? "is-tav" : ""
+        ].filter(Boolean).join(" ");
+        const title = isForb
+          ? `Columna ${idx + 1}: ${k.char} (${k.val}) — Cañón prohibido eterno (0 primos en todo el universo)`
+          : `Columna ${idx + 1}: ${k.char} (${k.name} = ${k.val}) — presente en ${cnt} primo(s) de este piso`;
+        return `
+          <div class="${cls}" title="${title}">
+            <span class="v22-idx">#${idx + 1}</span>
+            <div class="v22-bar-track"><div class="v22-bar-fill" style="height:${pct}%"></div></div>
+            <span class="v22-heb" dir="rtl">${k.char}</span>
+            <span class="v22-val">${k.val}</span>
+            <span class="v22-cnt">${cnt}</span>
+          </div>
+        `;
+      }).join("");
+
+      const hasUniquenessInfo = data.floorBig === 2n || data.floorBig === 3n;
+      const uniqueCount = hasUniquenessInfo
+        ? data.primes.filter((p) => p.altMinimalForms && p.altMinimalForms.length === 1).length
+        : 0;
+
+      const filters = [
+        { id: "all", label: `Todas (${data.primes.length})` },
+        ...(data.byShape[0] > 0 ? [{ id: "0", label: `Semillas (${data.byShape[0]})` }] : []),
+        { id: "1", label: `Forma I ת+U (${data.byShape[1]})` },
+        { id: "2", label: `Forma II ת+D+U (${data.byShape[2]})` },
+        { id: "3", label: `Forma III ת+C+U (${data.byShape[3]})` },
+        { id: "4", label: `Forma IV ת+C+D+U (${data.byShape[4]})` },
+        ...(hasUniquenessInfo ? [{ id: "unique", label: `Combinación única (${uniqueCount})` }] : [])
+      ];
+      if (!filters.some((f) => f.id === activeShapeFilter)) activeShapeFilter = "all";
+
+      filterRowEl.innerHTML = filters.map((f) => `
+        <button type="button" class="case-pill ${activeShapeFilter === f.id ? "is-selected" : ""}" data-v22-shape="${f.id}">
+          ${f.label}
+        </button>
+      `).join("");
+
+      filterRowEl.querySelectorAll("[data-v22-shape]").forEach((b) => {
+        b.addEventListener("click", () => {
+          activeShapeFilter = b.dataset.v22Shape;
+          renderFloor(data.floorBig.toString());
+        });
+      });
+
+      const shownPrimes = data.primes.filter((p) => {
+        if (activeShapeFilter === "all") return true;
+        if (activeShapeFilter === "unique") return p.altMinimalForms && p.altMinimalForms.length === 1;
+        return String(p.shapeId) === activeShapeFilter;
+      });
+
+      primesGridEl.innerHTML = shownPrimes.length === 0
+        ? `<div style="color:var(--text-muted);font-size:0.78rem;padding:0.4rem">0 primos en esta forma dentro del Piso L = ${data.floorFormatted}.</div>`
+        : shownPrimes.map((p) => {
+          const altNote = p.altMinimalForms
+            ? (p.altMinimalForms.length === 1 ? " · Única" : ` · ${p.altMinimalForms.length} pares/ternas (${p.altMinimalForms.join(" / ")})`)
+            : "";
+          return `
+            <button type="button" class="v22-prime-card" data-v22-jump="${p.exactStr}">
+              <div class="v22-prime-top">
+                <span class="v22-prime-num">${p.formatted}</span>
+                <span class="v22-prime-heb" dir="rtl">${p.hebCompact}</span>
+              </div>
+              <div class="v22-prime-meta">${p.shapeCode} · Col #${p.leadColIdx}${altNote}</div>
+            </button>
+          `;
+        }).join("");
+
+      primesGridEl.querySelectorAll("[data-v22-jump]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetVal = normalizeExactVal(btn.dataset.v22Jump);
+          dialog.close();
+          if (this.guidedActive) document.getElementById("btnExitGuide")?.click();
+          this.setUnflattenUI(1.0);
+          this.setTopologyUI(2);
+          this.inspectValue(targetVal, null, null, true);
+        });
+      });
+    };
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      renderFloor(input.value);
+    });
+
+    btnPrev.addEventListener("click", () => {
+      if (!currentFloorData || currentFloorData.floorBig <= 1n) return;
+      renderFloor((currentFloorData.floorBig - 1n).toString());
+    });
+
+    btnNext.addEventListener("click", () => {
+      if (!currentFloorData) return;
+      renderFloor((currentFloorData.floorBig + 1n).toString());
+    });
+
+    dialog.querySelectorAll("[data-v22-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeShapeFilter = "all";
+        renderFloor(btn.dataset.v22Preset);
+      });
+    });
+
+    btnProj.addEventListener("click", () => {
+      if (!currentFloorData || currentFloorData.primes.length === 0) return;
+      const d = currentFloorData;
+      dialog.close();
+      if (this.guidedActive) document.getElementById("btnExitGuide")?.click();
+      const customFeat = {
+        id: `vertical_floor_${d.floorBig.toString()}`,
+        title: `Piso Vertical L = ${d.floorFormatted} (${d.primes.length} primos · 22 Columnas Sin Base)`,
+        layout: "vertical_22_floor",
+        useMinimalLabels: true,
+        primes: d.primes.map((p) => p.val),
+        missing: [],
+        insight: `Piso Vertical L = ${d.floorFormatted} en guematría aditiva mínima sin base ([${d.minIntFormatted} .. ${d.maxIntFormatted}]): ${d.primes.length} primos reales distribuidos en Forma I (${d.byShape[1]}), Forma II (${d.byShape[2]}), Forma III (${d.byShape[3]}) y Forma IV (${d.byShape[4]}). Las columnas ד (4), ו (6) y ח (8) permanecen en cero absoluto.`
+      };
+      this.setUnflattenUI(1.0);
+      this.setTopologyUI(2);
+      this.planetarium.focusConstellation(customFeat);
+      this.inspectValue(d.primes[0].val, null, customFeat.insight, false, customFeat);
+    });
+
+    this.openVerticalFloorModal = (floorStr) => {
+      activeShapeFilter = "all";
+      renderFloor(floorStr);
+      dialog.showModal();
+    };
+
+    renderFloor("3");
   }
 
   initGuidedTour() {

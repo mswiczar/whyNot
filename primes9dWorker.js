@@ -94,6 +94,42 @@ function colorForPrime(p) {
   return [0.204, 0.827, 0.600];              // ט esmeralda (9)
 }
 
+// Coordenadas 100% deterministas de las 22 posiciones horizontales (א..ת) sin base posicional:
+// X = columna característica entre las 22 letras (ד=4, ו=6, ח=8 quedan 100% vacías; ב=2 y ה=5 solo en L=1)
+// Y = altura exacta del Piso Vertical L_min(p) = floor(p/400) + w(p mod 400)
+// Z = capa exacta de Forma Mínima (I..IV) + desplazamiento de unidad {1,3,7,9}
+function vertical22Coords(p, maxFloor) {
+  const q = Math.floor(p / 400);
+  const r = p % 400;
+  const h = Math.floor(r / 100);
+  const t = Math.floor(r / 10) % 10;
+  const u = r % 10;
+  const w = (h > 0 ? 1 : 0) + (t > 0 ? 1 : 0) + (u > 0 ? 1 : 0);
+  const L = q + w;
+  let colIdx = 22;
+  let shapeId = 4;
+  if (L === 1) {
+    shapeId = 0;
+    colIdx = u;
+  } else if (h === 0 && t === 0) {
+    shapeId = 1;
+    colIdx = 22;
+  } else if (h === 0) {
+    shapeId = 2;
+    colIdx = 9 + t;
+  } else if (t === 0) {
+    shapeId = 3;
+    colIdx = 18 + h;
+  } else {
+    shapeId = 4;
+    colIdx = u;
+  }
+  const x = (((colIdx - 1) / 21.0) - 0.5) * 154.0;
+  const y = ((L / Math.max(1, maxFloor)) - 0.5) * 136.0;
+  const z = ((shapeId - 2.5) * 22.0) + (((u - 5.0) / 4.0) * 4.5);
+  return [x, y, z];
+}
+
 self.onmessage = async (ev) => {
   const { digits } = ev.data;
   try {
@@ -106,12 +142,14 @@ self.onmessage = async (ev) => {
     const maxVal = spec.limit;
     const stride = spec.stride;
     const maxMillions = Math.max(1, maxVal / 1000000);
+    const maxFloor = Math.ceil(maxVal / 400) + 2;
 
     // Contar exactamente cuántos puntos entrarán con este paso uniforme
     const estCount = Math.ceil(spec.exactTotal / stride) + 2;
     const pos1D = new Float32Array(estCount * 3);
     const posCube = new Float32Array(estCount * 3);
     const posNine = new Float32Array(estCount * 3);
+    const posVert22 = new Float32Array(estCount * 3);
     const colors = new Float32Array(estCount * 3);
     const sizes = new Float32Array(estCount);
     const primeVals = new Uint32Array(estCount);
@@ -150,6 +188,12 @@ self.onmessage = async (ev) => {
       posNine[outIdx * 3 + 1] = height;
       posNine[outIdx * 3 + 2] = Math.sin(angle) * rad;
 
+      // 4) Torre Vertical de 22 Columnas Sin Base (א..ת × Piso L_min × Forma Mínima I..IV)
+      const [vx, vy, vz] = vertical22Coords(p, maxFloor);
+      posVert22[outIdx * 3] = vx;
+      posVert22[outIdx * 3 + 1] = vy;
+      posVert22[outIdx * 3 + 2] = vz;
+
       const [cr, cg, cb] = colorForPrime(p);
       colors[outIdx * 3] = cr;
       colors[outIdx * 3 + 1] = cg;
@@ -174,6 +218,7 @@ self.onmessage = async (ev) => {
     const final1D = pos1D.slice(0, outIdx * 3);
     const finalCube = posCube.slice(0, outIdx * 3);
     const finalNine = posNine.slice(0, outIdx * 3);
+    const finalVert22 = posVert22.slice(0, outIdx * 3);
     const finalCol = colors.slice(0, outIdx * 3);
     const finalSizes = sizes.slice(0, outIdx);
     const finalPrimes = primeVals.slice(0, outIdx);
@@ -188,11 +233,12 @@ self.onmessage = async (ev) => {
         pos1D: final1D,
         posCube: finalCube,
         posNine: finalNine,
+        posVert22: finalVert22,
         colors: finalCol,
         sizes: finalSizes,
         primes: finalPrimes
       },
-      [final1D.buffer, finalCube.buffer, finalNine.buffer, finalCol.buffer, finalSizes.buffer, finalPrimes.buffer]
+      [final1D.buffer, finalCube.buffer, finalNine.buffer, finalVert22.buffer, finalCol.buffer, finalSizes.buffer, finalPrimes.buffer]
     );
   } catch (err) {
     self.postMessage({ type: "error", message: err.message });

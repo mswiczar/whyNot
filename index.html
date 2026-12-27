@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>whyNot · Observatorio 4D de Primos, Guematría y Permutaciones</title>
-  <link rel="stylesheet" href="./styles.css?v=2.9.0">
+  <link rel="stylesheet" href="./styles.css?v=3.0.0">
   <script type="importmap">
     {
       "imports": {
@@ -25,7 +25,7 @@
     <div class="brand-block">
       <div class="brand-mark">א׳</div>
       <div>
-        <h1 class="brand-title">whyNot <span class="badge-4d">9 Cifras · 4D 16/16 · 5D 26/32</span></h1>
+        <h1 class="brand-title">whyNot <span class="badge-4d">9 Cifras · 22 Cols Sin Base · 4D · 5D</span></h1>
         <p class="brand-sub" id="statusCounter">Cargando primos exactos…</p>
       </div>
     </div>
@@ -51,6 +51,9 @@
       <button type="button" class="seg-btn" data-topology="1" title="Las 9 hojas finas exactas del Alef-Bet (sin ancho artificial; muestra los 3 vacíos 3-6-9)">
         9 Hojas Reales (1..9)
       </button>
+      <button type="button" class="seg-btn" data-topology="2" title="22 posiciones horizontales (א..ת) sin base posicional: altura = piso mínimo L de letras; ד, ו y ח vacíos">
+        22 Cols Vertical (Sin Base)
+      </button>
     </div>
 
     <div class="time-controls">
@@ -62,6 +65,9 @@
       </button>
       <button type="button" id="btnAudio" class="btn-ghost" aria-pressed="false" title="Activar sonido armónico cuando una permutación toca un primo">
         🔇 Audio
+      </button>
+      <button type="button" id="btnOpenVerticalModal" class="btn-accent-outline" title="Explorar cualquier Piso Vertical L sobre las 22 posiciones horizontales (א..ת) en guematría aditiva mínima sin base">
+        🏛 Pisos 22L
       </button>
       <button type="button" id="btnOpenResearchModal" class="btn-accent-outline" title="Explorar los hallazgos verificados: 16 primos (3 letras), 12 primos (2 letras, 84 primos), Teseracto 4D y Cuartetos">
         🔬 Hallazgos 12·16·4D
@@ -301,6 +307,69 @@
     </div>
   </dialog>
 
-  <script type="module" src="./app.js?v=2.9.0"></script>
+  <!-- Modal Light-Dismiss: Explorador Vertical de 22 Columnas (Sin Base Posicional) -->
+  <dialog id="vertical22Modal" closedby="any" aria-labelledby="vertical22ModalTitle">
+    <div class="modal-inner research-modal-inner">
+      <div class="modal-header">
+        <div>
+          <h2 id="vertical22ModalTitle">Espacio Vertical de 22 Columnas · Guematría Aditiva Mínima (Sin Base)</h2>
+          <p class="modal-sub">Cero potencias de 10 o 1.000: solo las 22 posiciones horizontales (<bdi dir="rtl">א=1 … ת=400</bdi>) subiendo por cantidad mínima de letras <code>L = ⌊N/400⌋ + w(N mod 400)</code></p>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="btn-close" aria-label="Cerrar explorador vertical">✕</button>
+        </form>
+      </div>
+
+      <div class="v22-controls">
+        <form id="v22FloorForm" class="v22-floor-form" autocomplete="off">
+          <label for="v22FloorInput">Piso Vertical <code>L</code>:</label>
+          <button type="button" id="btnV22PrevFloor" class="btn-ghost" title="Bajar un piso (L − 1)">◀ L−1</button>
+          <input type="text" id="v22FloorInput" value="3" autofocus aria-label="Número de piso vertical L">
+          <button type="button" id="btnV22NextFloor" class="btn-ghost" title="Subir un piso (L + 1)">L+1 ▶</button>
+          <button type="submit" class="btn-go">Ir al Piso</button>
+          <button type="button" id="btnV22Project3D" class="btn-accent">✦ Proyectar Piso en 3D</button>
+        </form>
+
+        <div class="case-pill-row" role="group" aria-label="Pisos verticales destacados">
+          <button type="button" class="case-pill" data-v22-preset="1">Piso 1 (4 semillas)</button>
+          <button type="button" class="case-pill" data-v22-preset="2">Piso 2 (28p · 25 únicos)</button>
+          <button type="button" class="case-pill is-selected" data-v22-preset="3">Piso 3 (Récord 70p)</button>
+          <button type="button" class="case-pill" data-v22-preset="5">Piso 5 (2º máx · 59p)</button>
+          <button type="button" class="case-pill" data-v22-preset="620">Piso 620 (1er Cuarteto Forma I)</button>
+          <button type="button" class="case-pill" data-v22-preset="902562">Piso 902.562 (Mínimo 5p)</button>
+          <button type="button" class="case-pill" data-v22-preset="2500000">Piso 2.500.000 (Frontera 10⁹)</button>
+          <button type="button" class="case-pill" data-v22-preset="50057606">Piso 50.057.606 (Ensayo #8.032)</button>
+        </div>
+      </div>
+
+      <div id="v22FloorSummary" class="tav3-banner"></div>
+
+      <div>
+        <div class="v22-section-label">Ocupación en vivo de las 22 posiciones horizontales en este Piso (las columnas <bdi dir="rtl">ד=4, ו=6, ח=8</bdi> tienen 0 primos en todo el universo):</div>
+        <div id="v22MatrixGrid" class="v22-matrix" role="region" aria-label="Matriz de ocupación de las 22 letras hebreas"></div>
+      </div>
+
+      <div class="case-pill-row" id="v22ShapeFilterRow" role="group" aria-label="Filtrar primos del piso por forma mínima de letras"></div>
+
+      <div id="v22PrimesGrid" class="v22-prime-grid" role="region" aria-label="Primos verificados del piso vertical seleccionado"></div>
+
+      <div class="modal-insights">
+        <div class="insight-card">
+          <h3>Ancho Fijo Universal = 400 (<bdi dir="rtl">ת</bdi>)</h3>
+          <p>Desde <strong>L = 3 hasta el infinito</strong>, todo piso contiene exactamente <strong>400 enteros</strong> y <strong>160 candidatos</strong> coprimos con 10, sin crecer en ancho jamás.</p>
+        </div>
+        <div class="insight-card">
+          <h3>21 Columnas Binarias + Ascensor <bdi dir="rtl">ת</bdi></h3>
+          <p>En forma mínima, las columnas <bdi dir="rtl">א..ש</bdi> llevan solo <strong>0 o 1 ficha</strong> (<bdi dir="rtl">ד, ו, ח</bdi> siempre 0). Toda la altura vertical infinita se apila exclusivamente en la columna 22 (<bdi dir="rtl">ת</bdi>).</p>
+        </div>
+        <div class="insight-card">
+          <h3>Las 4 Formas Mínimas (50.847.534 primos)</h3>
+          <p><strong>Forma I</strong> (<bdi dir="rtl">ת+U</bdi>): 2,50 % · <strong>Forma II</strong> (<bdi dir="rtl">ת+D+U</bdi>): 22,50 % · <strong>Forma III</strong> (<bdi dir="rtl">ת+C+U</bdi>): 7,50 % · <strong>Forma IV</strong> (<bdi dir="rtl">ת+C+D+U</bdi>): 67,50 %.</p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js?v=3.0.0"></script>
 </body>
 </html>

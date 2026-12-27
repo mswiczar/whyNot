@@ -39,6 +39,12 @@
   background: rgb(56 189 248 / 15%);
 }
 
+.lab-questions {display:flex; flex-wrap:wrap; gap:.35rem; max-width:55%}
+.lab-questions > button {flex:auto; min-height:40px; font-size:.82rem; padding:.38rem .55rem}
+.lab-questions > [data-assistant="lab"] {background:#bde4ff; color:#081626}
+.lab-questions > [data-assistant="lab"]:hover {background:#deefff}
+@media(max-width:660px){.lab-questions{max-width:100%}}
+
 .lab-help button:focus-visible {
   outline: 2px solid var(--brand-color);
   outline-offset: 3px;

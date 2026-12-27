@@ -14,7 +14,7 @@
 - **Prime hypercubes in arbitrary dimensions** · [English](https://whynot.moshito.work/dimension-arbitraria/en/) · [Español](https://whynot.moshito.work/dimension-arbitraria/)
 - **3×3 magic squares of nine primes sharing the same letters** · [English](https://whynot.moshito.work/cuadrado-magico/en/) · [Español](https://whynot.moshito.work/cuadrado-magico/)
 
-## Home page, observatory and assistant · v3.3.1
+## Home page, observatory and assistant · v3.3.2
 
 The bilingual home page follows 97 from the number line to a grid of tens and ones. Choose **Listen and play** for a narrated introduction. **Open the observatory** starts a six-step tour in [English](https://whynot.moshito.work/?demo=1&lang=en) or [Spanish](https://whynot.moshito.work/?demo=1&lang=es). Use **ES / EN** to switch the language of the guide, number and word explorer, filters and lab panels without losing your place or your selection.
 
@@ -24,7 +24,11 @@ In **Ask or play**, try “Show me 37 on the number line,” “Now separate its
 
 The five-step introduction to 97 includes hints and the cube with seven prime corners. Try “Show me 25/32” in the chat. Switch cubes and tap a corner to see its value and whether it is prime or composite. You can minimize the conversation and pick it up again on the same page.
 
-In the observatory, **Explore & ask** offers 27 constellations. Each card explains what makes the figure unusual, asks an open question and offers a challenge. Tap a point to pause the motion and see a note about that number. Choose **Ask about this point** to discuss it in English or Spanish. The assistant remembers your selection and can switch views, highlight a composite number or move to the next point. Help is also available in the discoveries, letter floors and digit counts panels.
+In the [observatory](https://whynot.moshito.work/?demo=1&lang=en), type in **Ask about this line…** or tap 97 and choose **Ask about this point**. The conversation appears beside the scene on a desktop and below it on a phone. **How to read it** explains the symbols, the 22 Hebrew letters, the floor of a number and how exact counts differ from a visual sample.
+
+Choose **Play** to answer by tapping an option or typing A, B or C. Each figure has a challenge and a hint. Progress is saved in the browser when local storage is available and shared between English and Spanish. The challenges and the symbol guide work without AI requests.
+
+**Constellations** offers 27 figures. Each card explains what makes the figure unusual, asks an open question and offers a challenge. Tap a point to pause the motion and see a note about that number. Choose **Ask about this point** to discuss it in English or Spanish. The assistant remembers your selection and can switch views, highlight a composite number or move to the next point. Help is also available in the discoveries, letter floors and digit counts panels.
 
 **Figure**, **Digits**, **9 sheets** and **Number line** rearrange the same points. Digits uses the last three digits as coordinates. On the nine sheets, the angle shows the digital root and the radius follows the rank of each number by value. Different numbers can overlap in a projection. The catalog shows eight members of the family of 4,333 primes formed by rearranging 12345679. Run `node --test tests/constelaciones.test.mjs` to check the census and bilingual cards.
 

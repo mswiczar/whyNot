@@ -1,10 +1,10 @@
 import { guides } from "./constellation-guide.mjs";
+import { demoCopy } from "./demo-copy.js";
 
 const LANGUAGE_KEY = "whynot.home.language";
 
 const COPY = {
   es: {
-    panel: "Entender y preguntar",
     language: "Idioma del observatorio y del asistente",
     choose: (count) => `Elegí entre ${count} constelaciones`,
     placeholder: "Elegí una figura",
@@ -18,10 +18,7 @@ const COPY = {
     digits: "Cifras",
     nine: "9 hojas",
     line: "Recta",
-    ask: "Preguntá sobre esta figura",
-    askGeneral: "Preguntá al asistente",
-    quickAsk: "Preguntar",
-    challenge: "Desafiarme",
+    play: "Jugar",
     controls: "Ver controles",
     scene: "Ver figura",
     read: "Escuchar",
@@ -29,7 +26,6 @@ const COPY = {
     voiceError: "No hay una voz en español disponible en este dispositivo."
   },
   en: {
-    panel: "Explore & ask",
     language: "Observatory and assistant language",
     choose: (count) => `Choose from ${count} constellations`,
     placeholder: "Choose a figure",
@@ -43,10 +39,7 @@ const COPY = {
     digits: "Digits",
     nine: "9 sheets",
     line: "Number line",
-    ask: "Ask about this figure",
-    askGeneral: "Ask the assistant",
-    quickAsk: "Ask",
-    challenge: "Challenge me",
+    play: "Play",
     controls: "Show controls",
     scene: "Show figure",
     read: "Listen",
@@ -69,19 +62,26 @@ export function installObservatoryPanel(app) {
   panel.setAttribute("aria-labelledby", "wn-observatory-toggle");
   panel.innerHTML = `
     <header class="wn-observatory-head">
-      <button type="button" id="wn-observatory-toggle" class="wn-observatory-toggle" aria-expanded="false" aria-controls="wn-observatory-drawer">
-        <span class="wn-observatory-chevron" aria-hidden="true"></span>
-        <span data-copy="panel"></span>
-      </button>
-      <button type="button" class="wn-observatory-view" aria-controls="wn-observatory-controls"></button>
-      <button type="button" class="wn-observatory-quick-ask" data-assistant="">
-        <span class="wn-observatory-ask-mark" aria-hidden="true">?</span>
-        <span class="wn-observatory-quick-label" data-copy="quickAsk"></span>
-      </button>
-      <div class="wn-observatory-language" role="group">
-        <button type="button" data-language="es" lang="es" aria-label="Español">ES</button>
-        <button type="button" data-language="en" lang="en" aria-label="English">EN</button>
+      <div class="wn-observatory-tools">
+        <button type="button" id="wn-observatory-toggle" class="wn-observatory-toggle" aria-expanded="false" aria-controls="wn-observatory-drawer">
+          <span class="wn-observatory-chevron" aria-hidden="true"></span>
+          <span data-demo-copy="panel"></span>
+        </button>
+        <button type="button" class="wn-observatory-view" aria-controls="wn-observatory-controls"></button>
+        <button type="button" class="wn-observatory-play" data-assistant="constelacion" data-copy="play"></button>
+        <div class="wn-observatory-language" role="group">
+          <button type="button" data-language="es" lang="es" aria-label="Español">ES</button>
+          <button type="button" data-language="en" lang="en" aria-label="English">EN</button>
+        </div>
       </div>
+      <form id="wn-ask-form" class="wn-observatory-ask">
+        <label for="wn-ask-input" class="wn-observatory-ask-label" data-demo-copy="askLabel"></label>
+        <input id="wn-ask-input" type="text" maxlength="600" autocomplete="off" enterkeyhint="send">
+        <button type="submit" class="wn-observatory-quick-ask">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5a7.5 7.5 0 0 1-7.5 7.5H4l2.3-3.5A7.5 7.5 0 1 1 20.5 11.5Z"/><path d="M9.5 11.5h6"/></svg>
+          <span data-demo-copy="askButton"></span>
+        </button>
+      </form>
     </header>
     <div id="wn-observatory-drawer" class="wn-observatory-drawer" hidden>
       <div class="wn-observatory-select">
@@ -113,8 +113,6 @@ export function installObservatoryPanel(app) {
         </div>
       </div>
       <div class="wn-observatory-actions">
-        <button type="button" data-assistant=""></button>
-        <button type="button" data-assistant="constelacion" data-copy="challenge"></button>
         <button type="button" class="wn-observatory-listen" hidden></button>
       </div>
       <p class="wn-observatory-status" role="status" hidden></p>
@@ -135,7 +133,7 @@ export function installObservatoryPanel(app) {
   const languageButtons = languageGroup.querySelectorAll("button");
   const drawer = panel.querySelector(".wn-observatory-drawer");
   const select = panel.querySelector("select");
-  const selectLabel = panel.querySelector("label");
+  const selectLabel = drawer.querySelector('label[for="wn-observatory-feature"]');
   const representations = panel.querySelector(".wn-observatory-representations");
   const representationButtons = Array.from(representations.querySelectorAll("button"));
   const representationNote = representations.querySelector(".wn-observatory-representation-note");
@@ -146,8 +144,6 @@ export function installObservatoryPanel(app) {
   const invitation = figure.querySelector(".wn-observatory-invitation");
   const meaning = figure.querySelector(".wn-observatory-meaning");
   const look = figure.querySelector(".wn-observatory-look");
-  const ask = drawer.querySelector('[data-assistant=""]');
-  const quickAsk = panel.querySelector(".wn-observatory-quick-ask");
   const listen = panel.querySelector(".wn-observatory-listen");
   const status = panel.querySelector(".wn-observatory-status");
   const synth = window.speechSynthesis;
@@ -194,9 +190,6 @@ export function installObservatoryPanel(app) {
     figure.hidden = !guide;
     representations.hidden = !guide;
     listen.hidden = !guide || !canRead;
-    ask.textContent = COPY[language][guide ? "ask" : "askGeneral"];
-    quickAsk.setAttribute("aria-label", ask.textContent);
-    quickAsk.title = ask.textContent;
     title.textContent = guide?.title || "";
     distinctive.textContent = guide?.distinctive || "";
     distinctive.parentElement.hidden = !guide?.distinctive;
@@ -220,16 +213,20 @@ export function installObservatoryPanel(app) {
     if (language === nextLanguage) return;
     language = nextLanguage;
     if(document.documentElement.lang !== language)document.documentElement.lang = language;
-    const copy = COPY[language];
-    languageGroup.setAttribute("aria-label", copy.language);
+    const copy = demoCopy[language];
+    const panelCopy = COPY[language];
+    languageGroup.setAttribute("aria-label", panelCopy.language);
     for (const button of languageButtons) {
       button.setAttribute("aria-pressed", String(button.dataset.language === language));
     }
     for (const node of panel.querySelectorAll("[data-copy]")) {
-      node.textContent = copy[node.dataset.copy];
+      node.textContent = panelCopy[node.dataset.copy];
     }
-    selectLabel.textContent = copy.choose(features.length);
-    const placeholder = new Option(copy.placeholder, "");
+    for (const node of panel.querySelectorAll("[data-demo-copy]")) {
+      node.textContent = copy[node.dataset.demoCopy];
+    }
+    selectLabel.textContent = panelCopy.choose(features.length);
+    const placeholder = new Option(panelCopy.placeholder, "");
     placeholder.disabled = true;
     select.replaceChildren(placeholder, ...features.map(({ id }) => new Option(guides[id][language].title, id)));
     setFigureView(hud.dataset.observatoryView === "scene");

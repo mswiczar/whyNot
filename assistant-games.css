@@ -88,3 +88,60 @@
 .wn-cube-number strong { font-size:clamp(.98rem,4.3vw,1.2rem); }
 .wn-cube-number span, .wn-math .wn-cube-help { font-size:.84rem; color:#b1c8df; }
 .wn-math .wn-cube-help { margin:.6rem auto 0; text-align:center; text-wrap:balance; }
+
+.wn-scene-quiz {
+  display:grid;
+  gap:.45rem;
+  padding:.7rem;
+  background:#0c182c;
+  border:1px solid #345272;
+  border-radius:.85rem;
+}
+.wn-scene-progress {
+  display:grid;
+  gap:.3rem;
+  color:#c5ecff;
+  font-size:.8rem;
+  font-variant-numeric:tabular-nums;
+}
+.wn-scene-progress progress {
+  width:100%;
+  height:.4rem;
+  appearance:none;
+  accent-color:#79d8f7;
+  background:#254057;
+  border:0;
+  border-radius:1rem;
+}
+.wn-scene-progress progress::-webkit-progress-bar { background:#254057; border-radius:1rem; }
+.wn-scene-progress progress::-webkit-progress-value { background:#79d8f7; border-radius:1rem; }
+.wn-scene-progress progress::-moz-progress-bar { background:#79d8f7; border-radius:1rem; }
+.wn-scene-answer-help { color:#c4d9ed; font-size:.8rem; }
+.wn-scene-quiz button:disabled { cursor:default; }
+.wn-scene-quiz .wn-scene-feedback { padding:.2rem 0; }
+.wn-scene-quiz .wn-scene-feedback[data-kind=success] { color:#aff9d8; }
+.wn-scene-actions .wn-scene-next-challenge {
+  background:#ffe1a1;
+  border-color:#ffe1a1;
+  color:#192336;
+}
+.wn-scene-actions .wn-scene-next-challenge:hover { background:#fff0cd; }
+
+/* Keep the question and its answers together above the mobile keyboard. */
+.wn-docked .wn-quick-choices {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:.32rem;
+  padding:.45rem;
+}
+.wn-quick-choices > :not(button) {grid-column:1/-1}
+.wn-docked .wn-quick-choices button {padding:.38rem .15rem; text-align:center; overflow-wrap:anywhere; font-variant-numeric:tabular-nums}
+@media (max-width: 1099px) and (min-height: 500px) {
+  .wn-docked.wn-assistant-dialog[open]:not(.wn-assistant-compact):has(.wn-scene-quiz) {
+    height:min(calc(var(--wn-viewport-height,100dvh) * .62),33rem);
+  }
+  .wn-docked .wn-assistant-message:has(.wn-scene-quiz) {width:100%; max-width:100%; padding:.5rem .55rem}
+  .wn-docked .wn-assistant-message:has(.wn-scene-quiz) .wn-assistant-message-text {font-size:.9rem; line-height:1.38}
+  .wn-docked .wn-scene-quiz {margin-top:.3rem}
+  .wn-docked .wn-scene-answer-help {font-size:.76rem}
+}

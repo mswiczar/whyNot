@@ -267,6 +267,15 @@ function clausesOf(text) {
 // can match this exception. Extra instructions must still pass the filter.
 const cardQuestions = new Set();
 const exhibitWords = new Set();
+const visualTerms = new Set((
+  'cuadraditos cuadradito colores blanco blanca blancos blancas roja rojo rojas rojos negro negra amarillas esferas esfera '+
+  'bola bolitas puntitos fondo unen une lineas significan representa representan pantalla dibujan dibuja ven vemos todos faltan '+
+  'aproximacion aproximaciones aproximado aproximados aproximada exacta exacto exactos redondeo muestreo muestra estimacion '+
+  'formas forma i ii iii iv ocupacion leters columans trata tantos tantas distribuyen pequeno pequena mismas misma mismo mas mayor menor raro numero familia '+
+  'esas esos rayas rayitas cubo distribucion parecidos diferencias many smallest biggest distributed distribution '+
+  'dot dots ball moving moves move colors colours white red hollow circles spheres squares lines connect '+
+  'forms approximation approximations approximate approximated exact sampling sample sampled drawn displayed visible'
+).split(/\s+/));
 for (const entry of Object.values(guides)) {
   for (const card of [entry.es,entry.en]) {
     for (const prompt of [card.ask,card.question]) cardQuestions.add(withoutPunctuation(clean(prompt)));
@@ -281,6 +290,11 @@ for (const entry of Object.values(guides)) {
 // Short commands without a mathematical subject need the matching page.
 function matchesPage(clause, topic) {
   if (!topics.has(topic)) return false;
+  if (topic==='observatory' && /^(?:por que (?:el )?\d+ y (?:el )?\d+ son de la misma familia|que tiene de raro este numero)$/.test(clause)) return true;
+  if (topic==='observatory' && /^(?:que (?:es cada cosa|significa todo esto)|por que se mueve|what does everything mean|why is it moving)$/.test(clause)) return true;
+  if (topic === 'observatory'
+    && /\b(?:primos?|figuras?|numeros?|cubos?|familias?|rayas?|rayitas?|circulos?|esferas?|cuadraditos?|cuadrados?|puntitos?|puntos?|lineas?|colores|formas?|columnas?|aproximaci\w*|aproximad\w*|muestreo|exact[ao]s?|primes?|numbers?|figures?|circles?|spheres?|dots?|squares?|lines?|forms?|colou?rs?|columns?|approximat\w*|sampling|exact)\b/.test(clause)
+    && hasAllowedVocabulary(clause, visualTerms)) return true;
   if (topic === 'observatory' && /^(?:que tengo que mirar|what should i look for|que estoy viendo|por que es especial|como lo veo por cifras|que hay de raro|de que se trata esta figura|what do these numbers have in common|que tienen en comun estos numeros)$/.test(clause)) return true;
   if (followUp.test(clause) || siteFollowUp.test(clause) || repeatRequest.test(clause)
     || languageEnglish.test(clause) || languageSpanish.test(clause)) return true;

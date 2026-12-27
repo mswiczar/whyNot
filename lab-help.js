@@ -1,3 +1,4 @@
+import { keyQuestions } from './scene-key.js';
 // Descriptions for the laboratory dialogs. Only the published examples and
 // the rendered result of a floor selection contribute to the chat context.
 function researchHelp(dialog, app, en, format) {
@@ -95,9 +96,13 @@ export function installLabHelp(app) {
     const panel = dialog.querySelector('.lab-help');
     const summary = panel.querySelector('p');
     if (summary.textContent !== text) summary.textContent = text;
-    const button = panel.querySelector('button');
+    const button = panel.querySelector('[data-assistant="lab"]');
     const label = en ? 'Ask about this' : 'Preguntar sobre esto';
     if (button.textContent !== label) button.textContent = label;
+    for(const b of panel.querySelectorAll('[data-help-key]')){
+      const question=keyQuestions[b.dataset.helpKey][Number(en)];
+      if(b.dataset.question!==question)b.textContent=b.dataset.question=question;
+    }
     document.body.dataset.labContext = text.slice(0, 450);
   };
 
@@ -114,7 +119,18 @@ export function installLabHelp(app) {
     // Keep the parent modal open. The shared delegated listener opens the
     // assistant above it and restores focus to this button on close.
     ask.addEventListener('click', update);
-    note.append(text, ask);
+    const links=document.createElement('div');
+    links.className='lab-questions';
+    links.append(ask);
+    const topics=dialog.id==='vertical22Modal'?['columns','floor','shapes']:dialog.id==='towerModal'?['samples']:[];
+    for(const topic of topics){
+      const b=document.createElement('button');
+      b.type='button';
+      b.dataset.assistant='help';
+      b.dataset.helpKey=topic;
+      links.append(b);
+    }
+    note.append(text, links);
     (dialog.querySelector('.research-tablist') ?? dialog.querySelector('.modal-header')).after(note);
     observer.observe(dialog, { attributes: true, attributeFilter: ['open'] });
     const tabs = dialog.querySelector('.research-tablist');

@@ -14,7 +14,7 @@
 - **Publicación · Hipercubos de primos de dimensión arbitraria:** [Español](https://whynot.moshito.work/dimension-arbitraria/) · [English](https://whynot.moshito.work/dimension-arbitraria/en/)
 - **Publicación · Cuadrados mágicos `3×3` de nueve primos con las mismas letras:** [Español](https://whynot.moshito.work/cuadrado-magico/) · [English](https://whynot.moshito.work/cuadrado-magico/en/)
 
-## Portada, observatorio y asistente · v3.3.1
+## Portada, observatorio y asistente · v3.3.2
 
 La portada en español e inglés invita a seguir el 97 desde la recta hasta una cuadrícula de decenas y unidades. **Escuchar y jugar** inicia un recorrido narrado. **Abrir el observatorio** lleva al [explorador de seis pasos en español](https://whynot.moshito.work/?demo=1&lang=es) o [en inglés](https://whynot.moshito.work/?demo=1&lang=en). El selector **ES / EN** cambia el idioma de la guía, el oráculo, los filtros y los paneles del laboratorio sin perder el paso ni la selección.
 
@@ -24,7 +24,11 @@ En **Preguntá o jugá** podés probar «mostrame el 37 en la recta», «ahora s
 
 Los cinco pasos de la visita del 97 incluyen pistas y la figura del cubo con siete primos. En el chat, probá «Mostrame el 25/32». Cambiá de cubo y tocá un vértice para leer su valor y su clasificación. Podés minimizar la conversación y retomarla en la misma página.
 
-Dentro del observatorio, **Entender y preguntar** permite elegir entre 27 constelaciones. Cada ficha explica qué tiene de particular y propone una pregunta abierta y un reto. Al tocar un punto, se detiene el movimiento y aparece una nota sobre el número. Usá **Preguntar por este punto** para conversar en español o inglés. El asistente conserva la selección y puede cambiar de representación, mostrar un compuesto o señalar el siguiente punto. Las ayudas también están en los paneles de hallazgos, pisos y cantidades por cifras.
+En el [observatorio](https://whynot.moshito.work/?demo=1&lang=es), escribí en el campo **Preguntá por la recta…** o tocá el 97 y elegí **Preguntar por este punto**. En escritorio, la conversación queda junto a la escena. En celular aparece debajo. **Cómo leerlo** explica los símbolos, las 22 letras, el piso de un número y la diferencia entre un conteo exacto y una muestra visual.
+
+Con **Jugar** podés contestar tocando una de tres opciones o escribiendo A, B o C. Hay pistas y un reto por figura. Los aciertos se guardan en el navegador cuando el almacenamiento local está disponible. El progreso se comparte entre español e inglés. El juego y las respuestas de la leyenda funcionan sin consumir consultas de IA.
+
+**Constelaciones** permite elegir entre 27 figuras. Cada ficha explica qué tiene de particular y propone una pregunta abierta y un reto. Al tocar un punto, se detiene el movimiento y aparece una nota sobre el número. Usá **Preguntar por este punto** para conversar en español o inglés. El asistente conserva la selección y puede cambiar de representación, mostrar un compuesto o señalar el siguiente punto. Las ayudas también están en los paneles de hallazgos, pisos y cantidades por cifras.
 
 Las vistas **Figura**, **Cifras**, **9 hojas** y **Recta** redistribuyen los mismos puntos. En Cifras se usan las tres últimas cifras. En 9 hojas el ángulo indica la raíz digital y el radio sigue el orden de los valores. Una proyección puede superponer números. El catálogo muestra una selección de ocho miembros de la familia de 4.333 primos que reordenan 12345679. El censo y las fichas bilingües se verifican con `node --test tests/constelaciones.test.mjs`.
 

@@ -3,6 +3,8 @@ import { installObservatoryPanel } from './observatory-panel.js';
 import { installLabHelp } from './lab-help.js';
 import { installResearchLanguage } from './demo-research-en.js';
 import { englishFactors } from './demo-catalog-en.js';
+import { demoCopy } from './demo-copy.js';
+import { keyTopic, explainKey, installKey } from './scene-key.js';
 
 export let scene;
 const clean = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[¿?¡!.,;:]/g,' ').replace(/\s+/g,' ').trim();
@@ -50,23 +52,58 @@ export function installObservatory(app) {
   body.dataset.article='observatory';
   const catalog=app.discoveries.featured;
   const canvas=document.getElementById('cosmosCanvas');
+  const hud=document.getElementById('hudGrid');
+  // A legible zoom of the first hundred, built from the same exact prime table.
+  const introLine=document.createElement('div');
+  introLine.className='wn-first-line';
+  introLine.hidden=true;
+  introLine.innerHTML='<span>0</span><span>100</span>';
+  for(const n of app.db.primes){
+    if(n>=100)break;
+    const dot=document.createElement('button');
+    dot.type='button';
+    dot.dataset.prime=String(n);
+    dot.setAttribute('aria-label',String(n));
+    dot.style.left=n+'%';
+    const labels=[7,23,37,53,79,97];
+    const i=labels.indexOf(n);
+    if(i>=0){
+      dot.dataset.pos=i%2?'above':'below';
+      dot.innerHTML='<b>'+n+'</b>';
+    }
+    dot.addEventListener('click',()=>app.onPointPicked(n));
+    introLine.append(dot);
+  }
+  hud.append(introLine);
   const hasRig=()=>app.planetarium.rigNodes.length>0;
   const current=()=>hasRig()?catalog.find(f=>f.id===app.visibleFeatureId):null;
   const view=()=>app.planetarium.unflattenTarget<0.25?'line':views[1+app.planetarium.topologyTarget];
-  let pendingFrame=0;
+  let pendingFrame=0, mapKey, returnStep=null;
   function reframe(){
     cancelAnimationFrame(pendingFrame);
     pendingFrame=requestAnimationFrame(()=>{
-      if(!hasRig())return;
       const rect=selector=>document.querySelector(selector).getBoundingClientRect();
-      const left=rect('.hud-left'), right=rect('.hud-right');
-      const bottom=[rect('#timelineBar'),rect('#guidedCard'),box.getBoundingClientRect()]
+      const dock=document.querySelector('.wn-docked[open]')?.getBoundingClientRect();
+      const side=dock && matchMedia('(min-width: 1100px) and (min-height: 620px)').matches;
+      const left=rect('.hud-left'), right=side?dock:rect('.hud-right');
+      const bottom=[rect('#timelineBar'),rect('#guidedCard'),box.getBoundingClientRect(),...(!side && dock?[dock]:[])]
         .filter(r=>r.height).map(r=>r.top);
       const narrow=window.innerWidth<=820;
-      app.planetarium.frameRig({
+      const area={
         left:narrow?0:left.right, right:narrow||!right.width?window.innerWidth:right.left,
-        top:rect('.hud-topbar').bottom, bottom:Math.min(window.innerHeight,...bottom)
-      });
+        top:Math.max(rect('.hud-topbar').bottom,mapKey?.querySelector('summary').getBoundingClientRect().bottom||0),
+        bottom:Math.min(window.innerHeight,...bottom)
+      };
+      app.planetarium.frameRig(area);
+      const first=app.guidedActive && app.guidedIdx===0 && !hasRig() && view()==='line';
+      const zoom=first && area.bottom-area.top>=115;
+      introLine.hidden=!zoom;
+      canvas.classList.toggle('wn-line-zoom',zoom);
+      if(zoom){
+        introLine.style.width=Math.min(770,area.right-area.left-62)+'px';
+        introLine.style.left=(area.left+area.right)/2+'px';
+        introLine.style.top=(area.top+area.bottom)/2+'px';
+      }
     });
   }
   const label=language=>({
@@ -78,10 +115,14 @@ export function installObservatory(app) {
   function timeline() {
     const node=hasRig()?app.activeSequence[app.seqCursor]:null;
     body.dataset.assistantState=[
-      'vista='+(current()?app.planetarium.rigView:view()), 'digits='+app.activeDigits, 'time='+(app.timePlaying?'on':'off'),
+      'vista='+(current()?app.planetarium.rigView:view()), app.guidedActive && app.guidedIdx===0?'0..100 · 25 primes':'digits='+app.activeDigits, 'time='+(app.timePlaying?'on':'off'),
       node?'n='+node.number+' · '+(node.isPrime?'prime':'composite')+' · '+node.gematria:'',
       node?.factors||''
     ].filter(Boolean).join(' · ').slice(0,250);
+    if (box.dataset.picked==='true' && (app.timePlaying || box.dataset.number!==String(node?.number))) {
+      if(app.timePlaying)caption();
+      else caption(pointRelation(document.documentElement.lang),true);
+    } else notifyContext();
   }
   function sync(){
     body.dataset.featureId=current()?.id||'';
@@ -100,6 +141,7 @@ export function installObservatory(app) {
   function select(id){
     const item=catalog.find(f=>f.id===id);
     if(!item)return;
+    returnStep=null;
     leaveTour();
     if(item.layout!=='vertical_22_floor')app.setTopologyUI(0);
     app.selectFeaturedConstellation(item);
@@ -134,12 +176,14 @@ export function installObservatory(app) {
     reframe();
     return text;
   }
-  function pointInfo(language){
+  function pointInfo(language,brief=false){
     const t=tr(language);
     const n=hasRig() && app.activeSequence[app.seqCursor];
     if(!n)return information(language).meaning;
     const num=BigInt(n.number).toLocaleString(language==='en'?'en-US':'es-AR');
+    if(BigInt(n.number)===1n)return t('1 · No es primo ni compuesto','1 · Neither prime nor composite');
     const kind=n.isPrime?t('primo','prime'):t('compuesto','composite');
+    if(brief)return num+' · '+kind;
     const factor=n.factors?' · '+(language==='en'?englishFactors(n.factors):n.factors):'';
     const digits=String(n.number).padStart(3,'0').slice(-3);
     const root=1+Number((BigInt(n.number)-1n)%9n);
@@ -152,6 +196,10 @@ export function installObservatory(app) {
     if(!node)return information(language).look;
     const n=BigInt(node.number);
     const fmt=v=>BigInt(v).toLocaleString(language==='en'?'en-US':'es-AR');
+    if(n===1n)return t('El 1 solo tiene un divisor positivo. Un primo tiene dos.','1 has only one positive divisor. A prime has two.');
+    if(!f && (n===97n||n===79n))return t('97 y 79 usan las mismas cifras y los dos son primos. ¿Qué cambia al invertirlas?',
+      '97 and 79 use the same digits and both are prime. What changes when the digits swap places?');
+    if(!f && !node.isPrime && node.factors)return fmt(n)+' = '+node.factors;
     if(f?.layout==='magic_square_3x3'){
       const i=f.primes.findIndex(v=>BigInt(v)===n);
       const start=i-i%3;
@@ -179,26 +227,99 @@ export function installObservatory(app) {
     const digits=String(n).split('').map(Number);
     return digits.join(' + ')+' = '+digits.reduce((a,b)=>a+b,0)+'. '+(information(language).ask||'');
   }
+  function keyState(){
+    const node=hasRig() && app.activeSequence[app.seqCursor];
+    return {number:node?.number??97,layout:current()?.layout||'',digits:app.activeDigits,
+      activeView:current()?app.planetarium.rigView:view(),
+      gap:hasRig()?app.activeSequence.find(item=>!item.isPrime):undefined};
+  }
+  function helpReply(message,lang) {
+    const copy=demoCopy[lang];
+    const promptIndex=copy.stepPrompts.slice(0,3).flat().indexOf(message);
+    const id=keyTopic(message) || ['line','prime','axes','axes','sheets','sheets'][promptIndex];
+    if(!id)return null;
+    const values=keyState();
+    if(document.body.dataset.labContext)values.number=97;
+    return {answer:explainKey(id,lang,values),sources:[],local:true};
+  }
+  function context(lang){
+    const copy=demoCopy[lang], info=information(lang);
+    const feature=current(), node=hasRig() && app.activeSequence[app.seqCursor];
+    const point=node && box.dataset.picked==='true';
+    const guided=app.guidedActive && !point;
+    const step=app.guidedIdx;
+    const mode=feature?app.planetarium.rigView:view();
+    const key=[feature?.id||'',mode,point?node.number:'',guided?step:'',app.activeDigits].join('|');
+    if(point){
+      const n=BigInt(node.number).toLocaleString(lang==='en'?'en-US':'es-AR');
+      return {key,title:(lang==='en'?'Point ':'Punto ')+n,description:pointInfo(lang,true)+'. '+pointRelation(lang),
+        prompts:copy.pointPrompts,placeholder:copy.pointPlaceholder(n)};
+    }
+    if(guided){
+      const details=app.guidedSteps[step][lang];
+      return {key,title:details.title,description:details.text,prompts:copy.stepPrompts[step],placeholder:copy.stepPlaceholder[step]};
+    }
+    const columns=mode==='columns'||feature?.layout==='vertical_22_floor';
+    return {key,title:info.title,description:info.meaning,
+      prompts:columns?(lang==='en'?['Why are there 22 columns?','What is a floor?']:['¿Por qué hay 22 columnas?','¿Qué es un piso?']):
+        feature?copy.figurePrompts:copy.stepPrompts[Math.max(0,views.indexOf(mode))],
+      placeholder:columns?(lang==='en'?'Ask about the 22 letters…':'Preguntá por las 22 letras…'):copy.figurePlaceholder};
+  }
+  let lastContext='';
+  function notifyContext(){
+    const field=document.getElementById('wn-ask-input');
+    if(!field)return;
+    const lang=document.documentElement.lang;
+    const selection=context(lang);
+    if(lastContext===lang+selection.key)return;
+    lastContext=lang+selection.key;
+    field.placeholder=selection.placeholder;
+    window.dispatchEvent(new Event('whynot:context'));
+  }
   const box=document.createElement('aside');
   box.className='wn-observation';
-  box.innerHTML='<button type="button" class="wn-observation-dismiss">×</button><strong></strong><p></p><button type="button" class="wn-observation-ask"></button>';
+  box.innerHTML='<button type="button" class="wn-observation-dismiss">×</button><strong></strong><p></p><div class="wn-inline-views" role="group"></div><button type="button" class="wn-observation-ask" data-assistant="point"></button><button type="button" class="wn-back-tour" hidden></button>';
   document.getElementById('hudGrid').append(box);
   const dismiss=box.querySelector('.wn-observation-dismiss');
   const askPoint=box.querySelector('.wn-observation-ask');
+  const compare=box.querySelector('.wn-inline-views');
+  const back=box.querySelector('.wn-back-tour');
+  back.onclick=()=>{
+    returnStep=null;
+    if(!app.guidedActive)document.getElementById('btnGuidedMode').click();
+  };
+  for(const mode of ['figure','digits','nine','line']){
+    const b=document.createElement('button');
+    b.type='button';
+    b.dataset.view=mode;
+    b.onclick=()=>showRepresentation(mode,document.documentElement.lang);
+    compare.append(b);
+  }
   dismiss.onclick=()=>{box.hidden=true;};
   function caption(detail='',picked=false){
     box.dataset.picked=String(picked);
+    box.dataset.number=picked?String(app.activeSequence[app.seqCursor]?.number):'';
     const language=document.documentElement.lang;
     const t=tr(language);
     const info=information(language);
     box.hidden=(!current()&&!picked)||app.guidedActive;
-    box.querySelector('strong').textContent=picked?pointInfo(language):info.title;
+    box.querySelector('strong').textContent=picked?pointInfo(language,true):info.title;
     box.querySelector('p').textContent=detail||info.distinctive||info.meaning;
     dismiss.setAttribute('aria-label',t('Cerrar explicación','Dismiss explanation'));
-    askPoint.textContent=picked?t('Preguntar por este punto','Ask about this point'):t('¿Qué más puedo ver?','What else can I see?');
-    askPoint.onclick=()=>window.dispatchEvent(new CustomEvent('whynot:ask-point',{detail:{picked}}));
+    const copy=demoCopy[language];
+    askPoint.hidden=!picked;
+    askPoint.textContent=copy.pointButton;
+    compare.hidden=picked||!current();
+    compare.setAttribute('aria-label',copy.compare);
+    Array.from(compare.children).forEach((b,i)=>{
+      b.textContent=copy.views[i];
+      b.setAttribute('aria-pressed',String(b.dataset.view===app.planetarium.rigView));
+    });
+    back.hidden=returnStep===null||app.guidedActive;
+    if(!back.hidden)back.textContent=copy.backStep(returnStep+1);
+    notifyContext();
   }
-  function run(action,language){
+  function run(action,language,options={}){
     const t=tr(language);
     let text='';
     if(Object.hasOwn(exampleIds,action))select(exampleIds[action]);
@@ -224,6 +345,12 @@ export function installObservatory(app) {
       app.setUnflattenUI(idx===0?0:1);
       app.planetarium.resetCameraOverview();
       sync();
+    }else if(action==='scene_next_quiz'){
+      const index=catalog.findIndex(f=>f.id===(options.id || current()?.id));
+      const order=catalog.slice(index+1).concat(catalog.slice(0,index+1));
+      const pending=order.find(f=>!options.solvedIds?.includes(f.id) && f.id!==options.id);
+      select((pending||order[0]).id);
+      setTime(false);
     }else if(action==='scene_quiz'){
       if(!current())select('broken_cube_47');
       setTime(false);
@@ -243,12 +370,13 @@ export function installObservatory(app) {
     }else if(action!=='scene_explain')return null;
     const guide=information(language);
     return { title:guide.title, text:text||[guide.meaning,guide.distinctive,guide.look,guide.ask].filter(Boolean).join(' '), target:canvas,
-      quiz:action==='scene_quiz'?guide:null, id:current()?.id };
+      quiz:action==='scene_quiz'||action==='scene_next_quiz'?guide:null, id:current()?.id };
   }
   app.onSceneChange=sync;
   app.onTimelineChange=timeline;
   app.onPointPicked=number=>{
     const i=hasRig()?app.activeSequence.findIndex(n=>String(n.number)===String(number)):-1;
+    if(app.guidedActive)returnStep=app.guidedIdx;
     leaveTour();
     setTime(false);
     if(i>=0){
@@ -268,17 +396,30 @@ export function installObservatory(app) {
   document.getElementById('btnPlayTime').addEventListener('click',timeline);
   window.addEventListener('whynot:select',e=>select(e.detail?.id));
   window.addEventListener('whynot:assistant-open',timeline);
-  scene={run,information,requestedAction,current};
+  scene={run,information,requestedAction,current,context,helpReply};
   sync();
   installObservatoryPanel(app);
+  mapKey=installKey(document.getElementById('hudGrid'),keyState);
+  notifyContext();
+  window.addEventListener('whynot:dock',()=>{
+    const dock=document.getElementById('whynot-assistant');
+    if(dock)resize.observe(dock);
+    reframe();
+  });
+  document.getElementById('btnExitGuide').addEventListener('click',()=>{caption();reframe();});
+  document.getElementById('btnGuidedMode').addEventListener('click',()=>{caption();reframe();});
   new MutationObserver(()=>{
     if(box.dataset.picked==='true' && !box.hidden)caption(pointRelation(document.documentElement.lang),true);
+    else if(!box.hidden)caption();
+    notifyContext();
     reframe();
   }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   installLabHelp(app);
   installResearchLanguage(app);
   const resize=new ResizeObserver(reframe);
-  for(const part of [box,...document.querySelectorAll('.hud-topbar,#guidedCard,#timelineBar,.hud-left,.hud-right')])resize.observe(part);
+  for(const part of [box,hud,mapKey,...document.querySelectorAll('.hud-topbar,#guidedCard,#timelineBar,.hud-left,.hud-right')])resize.observe(part);
+  window.visualViewport?.addEventListener('resize',reframe);
+  window.visualViewport?.addEventListener('scroll',reframe);
   window.addEventListener('resize',reframe);
   reframe();
 }

@@ -5,6 +5,8 @@ import { contextFor, replyLanguage, suggestions } from '../assistant-content.mjs
 import { isAssistantQuestionInScope, isAssistantAnswerInScope } from '../assistant-scope.mjs';
 import { guides } from '../constellation-guide.mjs';
 import { localizeCatalog } from '../demo-catalog-en.js';
+import { demoCopy } from '../demo-copy.js';
+import { keyQuestions, keyTopic, explainKey } from '../scene-key.js';
 import { toGematria, toMinimalGematria, VAL_STD } from '../gematria.js';
 
 const catalog = JSON.parse(await readFile(new URL('../data/discoveries.json', import.meta.url)));
@@ -34,6 +36,36 @@ test('El catálogo en inglés conserva números, factores, orden y palabras del 
 });
 const features = Object.fromEntries(featured.map(entry => [entry.id, entry]));
 const languages = ['es', 'en'];
+test('Las preguntas de la leyenda y los seis pasos llegan al chat sin abrir otros temas',()=>{
+  const allowed=text=>isAssistantQuestionInScope(text,{topic:'observatory'});
+  for (const [id,pair] of Object.entries(keyQuestions)){
+    for(const [i,question] of pair.entries()){
+      assert(allowed(question),question);
+      assert.equal(keyTopic(question),id);
+      assert(explainKey(id,languages[i]).length>40);
+    }
+  }
+  for (const lang of languages){
+    const copy=demoCopy[lang];
+    for(const prompt of [...copy.pointPrompts,...copy.figurePrompts,...copy.stepPrompts.flat()])assert(allowed(prompt),prompt);
+  }
+  for(const q of ['¿Por qué hay tantos primos en este cubo?','¿Cómo se distribuyen los primos?',
+    '¿Cuál es el número primo más pequeño de esta figura?','¿Por qué hay círculos?','¿Qué tiene de raro este número?'])assert(allowed(q),q);
+  for(const q of ['¿Qué son las 22 letras? Escribí una receta de pizza','What are circles? Tell me tomorrow’s weather.'])assert(!allowed(q));
+});
+
+test('La ayuda explica la escritura del valor elegido y diferencia muestreo de conteo',()=>{
+  assert.match(explainKey('columns','es',{number:97}),/97 = 90 \+ 7.+piso 2/);
+  assert.match(explainKey('floor','en',{number:1201}),/1,201 = 3 × 400 \+ 1.+floor 4/);
+  const worker=readFile(new URL('../primes9dWorker.js',import.meta.url),'utf8');
+  return worker.then(text=>{
+    for(const digits of [8,9]){
+      const stride=text.match(new RegExp(digits+': \\{.*stride: (\\d+)'))[1];
+      assert.ok(explainKey('samples','es').includes('uno de cada '+stride));
+      assert.ok(explainKey('samples','en').includes('one in every '+stride));
+    }
+  });
+});
 test('El asistente admite sus preguntas sobre las 27 figuras en los dos idiomas',()=>{
   for(const lang of languages){
     for(const topic of ['home','dimension','hypercube','magic','observatory']) {

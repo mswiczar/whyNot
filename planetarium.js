@@ -817,7 +817,11 @@ export class Planetarium4D {
     camera.zoom=1;
     camera.aspect=w/h;
     camera.updateProjectionMatrix();
-    if(!this.rigNodes.length || right-left<100 || bottom-top<85)return;
+    if(right-left<100 || bottom-top<60)return;
+    if(!this.rigNodes.length) {
+      camera.setViewOffset(w,h,(w-left-right)/2,(h-top-bottom)/2,w,h);
+      return;
+    }
     // Medir la extensión proyectada sin modificar el zoom elegido con el ratón.
     const measure=camera.clone();
     measure.position.copy(this.rigAnchor.center).add(this.rigAnchor.offset);

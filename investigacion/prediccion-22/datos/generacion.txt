@@ -1,0 +1,4 @@
+Entrenamiento, candidatos 4787707, primos 1646204
+Zona A generada sin incorporar etiquetas al modelo.
+Zona B generada sin incorporar etiquetas al modelo.
+Zona C generada sin incorporar etiquetas al modelo.

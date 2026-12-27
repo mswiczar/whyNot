@@ -1,0 +1,7 @@
+DP directa de 0 a 5199. Longitudes y caminos comprobados sin discrepancias.
+400 restos. Coeficientes por inclusión-exclusión y claves por aritmética racional.
+Umbrales óptimos de q para excesos 0, 1 y 2 comprobados en 2, 5 y 8.
+911 es primo y 1.202.111 = 19 × 63.269. Ambos tienen 19 formas mínimas.
+Ambos pasan los filtros de MCD con 3.003, la longitud y los caminos.
+Máximo de m2 = 702. Máximo de clave = 32923692987084900.
+geometria.csv generado con 400 filas.

@@ -21,11 +21,15 @@ Para todo entero $N \ge 1$, la menor cantidad de letras de $\mathcal{A}$ que sum
 
 $$L_{\min}(N) = q + w(r).$$
 
-*Demostración.* La escritura canónica voraz `ת`$^q$ seguida de a lo sumo una centena $\{100,200,300\}$, una decena $\{10,\dots,90\}$ y una unidad $\{1,\dots,9\}$ usa exactamente $q + w(r)$ letras, luego $L_{\min}(N) \le q + w(r)$. Para ver la cota inferior, supongamos que una combinación de $L$ letras usa $q' \le q$ copias de `ת` (`400`) y $m = L - q'$ letras menores que `400`, cuya suma debe valer $400(q - q') + r$.
-- Si $q' = q$, las $m$ letras menores que `400` suman $r = 100h + 10t + u < 400$. Como cada letra de $\mathcal{A} \setminus \{400\}$ tiene un único dígito decimal no nulo, si $m < w(r)$ o bien falta cubrir una de las posiciones decimales no nulas de $r$, o bien hace falta un acarreo desde unidades o decenas, lo cual exige al menos dos letras de esa posición y aumenta el total de letras en vez de reducirlo. Por tanto $m \ge w(r)$ y $L \ge q + w(r)$.
-- Si $q' = q - 1$, la suma de las $m$ letras menores que `400` es $400 + r \ge 400$, y como cada letra vale a lo sumo `300`, necesariamente $m \ge 2$. Si $m = 2$, el máximo alcanzable con dos letras $< 400$ es $300 + 300 = 600$, y las únicas sumas $\ge 400$ de dos letras $< 400$ son `400` ($r=0$, donde $q+w(0)=q < q-1+2$), `500 = 300+200` ($r=100$, donde $q+w(100)=q+1 = q-1+2$) y `600 = 300+300` ($r=200$, donde $q+w(200)=q+1 = q-1+2$). Si $m = 3$, el máximo es $900$ y las únicas sumas con $w(r) = 3$ requerirían $q + 3 > (q - 1) + 3$, imposible porque tres letras $< 400$ con suma $400 + 100h + 10t + u$ y $t > 0, u > 0$ tienen a lo sumo una letra de unidades ($\le 9$) y una de decenas ($\le 90$), dejando a la tercera letra $\ge 400 + 100h - 99 > 300$, contradicción. Si $q - q' \ge 2$, entonces $400(q - q') + r \ge 800$, lo que exige $m \ge \lceil (800 + r)/300 \rceil \ge 3 \ge q - q' + w(r)$. En todos los casos $L \ge q + w(r)$. $\blacksquare$
+*Demostración.* La escritura con $q$ tav y una letra por cada cifra no nula de $r$ usa $q+w(r)$ letras. Para probar que es mínima, normalizamos una escritura cualquiera sin aumentar su longitud.
 
-*(Verificado computacionalmente contra programación dinámica exacta en `1..40.000` con `0` discrepancias).*
+1. Combinar dos letras de unidades. Su suma, a lo sumo 18, se escribe con a lo sumo una decena y una unidad. Repetir hasta dejar como máximo una unidad.
+2. Combinar dos letras de decenas. Su suma, a lo sumo 180, se escribe con a lo sumo una centena y una decena. Repetir hasta dejar como máximo una decena.
+3. Entre las letras de 100, 200 y 300, combinar dos cada vez. Su suma es 200, 300, 400, 500 o 600 y se escribe con a lo sumo una tav y una centena menor que 400.
+
+Cada operación reduce la cantidad de letras del nivel que se está procesando y conserva los niveles inferiores ya normalizados. Al terminar, las letras menores que 400 suman a lo sumo 399. La división euclídea obliga a que haya exactamente $q$ tav y que las demás letras sumen $r$. Por tanto la longitud inicial era al menos $q+w(r)$. El procedimiento puede empatar con otras escrituras mínimas. $\blacksquare$
+
+El [verificador](verificar_espacio_vertical.py) contrasta la fórmula con programación dinámica de 1 a 25.000. El [estudio de predicción](../prediccion-22/INFORME.md) describe la geometría de todas las escrituras empatadas.
 
 ---
 
@@ -33,14 +37,14 @@ $$L_{\min}(N) = q + w(r).$$
 
 A diferencia de la escritura con bloques de miles (donde con 2 letras ya se podía saltar a millones o miles de millones), en el espacio aditivo puro sin base **cada piso horizontal $L$ es finito, cerrado y de ancho constante desde el Piso 3 hasta el infinito**:
 
-| Piso vertical $L$ | Enteros exactos en el piso | Rango $[N_{\min}, N_{\max}]$ | Casilleros candidatos a primo ($\gcd(N,10)=1$) | Primos reales verificados |
+| Piso vertical $L$ | Enteros exactos en el piso | Rango $[N_{\min}, N_{\max}]$ | Casilleros coprimos con 10 | Primos reales verificados |
 |---:|---:|---:|---:|---:|
-| **$L = 1$** | `22` | `1 .. 400` | `5` (`{2,5}` + `{1,3,7,9}` sin `1` primo) | **`4`** (`ב=2, ג=3, ה=5, ז=7`) |
-| **$L = 2$** | `157` | `11 .. 800` | `62` | **`28`** (`11 = יא` hasta `409 = תט`) |
-| **$L = 3$** | **`400`** | `111 .. 1.200` | **`160`** | **`70`** *(récord absoluto universal)* |
-| **$L \ge 3$ (general)** | **`400`** | $[400(L-3)+111,\; 400L]$ | **`160`** | Decrece suavemente $\sim \frac{400}{\ln(400L)}$ |
+| **$L = 1$** | `22` | `1 .. 400` | `4` (`1, 3, 7, 9`) | **`4`** (`ב=2, ג=3, ה=5, ז=7`) |
+| **$L = 2$** | `157` | `11 .. 800` | `52` | **`28`** (`11 = יא` hasta `409 = תט`) |
+| **$L = 3$** | **`400`** | `111 .. 1.200` | **`160`** | **`70`** *(máximo observado en el censo)* |
+| **$L \ge 3$ (general)** | **`400`** | $[400(L-3)+111,\; 400L]$ | **`160`** | Varía según el piso, incluso puede ser cero |
 
-*Por qué todo piso $L \ge 3$ mide exactamente `400` (= `ת`):* para cada resto $r \in \{1, \dots, 399\}$ se tiene $w(r) \in \{1,2,3\}$, por lo que $q = L - w(r) \ge 0$ define un **único** entero $N = 400(L - w(r)) + r$ en el piso $L$, más el múltiplo puro $400L$ (`ת`$^L$, correspondiente a $r = 0$). De esos `400` enteros, exactamente $\varphi(400/40) \cdot 16 = 4 \times 10 \times 4 = 160$ terminan en `{1, 3, 7, 9}`.
+*Por qué todo piso $L \ge 3$ mide exactamente `400` (= `ת`):* para cada resto $r \in \{1, \dots, 399\}$ se tiene $w(r) \in \{1,2,3\}$, por lo que $q = L - w(r) \ge 0$ define un **único** entero $N = 400(L - w(r)) + r$ en el piso $L$, más el múltiplo puro $400L$ (`ת`$^L$, correspondiente a $r = 0$). De esos `400` enteros, exactamente $\varphi(400) = 4 \times 10 \times 4 = 160$ terminan en `{1, 3, 7, 9}`. En el piso 1 se cuentan los restos coprimos con 10 por la misma regla, aunque 1 no es primo y 2 y 5 son primos excepcionales.
 
 ---
 
@@ -108,6 +112,8 @@ Cada cuarteto primo `400k + {1, 3, 7, 9}` estudiado en `whyNot` es exactamente u
 - **Cero pisos vacíos en `2.500.000` pisos (`N \le 10^9`):** ningún piso entre `L = 1` y `L = 2.500.000` queda a oscuras (`0` pisos con `0`, `1`, `2` o `3` primos). Para $L \ge 3$, el mínimo observado hasta mil millones es **`5` primos**, alcanzado en exactamente `7` pisos (el primero es **`L = 902.562`**, con los cinco primos `361.023.833`, `361.023.913`, `361.023.931`, `361.023.979` y `361.024.309`).
 
 ---
+
+El mínimo y el máximo son observaciones en ese rango. Fuera de él se pueden construir [pisos sin primos y pisos con un único primo](../prediccion-22/INFORME.md).
 
 ## 6. Reproducción Independiente
 

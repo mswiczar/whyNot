@@ -1,0 +1,3 @@
+A · 600000 propuestas contrastadas por dos métodos.
+B · 600000 propuestas contrastadas por dos métodos.
+C · 600000 propuestas contrastadas por dos métodos.

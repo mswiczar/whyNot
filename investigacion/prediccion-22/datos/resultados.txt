@@ -1,0 +1,38 @@
+Aciertos sobre todos los bloques, incluidos vacíos y abstenciones.
+Diferencia del ampliado menos el aritmético, en puntos porcentuales.
+
+Zona A · 100000 bloques · 0 vacíos
+Método           Cualquier primo    Primer primo
+base97                   34.003 %        34.003 %
+longitud                 34.075 %        34.075 %
+caminos                  34.093 %        34.093 %
+base1091                 51.287 %        51.287 %
+aritmetico               34.414 %         0.448 %
+ampliado                 34.332 %         0.109 %
+Uniforme esperado         34.148 %
+Cualquier primo · 13590 victorias, 13672 derrotas, 72738 empates · diferencia -0.0820 pp · intervalo descriptivo [-0.4749, +0.3109] pp
+Primer primo · 39 victorias, 378 derrotas, 99583 empates · diferencia -0.3390 pp · intervalo descriptivo [-0.3987, -0.2793] pp
+
+Zona B · 100000 bloques · 0 vacíos
+Método           Cualquier primo    Primer primo
+base97                   32.279 %        32.279 %
+longitud                 32.359 %        32.359 %
+caminos                  32.379 %        32.379 %
+base1091                 48.938 %        48.938 %
+aritmetico               32.929 %         0.478 %
+ampliado                 33.143 %         0.138 %
+Uniforme esperado         32.744 %
+Cualquier primo · 13453 victorias, 13239 derrotas, 73308 empates · diferencia +0.2140 pp · intervalo descriptivo [-0.2208, +0.6488] pp
+Primer primo · 41 victorias, 381 derrotas, 99578 empates · diferencia -0.3400 pp · intervalo descriptivo [-0.3953, -0.2847] pp
+
+Zona C · 100000 bloques · 0 vacíos
+Método           Cualquier primo    Primer primo
+base97                   29.921 %        29.921 %
+longitud                 29.986 %        29.986 %
+caminos                  30.001 %        30.001 %
+base1091                 45.209 %        45.209 %
+aritmetico               30.389 %         0.560 %
+ampliado                 30.381 %         0.170 %
+Uniforme esperado         30.225 %
+Cualquier primo · 12619 victorias, 12627 derrotas, 74754 empates · diferencia -0.0080 pp · intervalo descriptivo [-0.3954, +0.3794] pp
+Primer primo · 70 victorias, 460 derrotas, 99470 empates · diferencia -0.3900 pp · intervalo descriptivo [-0.4452, -0.3348] pp

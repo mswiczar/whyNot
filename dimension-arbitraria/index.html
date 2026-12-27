@@ -12,7 +12,7 @@
   <meta name="citation_doi" content="10.5281/zenodo.25675080">
   <link rel="alternate" hreflang="es" href="https://whynot.moshito.work/dimension-arbitraria/">
   <link rel="alternate" hreflang="en" href="https://whynot.moshito.work/dimension-arbitraria/en/">
-  <link rel="stylesheet" href="../hipercubo/styles.css?v=2.6.0">
+  <link rel="stylesheet" href="../hipercubo/styles.css?v=3.2.0">
   <style>
     .math-block {
       overflow-x: auto;
@@ -39,10 +39,10 @@
     }
   </style>
 </head>
-<body>
+<body data-article="dimension">
   <header class="site-nav">
     <div class="site-nav-inner">
-      <a href="../" class="brand-link">
+      <a href="../?lang=es" class="brand-link">
         <span class="brand-badge" dir="rtl">א׳</span>
         <span>whyNot · Investigación</span>
       </a>
@@ -70,6 +70,18 @@
           <span><span class="author-name">Moises Swiczar</span> · Investigador independiente</span>
           <a href="https://doi.org/10.5281/zenodo.25675080" class="doi-pill" target="_blank" rel="noopener noreferrer">DOI: 10.5281/zenodo.25675080</a>
         </div>
+
+        <section class="paper-intro" aria-labelledby="paper-intro-title">
+          <h2 id="paper-intro-title">¿Y si agregamos otro movimiento?</h2>
+          <p data-overview>
+            Imaginá que cada movimiento de letras hebreas funciona como un interruptor que podés prender o apagar. Cuatro interruptores dan dieciséis combinaciones, las esquinas de un hipercubo de cuatro dimensiones. Con ayuda de IA exploramos cómo llevar la idea más lejos. La demostración muestra que, con cualquier cantidad de interruptores, existen infinitos hipercubos. En cada uno, todas las esquinas son primos escritos con las mismas letras. Empezá probando el caso con cuatro interruptores.
+          </p>
+          <div class="paper-intro-actions">
+            <a href="../hipercubo/#explorador-vivo" class="paper-intro-link">Probá el ejemplo de cuatro dimensiones</a>
+            <button type="button" class="paper-intro-button" data-read-paper>Escuchar explicación</button>
+            <button type="button" class="paper-intro-button" data-assistant>Preguntá sobre este estudio</button>
+          </div>
+        </section>
 
         <div class="paper-abstract">
           <p>
@@ -432,5 +444,6 @@
       </footer>
     </article>
   </main>
+  <script type="module" src="../assistant-entry.js"></script>
 </body>
 </html>

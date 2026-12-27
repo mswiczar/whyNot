@@ -1,0 +1,925 @@
+import { directAction, localReply, sourceFor, suggestions } from './assistant-content.mjs';
+import { isAssistantQuestionInScope, assistantScopeReply } from './assistant-scope.mjs';
+import { mountGame, renderVisual } from './assistant-games.js';
+
+const MESSAGE_LIMIT = 600;
+const HISTORY_LIMIT = 6;
+const HISTORY_MESSAGE_LIMIT = 900;
+const GAME_IDS = ['recta', 'cuarteto', 'cubo'];
+const VISUAL_IDS = [
+  'ver_recta', 'ver_plano', 'ver_cubo',
+  'eje_a', 'eje_b', 'eje_c', 'eje_d', 'ejes_cero',
+  'mostrar_16', 'mostrar_25', 'mostrar_26', 'mostrar_cuartetos',
+  'proponer',
+];
+const COPY = {
+  es: {
+    launcher: 'Preguntá',
+    resume: 'Volver al chat',
+    title: 'Asistente whyNot',
+    close: 'Cerrar y borrar la conversación',
+    ask: 'Preguntá',
+    play: 'Jugá',
+    reset: 'Reiniciar',
+    resetFeedback: 'Conversación reiniciada.',
+    checking: 'Comprobando la conexión con DeepSeek…',
+    remote: 'Las consultas a DeepSeek incluyen tu mensaje, el historial reciente y el contexto del reto o de la página.',
+    jev: 'Jev vía OpenRouter clasifica tu pregunta y la sección. DeepSeek recibe la conversación reciente y el estado del reto para responder.',
+    local: 'Guía local · Las respuestas se preparan en este dispositivo.',
+    localName: 'Guía local',
+    intro: '¿Qué querés explorar?',
+    greeting: 'Preguntame por las matemáticas de whyNot o pedime un reto para jugar acá mismo.',
+    games: 'Elegí un reto',
+    research: 'Proponer una investigación',
+    researchPrompt: 'Quiero proponer una investigación',
+    gameTitles: ['De la recta al plano', 'Cuatro primos', 'El vértice oculto'],
+    user: 'Vos',
+    conversation: 'Conversación',
+    input: 'Tu pregunta',
+    placeholder: 'Escribí tu pregunta…',
+    playPlaceholder: 'Tu respuesta o duda…',
+    send: 'Enviar',
+    sources: 'Fuentes',
+    pending: 'DeepSeek está preparando la respuesta…',
+    failed: 'DeepSeek no pudo responder ahora.',
+    busy: 'DeepSeek está ocupado. Podés reintentar o usar la guía local.',
+    limited: 'Se alcanzó el límite de consultas a DeepSeek.',
+    retry: 'Reintentar',
+    useLocal: 'Responder con la guía local',
+    localFailed: 'La guía local no pudo responder. Podés probar con otra pregunta.',
+    listen: 'Escuchar',
+    stopVoice: 'Detener lectura',
+    readAll: 'Leer respuestas',
+    voiceFailed: 'La lectura en voz alta no está disponible en este dispositivo para este idioma.',
+    dictation: 'Dictar pregunta',
+    stopDictation: 'Detener dictado',
+    dictationNote: 'El navegador puede procesar tu voz fuera del dispositivo.',
+    dictating: 'Escuchando…',
+    dictationDenied: 'El micrófono quedó bloqueado. Podés escribir la pregunta.',
+    dictationFailed: 'No se pudo dictar la pregunta. Podés escribirla.',
+  },
+  en: {
+    launcher: 'Ask',
+    resume: 'Back to chat',
+    title: 'whyNot assistant',
+    close: 'Close and clear the conversation',
+    ask: 'Ask',
+    play: 'Play',
+    reset: 'Restart',
+    resetFeedback: 'Conversation restarted.',
+    checking: 'Checking the connection to DeepSeek…',
+    remote: 'Queries to DeepSeek include your message, recent chat history and context from the challenge or page.',
+    local: 'Local guide · Replies are prepared on this device.',
+    localName: 'Local guide',
+    intro: 'What do you want to explore?',
+    greeting: 'Ask me about the math behind whyNot or pick a challenge to play right here.',
+    games: 'Pick a challenge',
+    research: 'Suggest a research idea',
+    researchPrompt: 'I want to suggest research',
+    gameTitles: ['From line to grid', 'Four primes', 'Hidden vertex'],
+    user: 'You',
+    conversation: 'Conversation',
+    input: 'Your question',
+    placeholder: 'Write your question…',
+    playPlaceholder: 'Answer or ask…',
+    send: 'Send',
+    sources: 'Sources',
+    pending: 'DeepSeek is preparing a reply…',
+    failed: 'DeepSeek could not reply right now.',
+    busy: 'DeepSeek is busy. You can retry or use the local guide.',
+    limited: 'The DeepSeek request limit has been reached.',
+    retry: 'Retry',
+    useLocal: 'Answer with the local guide',
+    localFailed: 'The local guide could not reply. Try another question.',
+    listen: 'Listen',
+    stopVoice: 'Stop reading',
+    readAll: 'Read replies',
+    voiceFailed: 'Read aloud is unavailable on this device for this language.',
+    dictation: 'Dictate a question',
+    stopDictation: 'Stop dictation',
+    dictationNote: 'Your browser may process your voice off this device.',
+    dictating: 'Listening…',
+    dictationDenied: 'The microphone was blocked. You can type your question.',
+    dictationFailed: 'Dictation failed. You can type your question.',
+  },
+};
+
+const ICONS = {
+  chat: '<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.6-3.2A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 11.5h6"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  reset: '<path d="M4 10a8 8 0 1 1 .7 6M4 5v5h5"/>',
+  send: '<path d="M12 19V5m-5 5 5-5 5 5"/>',
+  arrow: '<path d="M5 12h14m-5-5 5 5-5 5"/>',
+  voice: '<path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>',
+  mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1m-7 8v4m-3 0h6"/>',
+  stop: '<rect x="7" y="7" width="10" height="10" rx="1"/>',
+};
+
+let installed = false;
+
+function icon(name) {
+  return `<svg class="wn-assistant-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
+}
+
+function create(tag, className, content) {
+  const element = document.createElement(tag);
+  element.className = `wn-assistant-${className}`;
+  if (content !== undefined) element.textContent = content;
+  return element;
+}
+
+function button(className, content) {
+  const element = create('button', className, content);
+  element.type = 'button';
+  return element;
+}
+
+function readLanguage() {
+  return document.documentElement.lang.toLowerCase().startsWith('en') ? 'en' : 'es';
+}
+
+function limitText(value, limit) {
+  const text = value.slice(0, limit);
+  // Avoid cutting a Unicode surrogate pair in the history or game context.
+  return text.replace(/[\uD800-\uDBFF]$/, '');
+}
+
+export function installAssistant({ topic = 'home', base = new URL('./', import.meta.url) } = {}) {
+  if (installed || typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype.showModal) return;
+  installed = true;
+
+  const root = new URL(base, document.baseURI);
+  const endpoint = new URL('/api/assistant', root);
+  const dialog = create('dialog', 'dialog');
+  dialog.id = 'whynot-assistant';
+  dialog.setAttribute('aria-labelledby', 'whynot-assistant-title');
+  dialog.setAttribute('aria-describedby', 'whynot-assistant-mode');
+
+  dialog.innerHTML = `
+    <header class="wn-assistant-header">
+      <div class="wn-assistant-title">
+        <span class="wn-assistant-mark">${icon('chat')}</span>
+        <h2 id="whynot-assistant-title"></h2>
+      </div>
+      <button type="button" class="wn-assistant-close">${icon('close')}</button>
+    </header>
+    <p id="whynot-assistant-mode" class="wn-assistant-mode" role="status"></p>
+    <div class="wn-assistant-toolbar">
+      <div class="wn-assistant-switch">
+        <button type="button" data-view="ask" class="wn-assistant-view" autofocus></button>
+        <button type="button" data-view="play" class="wn-assistant-view"></button>
+      </div>
+      <div class="wn-assistant-toolbar-actions">
+        <button type="button" class="wn-assistant-read-all" aria-pressed="false">${icon('voice')}<span></span></button>
+        <button type="button" class="wn-assistant-stop-voice" hidden>${icon('stop')}</button>
+        <button type="button" class="wn-assistant-reset">${icon('reset')}<span></span></button>
+      </div>
+    </div>
+    <div class="wn-assistant-scroll">
+      <section class="wn-assistant-intro">
+        <h3></h3>
+        <div class="wn-assistant-greeting"></div>
+        <div class="wn-assistant-suggestions"></div>
+        <button type="button" class="wn-assistant-research"></button>
+      </section>
+      <section class="wn-assistant-chooser" hidden>
+        <h3></h3>
+        <div class="wn-assistant-choices"></div>
+      </section>
+      <div class="wn-assistant-log" role="log" aria-live="polite" aria-relevant="additions"></div>
+      <p class="wn-assistant-voice-feedback" role="status"></p>
+      <div class="wn-assistant-feedback">
+        <p role="status"></p>
+        <div class="wn-assistant-recovery" hidden></div>
+      </div>
+    </div>
+    <form class="wn-assistant-form">
+      <label for="whynot-assistant-message" class="wn-assistant-sr-only"></label>
+      <div class="wn-assistant-compose">
+        <textarea id="whynot-assistant-message" rows="1" maxlength="${MESSAGE_LIMIT}" enterkeyhint="send"
+          aria-describedby="whynot-assistant-mode whynot-assistant-count"></textarea>
+        <button type="button" class="wn-assistant-mic" aria-pressed="false" aria-describedby="whynot-assistant-mic-note" hidden>${icon('mic')}</button>
+        <button type="submit" class="wn-assistant-send"><span></span>${icon('send')}</button>
+      </div>
+      <div class="wn-assistant-form-note">
+        <span id="whynot-assistant-mic-note" class="wn-assistant-mic-note" hidden></span>
+        <span id="whynot-assistant-count" class="wn-assistant-count" hidden></span>
+      </div>
+      <p class="wn-assistant-mic-status" role="status"></p>
+    </form>`;
+
+  const title = dialog.querySelector('h2');
+  const close = dialog.querySelector('.wn-assistant-close');
+  const mode = dialog.querySelector('.wn-assistant-mode');
+  const ask = dialog.querySelector('[data-view="ask"]');
+  const play = dialog.querySelector('[data-view="play"]');
+  const reset = dialog.querySelector('.wn-assistant-reset');
+  const readAll = dialog.querySelector('.wn-assistant-read-all');
+  const stopVoice = dialog.querySelector('.wn-assistant-stop-voice');
+  const scroll = dialog.querySelector('.wn-assistant-scroll');
+  const intro = dialog.querySelector('.wn-assistant-intro');
+  const greeting = dialog.querySelector('.wn-assistant-greeting');
+  const suggested = dialog.querySelector('.wn-assistant-suggestions');
+  const research = dialog.querySelector('.wn-assistant-research');
+  const chooser = dialog.querySelector('.wn-assistant-chooser');
+  const choices = dialog.querySelector('.wn-assistant-choices');
+  const game = create('section', 'game');
+  game.tabIndex = -1;
+  const log = dialog.querySelector('.wn-assistant-log');
+  const feedback = dialog.querySelector('.wn-assistant-feedback p');
+  const voiceFeedback = dialog.querySelector('.wn-assistant-voice-feedback');
+  const recovery = dialog.querySelector('.wn-assistant-recovery');
+  const form = dialog.querySelector('form');
+  const input = form.querySelector('textarea');
+  const send = form.querySelector('.wn-assistant-send');
+  const mic = form.querySelector('.wn-assistant-mic');
+  const micNote = form.querySelector('.wn-assistant-mic-note');
+  const micStatus = form.querySelector('.wn-assistant-mic-status');
+  const count = form.querySelector('.wn-assistant-count');
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const canDictate = typeof Recognition === 'function';
+  const resume = button('launcher');
+  resume.dataset.assistant = 'resume';
+  resume.hidden = true;
+  resume.innerHTML = `${icon('chat')}<span></span>`;
+
+  let session;
+  let launcher;
+  let opener;
+  let speech;
+  let recognition;
+  let voiceNotice;
+
+  function configureTrigger(trigger) {
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-controls', dialog.id);
+  }
+
+  const triggers = Array.from(document.querySelectorAll('[data-assistant]'));
+  triggers.forEach(configureTrigger);
+  if (!triggers.some((trigger) => !['juego', ...GAME_IDS].includes(trigger.dataset.assistant))) {
+    launcher = button('launcher');
+    launcher.innerHTML = `${icon('chat')}<span></span>`;
+    launcher.dataset.assistant = '';
+    launcher.querySelector('span').textContent = COPY[readLanguage()].launcher;
+    configureTrigger(launcher);
+    document.body.append(launcher);
+  }
+  configureTrigger(resume);
+  document.body.append(resume);
+  document.body.append(dialog);
+  window.speechSynthesis?.getVoices?.();
+  new MutationObserver(() => {
+    if (launcher) launcher.querySelector('span').textContent = COPY[readLanguage()].launcher;
+    if (session && readLanguage() !== session.lang) {
+      stopReading();
+      stopDictation();
+    }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+  function fitViewport() {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    dialog.style.setProperty('--wn-viewport-height', `${viewport.height}px`);
+    dialog.style.setProperty('--wn-viewport-top', `${viewport.offsetTop}px`);
+    dialog.classList.toggle('wn-assistant-compact', viewport.height < 475);
+  }
+
+  function updateComposer() {
+    input.disabled = session.mode === 'checking';
+    send.disabled = input.disabled || Boolean(session.request) || !input.value.trim();
+    count.hidden = input.value.length < MESSAGE_LIMIT - 100;
+    count.textContent = count.hidden ? '' : `${input.value.length} / ${MESSAGE_LIMIT}`;
+    count.classList.toggle('wn-assistant-at-limit', input.value.length >= MESSAGE_LIMIT);
+    mic.disabled = input.disabled;
+    research.disabled = input.disabled || Boolean(session.request);
+    suggested.querySelectorAll('button').forEach((choice) => {
+      choice.disabled = input.disabled || Boolean(session.request);
+    });
+  }
+
+  function showMode() {
+    mode.dataset.mode = session.mode;
+    const copy = session.copy;
+    mode.textContent = session.mode === 'remote' && session.jev
+      ? (session.lang === 'es' ? copy.jev : 'Jev via OpenRouter classifies your question and page topic. DeepSeek receives recent messages and activity to answer.')
+      : copy[session.mode];
+    updateComposer();
+  }
+
+  function updateView() {
+    const playing = session.view === 'play';
+    ask.setAttribute('aria-pressed', String(!playing));
+    play.setAttribute('aria-pressed', String(playing));
+    intro.hidden = playing || log.childElementCount > 0;
+    chooser.hidden = !playing;
+    input.placeholder = session.gameId ? session.copy.playPlaceholder : session.copy.placeholder;
+  }
+
+  function toBottom() {
+    scroll.scrollTop = scroll.scrollHeight;
+  }
+
+  function showView(view) {
+    session.view = view;
+    updateView();
+    if (view === 'play') scroll.scrollTop = 0;
+    else toBottom();
+  }
+
+  function showFeedback(text = '') {
+    feedback.textContent = text;
+    recovery.hidden = true;
+    recovery.replaceChildren();
+  }
+
+  function voiceLocale() {
+    return session.lang === 'en' ? 'en-US' : 'es-AR';
+  }
+
+  function finishReading() {
+    if (speech) {
+      window.clearTimeout(speech.timer);
+      setListenLabel(speech.control, false);
+    }
+    speech = null;
+    stopVoice.hidden = true;
+    dialog.classList.remove('wn-assistant-speaking');
+  }
+
+  function stopReading() {
+    const active = speech;
+    finishReading();
+    if (active) active.synthesis.cancel();
+  }
+
+  function setListenLabel(control, speaking) {
+    if (!control) return;
+    const label = speaking ? session.copy.stopVoice : session.copy.listen;
+    control.dataset.speaking = String(speaking);
+    control.querySelector('span').textContent = label;
+  }
+
+  function startReading(text, control) {
+    if (!dialog.open || session.minimized || recognition) return;
+    if (control && speech?.control === control) {
+      stopReading();
+      return;
+    }
+    stopReading();
+    if (voiceNotice) voiceNotice.textContent = '';
+    const notice = control?.nextElementSibling || voiceFeedback;
+    voiceNotice = notice;
+    try {
+      const synthesis = window.speechSynthesis;
+      const voices = synthesis.getVoices().filter((voice) => voice.localService);
+      const locale = voiceLocale();
+      const voice = voices.find((item) => item.lang.toLowerCase() === locale.toLowerCase())
+        || voices.find((item) => item.lang.toLowerCase().startsWith(session.lang));
+      if (!voice) throw new Error('voice_unavailable');
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = locale;
+      utterance.voice = voice;
+      const timer = window.setTimeout(() => {
+        if (speech?.utterance !== utterance) return;
+        stopReading();
+        notice.textContent = session.copy.voiceFailed;
+      }, 7000);
+      speech = { utterance, control, synthesis, timer };
+      setListenLabel(control, true);
+      stopVoice.hidden = false;
+      dialog.classList.add('wn-assistant-speaking');
+      utterance.onstart = () => window.clearTimeout(timer);
+      utterance.onend = () => {
+        if (speech?.utterance === utterance) finishReading();
+      };
+      utterance.onerror = () => {
+        if (speech?.utterance !== utterance) return;
+        finishReading();
+        notice.textContent = session.copy.voiceFailed;
+      };
+      window.dispatchEvent(new Event('whynot:assistant-speak'));
+      synthesis.cancel();
+      synthesis.speak(utterance);
+    } catch {
+      finishReading();
+      notice.textContent = session.copy.voiceFailed;
+    }
+  }
+
+  function setMicLabel(listening) {
+    const label = listening ? session.copy.stopDictation : session.copy.dictation;
+    mic.setAttribute('aria-label', label);
+    mic.setAttribute('aria-pressed', String(listening));
+    mic.title = label;
+  }
+
+  function stopDictation() {
+    const active = recognition;
+    recognition = null;
+    try {
+      active?.abort();
+    } catch {
+      // A browser can end recognition before processing the cancellation.
+    }
+    if (session) setMicLabel(false);
+    micStatus.textContent = '';
+  }
+
+  function dictate() {
+    if (recognition) {
+      try {
+        recognition.stop();
+      } catch {
+        stopDictation();
+      }
+      return;
+    }
+    const active = session;
+    const start = input.selectionStart;
+    const end = input.selectionEnd;
+    const oldValue = input.value;
+    stopReading();
+    try {
+      const listener = new Recognition();
+      recognition = listener;
+      listener.lang = voiceLocale();
+      listener.continuous = false;
+      listener.interimResults = false;
+      listener.onresult = (event) => {
+        if (recognition !== listener || session !== active) return;
+        const spoken = Array.from(event.results).slice(event.resultIndex)
+          .filter((result) => result.isFinal).map((result) => result[0].transcript.trim()).join(' ');
+        if (!spoken) return;
+        const left = oldValue.slice(0, start);
+        const right = oldValue.slice(end);
+        const before = left && !/\s$/.test(left) ? `${left} ` : left;
+        const after = right && !/^\s/.test(right) ? ` ${right}` : right;
+        const currentValue = input.value;
+        input.value = limitText(currentValue === oldValue
+          ? `${before}${spoken}${after}`
+          : `${currentValue} ${spoken}`.trim(), MESSAGE_LIMIT);
+        const cursor = currentValue === oldValue ? before.length + spoken.length : input.value.length;
+        input.setSelectionRange(cursor, cursor);
+        updateComposer();
+      };
+      listener.onerror = (event) => {
+        if (recognition !== listener || session !== active) return;
+        micStatus.textContent = ['not-allowed', 'service-not-allowed'].includes(event.error)
+          ? active.copy.dictationDenied : active.copy.dictationFailed;
+      };
+      listener.onend = () => {
+        if (recognition !== listener || session !== active) return;
+        recognition = null;
+        setMicLabel(false);
+        if (micStatus.textContent === active.copy.dictating) micStatus.textContent = '';
+      };
+      setMicLabel(true);
+      micStatus.textContent = active.copy.dictating;
+      listener.start();
+    } catch {
+      stopDictation();
+      micStatus.textContent = active.copy.dictationFailed;
+    }
+  }
+
+  function addMessage(role, content, name, parent = log) {
+    const row = create('div', 'message');
+    row.dataset.role = role;
+    const label = create('span', 'speaker', name);
+    const body = create('p', 'message-text', content);
+    body.dir = 'auto';
+    row.append(label, body);
+    if (role === 'assistant') {
+      const listen = button('listen');
+      listen.innerHTML = `${icon('voice')}<span></span>`;
+      setListenLabel(listen, false);
+      listen.addEventListener('click', () => startReading(content, listen));
+      const notice = create('p', 'voice-feedback');
+      notice.setAttribute('role', 'status');
+      row.append(listen, notice);
+    }
+    parent.append(row);
+    updateView();
+    return row;
+  }
+
+  function startGame(id, { message = '', focus = true } = {}) {
+    if (!GAME_IDS.includes(id)) return;
+    if (session.gameId !== id || message) {
+      const active = session;
+      const host = create('div', 'game-content');
+      let initializing = true;
+      active.gameId = id;
+      active.activity = '';
+      game.setAttribute('aria-label', active.copy.gameTitles[GAME_IDS.indexOf(id)]);
+      game.replaceChildren(host);
+      for (const choice of choices.children) {
+        choice.setAttribute('aria-pressed', String(choice.dataset.game === id));
+      }
+      log.append(game);
+      active.gameControls = mountGame(host, {
+        lang: active.lang,
+        id,
+        message,
+        onActivity(activity) {
+          if (session === active && host.parentNode === game && typeof activity === 'string') {
+            active.activity = limitText(activity, MESSAGE_LIMIT);
+          }
+        },
+        onAsk(message) {
+          if (session === active && host.parentNode === game && typeof message === 'string') {
+            if (!sendMessage(message, { gameQuestion: true })) {
+              input.value = limitText(message, MESSAGE_LIMIT);
+              updateComposer();
+              input.focus();
+            }
+          }
+        },
+        onSpeak(text) {
+          if (session === active && !active.minimized && host.parentNode === game && typeof text === 'string') {
+            startReading(text);
+          }
+        },
+        autoRead() {
+          return session === active && !active.minimized && active.autoRead && (!initializing || focus);
+        },
+      });
+      initializing = false;
+    }
+    updateView();
+    if (focus) {
+      game.focus({ preventScroll: true });
+      game.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  function appendSources(row, ids) {
+    const links = create('ul', 'source-list');
+    for (const id of new Set(ids)) {
+      if (typeof id !== 'string') continue;
+      const source = sourceFor(session.lang, id);
+      if (!source) continue;
+      let url;
+      try {
+        url = new URL(source.href, root);
+      } catch {
+        continue;
+      }
+      if (!['http:', 'https:'].includes(url.protocol)) continue;
+      const link = create('a', 'source', source.title);
+      link.href = url.href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      const item = document.createElement('li');
+      item.append(link);
+      links.append(item);
+      if (links.childElementCount === 1) session.lastSource = id;
+    }
+    if (!links.childElementCount) return;
+    const label = create('p', 'source-label', session.copy.sources);
+    row.append(label, links);
+  }
+
+  function finishReply(attempt, reply, name) {
+    const answer = reply?.answer;
+    if (typeof answer !== 'string' || !answer.trim()) throw new Error('invalid_response');
+    stopReading();
+    const row = addMessage('assistant', answer, name);
+    if (Array.isArray(reply.sources)) appendSources(row, reply.sources);
+    if (GAME_IDS.includes(reply.action)) {
+      startGame(reply.action, { message: attempt.message, focus: false });
+    } else if (VISUAL_IDS.includes(reply.action)) {
+      const visual = create('div', 'visual');
+      log.append(visual);
+      const activity = renderVisual(visual, {
+        id: reply.action,
+        lang: session.lang,
+        message: attempt.message,
+        previousActivity: session.activity,
+        onViewPage: viewPage,
+        onActivity: text => { if (session && visual.isConnected) session.activity = limitText(text, MESSAGE_LIMIT); },
+      });
+      if (typeof activity === 'string' && activity) session.activity = limitText(activity, MESSAGE_LIMIT);
+    }
+    // Never forward an unrelated question on the next turn.
+    session.redirected = Boolean(reply.local);
+    if (!session.redirected) session.history.push(
+      { role: 'user', content: limitText(attempt.message, HISTORY_MESSAGE_LIMIT) },
+      { role: 'assistant', content: limitText(answer, HISTORY_MESSAGE_LIMIT) },
+    );
+    session.history = session.history.slice(-HISTORY_LIMIT);
+    showFeedback();
+    if (GAME_IDS.includes(reply.action) || VISUAL_IDS.includes(reply.action)) {
+      row.scrollIntoView({ block: 'start' });
+    } else {
+      toBottom();
+    }
+    if (session.autoRead && !session.minimized && !recognition) {
+      startReading(answer, row.querySelector('.wn-assistant-listen'));
+    }
+  }
+
+  function answerLocally(attempt) {
+    try {
+      const reply = localReply(session.lang, topic, attempt.message, session.lastSource);
+      finishReply(attempt, reply, session.copy.localName);
+    } catch {
+      showFeedback(session.copy.localFailed);
+      toBottom();
+    }
+  }
+
+  function showFailure(attempt, error) {
+    const copy = session.copy;
+    const failure = error === 'rate_limited' ? copy.limited
+      : error === 'upstream_busy' ? copy.busy : copy.failed;
+    showFeedback(failure);
+    if (error !== 'unavailable') {
+      const retry = button('retry', copy.retry);
+      retry.addEventListener('click', () => askDeepSeek(attempt));
+      recovery.append(retry);
+    }
+    const local = button('retry', copy.useLocal);
+    local.addEventListener('click', () => {
+      session.mode = 'local';
+      showMode();
+      input.focus({ preventScroll: true });
+      answerLocally(attempt);
+    });
+    recovery.append(local);
+    recovery.hidden = false;
+    toBottom();
+  }
+
+  async function askDeepSeek(attempt) {
+    const active = session;
+    if (active.request) return;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 35000);
+    active.request = controller;
+    if (recovery.contains(document.activeElement)) input.focus({ preventScroll: true });
+    showFeedback(active.copy.pending);
+    updateComposer();
+    toBottom();
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(attempt.payload),
+        signal: controller.signal,
+      });
+      const reply = await response.json();
+      if (session !== active) return;
+      if (!response.ok) throw new Error(reply?.error || 'request_failed');
+      finishReply(attempt, reply, reply.local ? session.copy.localName : 'DeepSeek');
+    } catch (error) {
+      if (session === active) showFailure(attempt, error.message);
+    } finally {
+      window.clearTimeout(timeout);
+      if (session === active) {
+        active.request = null;
+        updateComposer();
+      }
+    }
+  }
+
+  function sendMessage(value, { gameQuestion = false } = {}) {
+    const message = value.trim();
+    if (!message || message.length > MESSAGE_LIMIT || session.mode === 'checking' || session.request) {
+      return false;
+    }
+    stopReading();
+    stopDictation();
+    if (intro.contains(document.activeElement)) ask.focus({ preventScroll: true });
+    input.value = '';
+    updateComposer();
+    addMessage('user', message, session.copy.user);
+    if (!gameQuestion && session.gameControls?.tryAnswer?.(message)) {
+      showFeedback();
+      log.append(game);
+      toBottom();
+      return true;
+    }
+    if (session.view !== 'ask') showView('ask');
+    const payload = { message, lang: session.lang, topic, history: session.history };
+    const page = limitText(document.body.dataset.assistantState?.trim() || '', 260);
+    const gameContext = limitText(session.activity, MESSAGE_LIMIT - (page ? page.length + 1 : 0));
+    const activity = [gameContext, page].filter(Boolean).join('\n');
+    if (activity) payload.activity = activity;
+    const attempt = { message, payload };
+    const accept = session.redirected && /^(s[ií]|dale|bueno|ok|yes|sure|let.s go)[.!]?$/i.test(message);
+    const direct = accept ? directAction(session.lang, topic, 'jugamos con un cuarteto')
+      : !isAssistantQuestionInScope(message, { topic }) ? assistantScopeReply(session.lang)
+      : directAction(session.lang, topic, message, session.lastSource);
+    if (direct) finishReply(attempt, direct, session.copy.localName);
+    else if (session.mode === 'remote') void askDeepSeek(attempt);
+    else answerLocally(attempt);
+    return true;
+  }
+
+  async function checkAvailability(active) {
+    const controller = new AbortController();
+    active.lookup = controller;
+    const timeout = window.setTimeout(() => controller.abort(), 5000);
+    let available = false;
+    try {
+      const response = await fetch(endpoint, { cache: 'no-store', signal: controller.signal });
+      const info = response.ok ? await response.json() : null;
+      available = info?.available === true;
+      active.jev = info?.jev === true;
+    } catch {
+      // The guide remains usable on static copies and when the service is unreachable.
+    } finally {
+      window.clearTimeout(timeout);
+    }
+    if (session !== active) return;
+    active.lookup = null;
+    active.mode = available ? 'remote' : 'local';
+    showMode();
+  }
+
+  function clearSession() {
+    const active = session;
+    stopReading();
+    stopDictation();
+    session = null;
+    active?.lookup?.abort();
+    active?.request?.abort();
+    log.replaceChildren();
+    game.replaceChildren();
+    game.removeAttribute('aria-label');
+    greeting.replaceChildren();
+    voiceFeedback.textContent = '';
+    voiceNotice = null;
+    input.value = '';
+    showFeedback();
+  }
+
+  function startSession(lang, view, connection = 'checking') {
+    const jev = session?.jev;
+    clearSession();
+    const copy = COPY[lang];
+    session = {
+      lang, copy, view, mode: connection, history: [], activity: '', gameId: null,
+      lastSource: null, autoRead: false, minimized: false, jev,
+    };
+    dialog.lang = lang;
+    title.textContent = copy.title;
+    close.setAttribute('aria-label', copy.close);
+    close.title = copy.close;
+    reset.querySelector('span').textContent = copy.reset;
+    reset.title = copy.reset;
+    ask.textContent = copy.ask;
+    play.textContent = copy.play;
+    intro.querySelector('h3').textContent = copy.intro;
+    chooser.querySelector('h3').textContent = copy.games;
+    research.textContent = copy.research;
+    log.setAttribute('aria-label', copy.conversation);
+    form.querySelector('label').textContent = copy.input;
+    send.querySelector('span').textContent = copy.send;
+    readAll.hidden = !window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function';
+    readAll.querySelector('span').textContent = copy.readAll;
+    readAll.setAttribute('aria-pressed', 'false');
+    stopVoice.setAttribute('aria-label', copy.stopVoice);
+    stopVoice.title = copy.stopVoice;
+    mic.hidden = !canDictate;
+    micNote.hidden = !canDictate;
+    micNote.textContent = copy.dictationNote;
+    setMicLabel(false);
+    resume.querySelector('span').textContent = copy.resume;
+    addMessage('assistant', copy.greeting, 'whyNot', greeting);
+
+    const suggestionButtons = [];
+    for (const text of suggestions(lang, topic)) {
+      const suggestion = button('suggestion', text);
+      suggestion.insertAdjacentHTML('beforeend', icon('arrow'));
+      suggestion.addEventListener('click', () => sendMessage(text));
+      suggestionButtons.push(suggestion);
+    }
+    suggested.replaceChildren(...suggestionButtons);
+    choices.replaceChildren(...GAME_IDS.map((id, index) => {
+      const choice = button('choice', copy.gameTitles[index]);
+      choice.dataset.game = id;
+      choice.setAttribute('aria-pressed', 'false');
+      choice.addEventListener('click', () => startGame(id));
+      return choice;
+    }));
+    showMode();
+    showView(view);
+    if (connection === 'checking') void checkAvailability(session);
+  }
+
+  function detachViewport() {
+    window.visualViewport?.removeEventListener('resize', fitViewport);
+    window.visualViewport?.removeEventListener('scroll', fitViewport);
+  }
+
+  function viewPage(target) {
+    if (!dialog.open || !(target instanceof HTMLElement) || !target.isConnected) return;
+    session.minimized = true;
+    stopReading();
+    stopDictation();
+    detachViewport();
+    resume.hidden = false;
+    dialog.close();
+    target.scrollIntoView({ block: 'center' });
+    if (!target.hasAttribute('tabindex') && target.tabIndex < 0) {
+      target.tabIndex = -1;
+      target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
+    }
+    target.focus({ preventScroll: true });
+    if (document.activeElement !== target) resume.focus({ preventScroll: true });
+  }
+
+  function finishClose() {
+    clearSession();
+    detachViewport();
+    resume.hidden = true;
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+    opener = null;
+  }
+
+  function closeAssistant() {
+    dialog.close();
+    finishClose();
+  }
+
+  document.addEventListener('click', (event) => {
+    const trigger = event.target instanceof Element && event.target.closest('[data-assistant]');
+    if (!trigger || dialog.open || event.defaultPrevented) return;
+    event.preventDefault();
+    configureTrigger(trigger);
+    const target = trigger.dataset.assistant;
+    const playing = target === 'juego' || GAME_IDS.includes(target);
+    const resuming = session?.minimized && session.lang === readLanguage();
+    if (resuming) {
+      session.minimized = false;
+      if (playing) showView('play');
+    } else {
+      if (trigger !== resume) opener = trigger;
+      startSession(readLanguage(), playing ? 'play' : 'ask');
+    }
+    resume.hidden = true;
+    fitViewport();
+    window.visualViewport?.addEventListener('resize', fitViewport);
+    window.visualViewport?.addEventListener('scroll', fitViewport);
+    window.dispatchEvent(new Event('whynot:assistant-open'));
+    dialog.showModal();
+    if (target === 'idea') {
+      showView('ask');
+      const message = session.copy.researchPrompt;
+      finishReply({message}, directAction(session.lang, topic, message), session.copy.localName);
+      log.querySelector('.wn-assistant-visual:last-child textarea')?.focus({preventScroll:true});
+    }
+    else if (GAME_IDS.includes(target)) startGame(target);
+    else (session.view === 'play' ? play : ask).focus({ preventScroll: true });
+  });
+
+  close.addEventListener('click', closeAssistant);
+  dialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closeAssistant();
+  });
+  dialog.addEventListener('close', () => {
+    if (!dialog.open && session && !session.minimized) finishClose();
+  });
+  ask.addEventListener('click', () => {
+    showView('ask');
+    input.focus({ preventScroll: true });
+  });
+  play.addEventListener('click', () => showView('play'));
+  readAll.addEventListener('click', () => {
+    session.autoRead = !session.autoRead;
+    readAll.setAttribute('aria-pressed', String(session.autoRead));
+    if (!session.autoRead) {
+      stopReading();
+      return;
+    }
+    const rows = log.querySelectorAll('[data-role="assistant"]');
+    const row = rows[rows.length - 1] || greeting.firstElementChild;
+    startReading(row.querySelector('.wn-assistant-message-text').textContent, row.querySelector('.wn-assistant-listen'));
+  });
+  stopVoice.addEventListener('click', () => {
+    stopReading();
+    readAll.focus({ preventScroll: true });
+  });
+  mic.addEventListener('click', dictate);
+  research.addEventListener('click', () => sendMessage(session.copy.researchPrompt));
+  reset.addEventListener('click', () => {
+    startSession(session.lang, 'ask', session.mode);
+    showFeedback(session.copy.resetFeedback);
+    ask.focus({ preventScroll: true });
+  });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const shouldFocus = document.activeElement === send;
+    if (sendMessage(input.value) && shouldFocus) input.focus({ preventScroll: true });
+  });
+  input.addEventListener('input', updateComposer);
+  input.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    if (!send.disabled) form.requestSubmit();
+  });
+}

@@ -11,7 +11,7 @@
   <meta name="citation_publication_date" content="2026/12/27">
   <link rel="alternate" hreflang="es" href="https://whynot.moshito.work/cuadrado-magico/">
   <link rel="alternate" hreflang="en" href="https://whynot.moshito.work/cuadrado-magico/en/">
-  <link rel="stylesheet" href="../../hipercubo/styles.css?v=2.9.0">
+  <link rel="stylesheet" href="../../hipercubo/styles.css?v=3.2.0">
   <style>
     .lo-shu-grid {
       display: grid;
@@ -49,10 +49,10 @@
     }
   </style>
 </head>
-<body>
+<body data-article="magic">
   <header class="site-nav">
     <div class="site-nav-inner">
-      <a href="../../" class="brand-link">
+      <a href="../../?lang=en" class="brand-link">
         <span class="brand-badge" dir="rtl">א׳</span>
         <span>whyNot · Research</span>
       </a>
@@ -80,6 +80,18 @@
           <span><span class="author-name">Moises Swiczar</span> · Independent Researcher</span>
           <a href="https://doi.org/10.5281/zenodo.25675080" class="doi-pill" target="_blank" rel="noopener noreferrer">whyNot Series · Base DOI: 10.5281/zenodo.25675080</a>
         </div>
+
+        <section class="paper-intro" aria-labelledby="paper-intro-title">
+          <h2 id="paper-intro-title">Nine primes, one sum</h2>
+          <p data-overview>
+            The challenge is to fill a three-by-three grid with nine different primes. Every row, column, and diagonal must add up to the same number. And all nine primes must use the same Hebrew letters, including any repeats. With help from AI, we explored how to move those letters between groups of digits. The search found three grids among primes up to nine digits long using classical gematria. Open the 3D example and tap a label to see the prime in that square.
+          </p>
+          <div class="paper-intro-actions">
+            <a href="../../?feat=magic_square_3x3_8letters&amp;lang=en" class="paper-intro-link">Explore the square in 3D</a>
+            <button type="button" class="paper-intro-button" data-read-paper>Listen to overview</button>
+            <button type="button" class="paper-intro-button" data-assistant>Ask about this study</button>
+          </div>
+        </section>
 
         <div class="paper-abstract">
           <p>
@@ -194,5 +206,6 @@
       </footer>
     </article>
   </main>
+  <script type="module" src="../../assistant-entry.js"></script>
 </body>
 </html>

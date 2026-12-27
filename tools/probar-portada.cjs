@@ -1,0 +1,179 @@
+// Ejecutar contra una copia local. La simulación no hace llamadas externas.
+const {chromium, webkit} = require('playwright-core');
+const assert = require('node:assert/strict');
+const root = process.env.WHYNOT_TEST_URL || 'http://127.0.0.1:8470/';
+assert(['127.0.0.1','localhost'].includes(new URL(root).hostname));
+const out = process.env.WHYNOT_SCREENSHOTS;
+const engine = process.env.WHYNOT_WEBKIT ? webkit : chromium;
+const pages = ['hipercubo','dimension-arbitraria','cuadrado-magico'];
+
+async function run() {
+  const browser = await engine.launch({headless:true, timeout:30000, executablePath:process.env.WHYNOT_BROWSER || undefined,
+    args:engine===chromium ? ['--enable-unsafe-swiftshader','--disable-background-networking'] : []});
+  try {
+    const page = await browser.newPage({viewport:{width:375,height:812},locale:'es-AR',reducedMotion:'reduce'});
+    page.setDefaultTimeout(6000);
+    const errors = [];
+    const api = [], ideas = [];
+    let remote = false;
+    page.on('pageerror',err=>errors.push(err.message));
+    await page.route('**/*', async route=>{
+      const request=route.request(), url=new URL(request.url());
+      if(url.origin!==new URL(root).origin) return route.abort();
+      if(url.pathname==='/api/research-ideas'){
+        ideas.push(request.postDataJSON());
+        return route.fulfill({status:201,json:{ok:true}});
+      }
+      if(url.pathname!=='/api/assistant')return route.continue();
+      if(request.method()==='GET')return route.fulfill({json:{available:remote,jev:remote}});
+      const body=request.postDataJSON();
+      api.push(body);
+      return route.fulfill({json:{answer:'Probá las decenas y las unidades.',action:'ver_plano',sources:['number']}});
+    });
+    // Simulaciones de la síntesis y el reconocimiento de voz.
+    await page.addInitScript(()=>{
+      window.readings=[];
+      Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
+        getVoices:()=>['es-AR','en-US'].map(lang=>({lang,localService:true})),
+        cancel:()=>{}, speak:u=>window.readings.push([u.lang,u.text])
+      }});
+      window.SpeechSynthesisUtterance=class {constructor(text){this.text=text;}};
+      window.SpeechRecognition=class {
+        start(){const x=[{transcript:'Mostrame el 37 en la recta'}]; x.isFinal=true;
+          setTimeout(()=>{this.onresult({resultIndex:0,results:[x]});this.onend?.();},20);}
+        stop(){} abort(){}
+      };
+    });
+    const get = selector => page.locator(selector);
+    const click = selector => get(selector).first().click();
+    const visit = async path=>{await page.goto(new URL(path,root).href);await get('#whynot-assistant').waitFor({state:'attached'});};
+    const screen = async (name,fullPage=false)=>{if(out) await page.screenshot({path:out+'/'+name+'.png',fullPage});};
+    const fits = async () => assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1), 'Desborde en '+page.url());
+    const open = async () => {await click('[data-assistant=""]');await get('.wn-assistant-mode:not([data-mode="checking"])').waitFor();};
+    const ask=async text=>{await get('#whynot-assistant-message').fill(text);await click('.wn-assistant-send');};
+    const state=async()=>page.locator('body').getAttribute('data-assistant-state');
+    const close=async()=>{await click('.wn-assistant-close');};
+    const msg = async()=>get('.wn-assistant-log').innerText();
+    for(const w of [320,375,430,768,1024,1440]){
+      await page.setViewportSize({width:w,height:w<800?812:900});
+      await visit('./?lang=es');
+      await get('#logros').waitFor();
+      await fits();
+      assert.equal(await get('#logros [data-result]').count(),4);
+      assert.equal(await get('#cosmosCanvas').count(),0);
+      assert.equal(await get('html').getAttribute('lang'),'es');
+      assert.equal(await page.evaluate(()=>window.readings.length),0);
+      if([320,375,1440].includes(w)) await screen('portada-'+w,w===1440);
+      await click('.mh-unfold');
+      assert.match(await state(),/plano/);
+      await click('[data-mh-lang=en]');
+      assert.equal(await get('html').getAttribute('lang'),'en');
+      await fits();
+      await open();
+      await get('.wn-assistant-research').waitFor();
+      assert(await page.evaluate(()=>{const d=document.querySelector('dialog[open]');return d.scrollWidth<=d.clientWidth+1;}));
+      await close();
+    }
+    console.log('Portada ES/EN y chat sin desborde en seis anchos');
+    await page.setViewportSize({width:375,height:812});
+    await visit('./?lang=es');
+    await click('[data-listen-tour]');
+    await click('[data-story-choice="0"]');
+    assert((await get('.wn-story-hint').innerText()).length>0);
+    await click('[data-story-choice="2"]');await click('[data-story-choice="1"]');
+    assert.match(await state(),/plano/);
+    assert((await page.evaluate(()=>window.readings.length))>=3);
+    await screen('recorrido');
+    await click('[data-story-close]');
+    await open();
+    await click('.wn-assistant-mic');
+    await page.waitForFunction(()=>document.getElementById('whynot-assistant-message').value.includes('37'));
+    assert.equal(api.length,0);
+    await click('.wn-assistant-send');
+    assert.match(await state(),/n=37, vista=recta/);
+    await ask('Ahora separá sus cifras');
+    assert.match(await state(),/n=37, vista=plano/);
+    await screen('conversacion');
+    await get('.wn-assistant-visual button').last().click();
+    assert(!(await get('#whynot-assistant').isVisible()));
+    await click('[data-assistant=resume]');
+    assert((await msg()).includes('n=37'));
+    await ask('Mostrame el 25/32');
+    await get('.wn-assistant-log a[href*="penteract_5d_12d_25_32"]').first().waitFor();
+    await ask('¿Cuántos cuartetos hay con 7 letras?');
+    const slider=get('.wn-math input[type=range]');
+    assert.equal(await slider.inputValue(),'7');
+    assert.deepEqual(await get('.wn-math-maxima strong').allTextContents(),['18','13','14','19']);
+    await slider.fill('5');
+    assert.deepEqual(await get('.wn-math-maxima strong').allTextContents(),['12','19','11','19']);
+    await screen('cuartetos');
+    await ask('Quiero jugar con un cuarteto');
+    await get('.wn-math-options').waitFor();
+    await ask('11');
+    assert.match(await msg(),/Acertaste/);
+    await screen('reto');
+    for(const game of ['recta','cubo']){
+      await click('[data-view=play]');await click('[data-game='+game+']');
+      await ask(game==='recta'?'37':'109');
+      assert.match(await get('.wn-assistant-game').innerText(),/Acertaste/);
+    }
+    await click('.wn-assistant-reset');await click('.wn-assistant-research');
+    assert.equal(ideas.length,0);
+    const idea=get('.wn-math textarea');
+    await idea.fill('¿Hay un cuadrado mágico con más de nueve primos?');
+    await click('.wn-math button[type=submit]');
+    await get('.wn-math').getByText(/Gracias/).waitFor();
+    assert.equal(ideas.length,1);
+    await close();
+    await click('[data-assistant=idea]');
+    await get('.wn-math textarea').waitFor();
+    assert.equal(ideas.length,1);
+    await close();
+    assert.equal(api.length,0);
+    console.log('Recorrido, voz simulada, callbacks, tres juegos y buzón');
+    remote=true;
+    await open();
+    await ask('¿Qué tiempo hace hoy en Madrid?');
+    assert.equal(api.length,0);
+    assert.match(await msg(),/Este espacio es para jugar con números/);
+    await ask('¿Qué significa desaplanar?');
+    await get('.wn-assistant-visual canvas').last().waitFor();
+    assert.equal(api.length,1);
+    assert(!JSON.stringify(api).includes('Madrid'));
+    assert.match(api[0].activity,/home/);
+    await close();
+    remote=false;
+    for(const article of pages)for(const lang of ['es','en']){
+      await visit('./'+article+'/'+(lang==='es'?'':'en/'));
+      await fits();
+      await click('[data-read-paper]');
+      assert.equal(await page.evaluate(()=>window.readings.at(-1)[0].slice(0,2)),lang);
+      if(article==='hipercubo'&&lang==='es')await screen('articulo');
+      await open();
+      if(article==='hipercubo'){
+        await ask(lang==='es'?'Activá el eje A':'Turn on axis A');
+        assert.equal(await get('#toggleAxisA').getAttribute('aria-pressed'),'true');
+        assert.equal((await get('#readoutNumber').textContent()).replace(/\D/g,''),'829251193');
+        await ask(lang==='es'?'Apagá el eje A':'Turn off axis A');
+        assert.equal(await get('#toggleAxisA').getAttribute('aria-pressed'),'false');
+      }
+      await close();
+    }
+    console.log('Respuesta de IA simulada, límite temático, seis publicaciones y controles A');
+    if(engine===chromium){
+      await page.setViewportSize({width:1440,height:900});
+      for(const q of ['demo=1','q=97','feat=hypercube_4d_823251199','feat=penteract_5d_12d_25_32','feat=penteract_5d_26_32']){
+        await page.goto(root+'?'+q);
+        await get('#featuredList .feat-card').first().waitFor({state:'attached',timeout:15000});
+        assert.equal(await get('#mobileHome').count(),0);
+        assert.equal(await get('#whynot-assistant').count(),0);
+        if(q.startsWith('feat='))assert.equal(await get('.feat-card.is-active').getAttribute('data-id'),q.slice(5));
+        if(q==='demo=1')assert(await get('#guidedCard').isVisible());
+      }
+      console.log('Observatorio y accesos directos originales');
+    }
+    assert.deepEqual(errors,[]);
+    console.log('OK');
+  } finally {await browser.close();}
+}
+run().catch(e=>{console.error(e);process.exitCode=1;});

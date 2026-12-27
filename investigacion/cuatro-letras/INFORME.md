@@ -49,7 +49,7 @@ La respuesta matemática exacta depende de si la cantidad de letras finales $L$ 
 
 ### 2.1. Techo matemático exacto para cada cantidad fija $L$ de letras finales
 
-Para cada $L$ fijo, el Teorema Chino del Resto sobre los primos pequeños impone un **máximo absoluto e infranqueable** tanto en cuartetos completos `{1, 3, 7, 9}` como en primos individuales simultáneos:
+En estas diez longitudes los filtros de primos pequeños establecen el máximo de cuartetos admisibles y una cota para los primos individuales. Las columnas de máximos se refieren a la admisibilidad modular. La última columna recoge ejemplos efectivamente alcanzados.
 
 | Letras finales $L$ | Bases de cuarteto (con `ת` / sin `ת`) | Máximo exacto en cuartetos (con `ת` extra) | Máximo exacto en cuartetos (sin `ת` extra, letras `< 400`) | Cota modular de primos sueltos (`mod ≤ 43`) | Primos sueltos reales ya en `k = 1` | Mayor récord de cuartetos completos verificado |
 |---:|---:|---:|---:|---:|---:|---|
@@ -66,12 +66,16 @@ Para cada $L$ fijo, el Teorema Chino del Resto sobre los primos pequeños impone
 
 *(Nota: cuando las $L$ letras finales incluyen copias adicionales de `ת = 400`, el efecto aritmético es ampliar el intervalo de `[400k, 400k + 300L]` a `[400k, 400k + 400L]`. Por eso las dos columnas —con y sin `ת` extra— se reportan por separado).*
 
-### 2.2. Si la cantidad de letras finales $L$ no se fija: **no hay límite superior finito**
+### 2.2. Qué ocurre al crecer el número de letras
 
-Para todo $L \ge 3$, cada letra adicional agrega exactamente `40` nuevas bases de cuarteto arriba (y recién pierde `1` base abajo cada `10` letras, dando `39,9 L` bases de cuarteto que cubren un bloque continuo de múltiplos de `10`). Tomando las diferencias entre cuartetos primos reales mayores que $400L$, ningún primo $p$ queda cubierto en todas sus clases residuales, por lo que existen tuplas admisibles arbitrariamente grandes:
+La [ley general de los cuartetos](../ley-cuartetos/LEY.md) precisa el conteo anterior. Las bases forman un intervalo de decenas y tres puntos aislados. Para $L\ge2$ hay exactamente $40L-66-\lceil(L-1)/10\rceil$ bases. El primer primo que frena el objetivo $3(L-1)$ es el 19 con cinco letras, el 17 con seis y el 13 para toda longitud desde siete.
 
-- **Teóricamente (bajo la primera conjetura de Hardy–Littlewood):** no existe ningún techo finito; eligiendo $L$ suficientemente grande existen constelaciones admisibles de **cualquier cantidad de cuartetos primos simultáneos** (el máximo crece asintóticamente como $\Theta(L / \ln L)$).
-- **Computacionalmente en una computadora personal:**
+El [censo ampliado](../ley-cuartetos/INFORME.md) distingue los máximos modulares de los récords de primalidad comprobados. Por ejemplo, para cuatro letras hay familias admisibles de nueve cuartetos. Sigue abierta la existencia de un prefijo que produzca los 36 primos de una de ellas.
+
+El [orden de crecimiento corregido](../ley-cuartetos/ASINTOTICA.md) del máximo modular es $\Theta(L/(\log L)^4)$. Para cuartetos efectivamente primos se deduce la cota superior del mismo orden. El crecimiento ilimitado de los casos efectivos sería una consecuencia de la conjetura de las tuplas primas.
+
+En una computadora personal se observaron estos ejemplos.
+
   - Si **no** se exigen cuartetos `{1,3,7,9}`, ya en `k = 1` se obtienen **cientos o miles de primos simultáneos al instante** (`139` con 4 letras, `346` con 8 letras, `453` con 10 letras).
   - Si se exigen **cuartetos completos `{1,3,7,9}` con pocas letras ($L = 3, 4$)**, cada cuarteto extra divide la densidad por $(\ln N)^4 \approx 1,5 \times 10^6$, dejando a **`16` primos (4 cuartetos)** como frontera práctica de laptop para $L \le 4$, mientras que para $L \ge 8$ los **`20` y `24` primos en cuartetos completos** emergen de inmediato en $k$ pequeño.
 

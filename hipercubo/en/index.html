@@ -12,12 +12,12 @@
   <meta name="citation_doi" content="10.5281/zenodo.25675080">
   <link rel="alternate" hreflang="es" href="https://whynot.moshito.work/hipercubo/">
   <link rel="alternate" hreflang="en" href="https://whynot.moshito.work/hipercubo/en/">
-  <link rel="stylesheet" href="../styles.css?v=2.6.0">
+  <link rel="stylesheet" href="../styles.css?v=3.2.0">
 </head>
-<body>
+<body data-article="hypercube">
   <header class="site-nav">
     <div class="site-nav-inner">
-      <a href="../../" class="brand-link">
+      <a href="../../?lang=en" class="brand-link">
         <span class="brand-badge" dir="rtl">א׳</span>
         <span>whyNot · Research</span>
       </a>
@@ -45,6 +45,18 @@
           <span><span class="author-name">Moises Swiczar</span> · Independent Researcher</span>
           <a href="https://doi.org/10.5281/zenodo.25675080" class="doi-pill" target="_blank" rel="noopener noreferrer">DOI: 10.5281/zenodo.25675080</a>
         </div>
+
+        <section class="paper-intro" aria-labelledby="paper-intro-title">
+          <h2 id="paper-intro-title">Ten letters, sixteen primes</h2>
+          <p data-overview>
+            How many primes can you make with the same ten Hebrew letters? In gematria, each letter has a numerical value. Moving a letter from the ones group to the thousands group, for example, changes the number. With help from AI, we explored four moves that can be switched on independently. We found a case where all sixteen combinations give primes, one at each corner of a four-dimensional shape. In the explorer, tap A, B, C, or D to see the letters move.
+          </p>
+          <div class="paper-intro-actions">
+            <a href="#explorador-vivo" class="paper-intro-link">Try the four moves</a>
+            <button type="button" class="paper-intro-button" data-read-paper>Listen to overview</button>
+            <button type="button" class="paper-intro-button" data-assistant>Ask about this study</button>
+          </div>
+        </section>
 
         <div class="paper-abstract">
           <p>
@@ -636,5 +648,6 @@
   </main>
 
   <script type="module" src="../hipercubo.js?v=2.6.0"></script>
+  <script type="module" src="../../assistant-entry.js"></script>
 </body>
 </html>

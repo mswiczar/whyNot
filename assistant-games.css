@@ -1,0 +1,47 @@
+.wn-math {
+  display: grid;
+  gap: .65rem;
+  min-width: 0;
+  width: 100%;
+  padding: .9rem;
+  background: #0c182c;
+  border: 1px solid #345272;
+  border-radius: 1rem;
+  color: #e3f2ff;
+  font: 400 .96rem/1.45 system-ui,sans-serif;
+  overflow-wrap: anywhere;
+}
+.wn-math :is(strong,p,label,form,canvas) { margin: 0; color: inherit; min-width: 0; }
+.wn-math form,.wn-math label { display: grid; gap: .7rem; }
+.wn-math textarea { width: 100%; padding: .6rem; min-height: 6rem; resize: vertical; color: #eff6ff; background: #080f1e; border: 1px solid #617d9d; border-radius: .5rem; font: inherit; }
+.wn-math canvas { width: 100%; max-width: 380px; margin-inline: auto; }
+.wn-math button, .wn-math a {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .45rem .7rem;
+  font: 600 .89rem/1.25 system-ui,sans-serif; color: #b4e2ff; background: #152942; border: 1px solid #425f81;
+  border-radius: .65rem; cursor: pointer; text-decoration: none; touch-action: manipulation;
+}
+.wn-math button:hover, .wn-math a:hover { background: #203d5e; }
+.wn-math button:disabled { opacity: .55; cursor: default; }
+.wn-math .wn-math-correct:disabled { opacity: 1; color: #c5ffe0; border-color: #51de9c; }
+.wn-math-actions { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.4rem; }
+.wn-math-actions button { font-size:.83rem; }
+.wn-math-actions strong { color: #ffdb88; }
+.wn-math-options,.wn-math-face,.wn-math-marks { display:grid; gap:.35rem; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.wn-math-options button { color:#ffe6a1; padding-inline:.2rem; }
+.wn-math-face { grid-template-columns:repeat(4,minmax(0,1fr)); font-variant-numeric:tabular-nums; }
+.wn-math-face span { text-align:center; padding:.35rem 0; background:#18324b; border-radius:.35rem; }
+.wn-math-status:empty { display:none; }
+.wn-math .wn-math-status { color:#ffdf97; }
+.wn-math .wn-math-maxima { display:grid; grid-template-columns:1fr auto; gap:.35rem .5rem; }
+.wn-math-maxima strong { color:#ffdb88; }
+.wn-math input[type=range] { width:100%; min-height:40px; accent-color:#ffdb88; }
+.wn-math summary { cursor:pointer; color:#a1d9ff; padding-block:.55rem; }
+.wn-math details .wn-math-face { margin-bottom:.3rem; }
+.wn-math-marks { grid-template-columns:repeat(8,1fr); place-items:center; }
+.wn-math-marks i { width:.85rem;height:.85rem;border:1px solid #9daeca;border-radius:50%; }
+.wn-math-marks .good { background:#ffd981; border-color: #ffd981; }
+@media (max-width:360px) {
+  .wn-math { padding:.55rem; }
+  .wn-math-options button { font-size:.8rem; }
+  .wn-math-actions button { padding-inline:.45rem; }
+}

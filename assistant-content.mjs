@@ -1,0 +1,168 @@
+// Material público compartido por la guía local y el servidor de DeepSeek.
+// Los enlaces se resuelven aquí. El proveedor solo puede elegir identificadores.
+const feature = id => './?feat=' + id;
+const refs = {
+  home: ['Inicio interactivo', 'Interactive home', './?lang=es', './?lang=en'],
+  demo: ['Guía del observatorio', 'Observatory tour (Spanish)', './?demo=1'],
+  number: ['Explorar el 97', 'Explore 97', './?q=97'],
+  cube: ['El cubo de siete primos', 'Seven-prime cube', feature('broken_cube_47')],
+  tesseract: ['Ver el 16/16', 'Explore 16/16', feature('hypercube_4d_823251199')],
+  twentyfive: ['Ver el 25/32', 'Explore 25/32', feature('penteract_5d_12d_25_32')],
+  twentysix: ['Ver el 26/32', 'Explore 26/32', feature('penteract_5d_26_32')],
+  clusters: ['Los cuatro cuartetos', 'Four prime quartets', feature('sixteen_primes_3letters')],
+  floor: ['El piso 3', 'Explore floor 3', feature('vertical_floor3_70primes')],
+  sixgroups: ['Seis cuartetos', 'Six quartets', feature('quartet24_6q_k2_821')],
+  square: ['Ver el cuadrado 3×3', 'Explore the 3×3 square', feature('magic_square_3x3_8letters')],
+  hypercube: ['Estudio del hipercubo', 'Hypercube paper', './hipercubo/', './hipercubo/en/'],
+  dimension: ['Demostración general', 'General proof', './dimension-arbitraria/', './dimension-arbitraria/en/'],
+  magic: ['Estudio de cuadrados mágicos', 'Magic square paper', './cuadrado-magico/', './cuadrado-magico/en/'],
+  limits: ['Ley de los cuartetos', 'Quartet limits (Spanish)', './investigacion/ley-cuartetos/INFORME.md'],
+  symmetry: ['Simetría de los pisos', 'Floor symmetry (Spanish)', './investigacion/grupos-de-pisos/SIMETRIA.md'],
+  guimel: ['Predicción en guímel', 'Gimel experiment (Spanish)', './investigacion/guimel/INFORME.md']
+};
+
+export function sourceFor(lang, id) {
+  if (!Object.hasOwn(refs, id)) return null;
+  const [es, en, href, english] = refs[id];
+  return {title: lang === 'en' ? en : es, href: lang === 'en' && english ? english : href};
+}
+
+const topics = {
+  home: ['¿Qué significa desaplanar?', 'What does unfolding mean?', 'Mostrame el 37 en el plano', 'Show 37 on the grid', '¿Qué lograron con IA?', 'What did AI help with?'],
+  hypercube: ['¿Por qué hay 16 vértices?', 'Why are there 16 vertices?', 'Activá el eje A', 'Turn on axis A', '¿Y con cinco ejes?', 'What about five axes?'],
+  dimension: ['¿Qué demuestra este estudio?', 'What does this prove?', '¿Por qué hay 16 vértices?', 'Why are there 16 vertices?', 'Mostrame el cubo', 'Show me the cube'],
+  magic: ['¿Cómo se juega con el cuadrado?', 'How does the square work?', '¿Cuánto suma una fila?', 'What is the row sum?', '¿Qué es guematría?', 'What is gematria?']
+};
+
+export function suggestions(lang, topic) {
+  return (topics[topic] || topics.home).filter((_, i) => i % 2 === Number(lang === 'en'));
+}
+
+const knowledge = {
+  home: ['Probá mover el 97. En la recta importa su valor. En el plano, el 9 indica las decenas y el 7 las unidades. Tocá «Desaplanar la recta» y seguí el punto dorado. El número sigue valiendo 97.',
+    'Try moving 97. Its value gives its position on the line. The grid uses 9 tens and 7 ones. Tap “Unfold the number line” and follow the gold dot. Its value stays 97.'],
+  ai: ['Moises Swiczar planteó las preguntas de whyNot. Con ayuda de la IA se exploraron ejemplos, se escribieron programas y se revisaron resultados. En el 16/16 podés cambiar cuatro interruptores y verificar los 16 números. La evidencia son las cuentas y las pruebas que se pueden repetir.',
+    'Moises Swiczar posed the questions behind whyNot. AI helped explore examples, write programs and check results. In the 16/16 example, try four switches and verify all 16 numbers. The evidence comes from calculations and proofs you can repeat.'],
+  play: ['En matemática recreativa jugás con una regla para descubrir un patrón. Probá separar las cifras de un número y adiviná dónde va a quedar. También podés buscar cuatro primos o completar un cubo.',
+    'In recreational mathematics you play with a rule to discover a pattern. Try splitting a number into digits and guessing where it will land. You can also find four primes or complete a cube.'],
+  prime: ['Un primo es un entero mayor que uno que solo se divide exactamente por uno y por sí mismo. El 7 es primo. El 9 es compuesto porque 3 × 3 = 9. El 1 queda fuera de ambos grupos.',
+    'A prime is a whole number greater than one whose only positive divisors are one and itself. Seven is prime. Nine is composite because 3 × 3 = 9. One belongs to neither group.'],
+  number: ['En guematría cada letra hebrea tiene un valor. El 97 se puede escribir con צ (90) y ז (7). Son dos letras, así que en la vista de longitud mínima ocupa el piso 2. La suma de sus cifras se reduce a 7 y esa es su hoja en la otra vista.',
+    'In gematria each Hebrew letter has a value. You can write 97 using צ (90) and ז (7). Two letters put it on floor 2 in the shortest spelling view. Its digits reduce to 7, so it sits on sheet 7 in the other view.'],
+  demo: ['Tocá «Abrir el observatorio» y después «Desaplanar al Cubo Real». Usá «Siguiente» o el botón de cada paso para cambiar de vista. «Modo Avanzado» abre los filtros y la lista de hallazgos. En el celular podés arrastrar para girar y usar dos dedos para el zoom.',
+    'Tap “Open the observatory”, then “Desaplanar al Cubo Real”. The original tour is in Spanish. The next step button changes views. “Modo Avanzado” opens filters and discoveries. Drag to rotate and pinch to zoom.'],
+  cube: ['Tres decisiones de sí o no dan ocho esquinas. En el cubo de whyNot siete son primos. La esquina que falla es 713.131, porque 47 × 15.173 = 713.131. Probá encontrarla en la demo.',
+    'Three yes-or-no choices give eight corners. Seven are prime in the whyNot example. The odd one out is 713,131 because 47 × 15,173 = 713,131. Try spotting it in the demo.'],
+  hypercube: ['Pensá en cuatro interruptores. Cada uno mueve letras entre bloques. Con cuatro opciones de sí o no hay 2 × 2 × 2 × 2 = 16 combinaciones. En este ejemplo las 16 son primas y usan las mismas diez letras. Probá encender A y después D.',
+    'Think of four switches. Each moves letters between blocks. Four yes-or-no choices give 2 × 2 × 2 × 2 = 16 combinations. All 16 in this example are prime and use the same ten letters. Try turning on A and then D.'],
+  dimension: ['Para cualquier cantidad fija de ejes se demuestra que existen infinitos hipercubos de primos con las mismas letras dentro de cada cubo. La prueba cuenta bloques y usa un resultado de Erdős. Eso no nos dice dónde está el primer ejemplo pequeño de 32 primos.',
+    'For any fixed number of axes, there are infinitely many prime hypercubes where all vertices of a cube use the same letters. The proof counts blocks and uses a theorem by Erdős. It does not locate the first small example with 32 primes.'],
+  magic: ['Elegí una fila, una columna o una diagonal. Los tres primos suman 271.336.623 en el ejemplo de ocho letras. Probá la primera fila con 90.045.941 + 140.845.091 + 40.445.591. Después comparala con otra línea.',
+    'Pick a row, column or diagonal. The three primes add to 271,336,623 in the eight-letter example. Try the top row with 90,045,941 + 140,845,091 + 40,445,591, then compare it with another line.'],
+  twentyfive: ['Cinco interruptores dan 32 esquinas. En el ejemplo compacto de cuatro bloques, 25 son primas y siete son compuestas. Empieza en 11.023.959.677 y conserva las mismas 13 letras. Abrí el enlace al 25/32 para verlo.',
+    'Five switches give 32 corners. In the compact four-block example, 25 are prime and seven are composite. It starts at 11,023,959,677 and keeps the same 13 letters. Open the 25/32 link to see it.'],
+  twentysix: ['En el ejemplo de seis bloques, 26 de 32 vértices son primos y todos conservan las mismas 14 letras. Empieza en 21.619.742.597. Es un ejemplo encontrado, no un límite universal.',
+    'In the six-block example, 26 of the 32 vertices are prime. They all use the same 14 letters. It starts at 21,619,742,597. It is a known example, not a universal limit.'],
+  clusters: ['Un cuarteto reúne cuatro primos con finales 1, 3, 7 y 9 en la misma decena. Probá con 11, 13, 17 y 19. En whyNot encontramos cuatro cuartetos con un mismo prefijo de 3.215.009.637.779 letras tav y tres letras finales.',
+    'A quartet is four primes ending in 1, 3, 7 and 9 in the same group of ten. Try 11, 13, 17 and 19. In whyNot four quartets share a prefix of 3,215,009,637,779 tav letters and three final letters.'],
+  limits: ['Con dos a seis letras finales, los techos modulares son 3, 6, 9, 11 y 13 cuartetos. Para cinco letras el 19 descarta la última familia de doce. Evitar esas obstrucciones todavía no garantiza que todos sean primos.',
+    'With two through six final letters the modular ceilings are 3, 6, 9, 11 and 13 quartets. For five letters, 19 rules out the last family of twelve. Avoiding those obstructions does not guarantee that all the numbers are prime.'],
+  floor: ['En la vista de 22 columnas, cada letra tiene su lugar y el piso es la cantidad mínima de letras que suma el número. Una tav vale 400. Por eso 1.201 se escribe con tres tav y una álef, y ocupa el piso 4.',
+    'In the 22-column view each letter has a place. The floor counts the fewest letters that add to the number. One tav is 400, so 1,201 takes three tavs and one alef and is on floor 4.'],
+  symmetry: ['En el estudio de rotaciones, cada piso agrupa escrituras de la misma longitud. Repetir un bloque puede acortar el ciclo. Las franjas conservan la primera señal de composición. Es un criterio exacto que no predice el próximo primo.',
+    'In the rotation study a floor groups spellings of equal length. Repeating a block can shorten the cycle. The bands preserve the first sign of compositeness. This exact test does not predict the next prime.'],
+  guimel: ['En la columna de guímel estudiamos números de la forma 400k + 3. En un ensayo se anticipó y confirmó un salto de 13 pisos hasta otro primo de 299 cifras. Un acierto aislado no es una regla de predicción universal.',
+    'In the gimel column we study numbers of the form 400k + 3. One experiment predicted and confirmed a gap of 13 floors to another 299-digit prime. One hit is not a universal prediction rule.']
+};
+
+export const actions = ['recta','cuarteto','cubo','ver_recta','ver_plano','ver_cubo',
+  'mostrar_16','mostrar_25','mostrar_26','mostrar_cuartetos','proponer'];
+export const axes = ['eje_a','eje_b','eje_c','eje_d','ejes_cero'];
+const linked = {ai:['hypercube','dimension'], play:['home'], prime:['number'], hypercube:['hypercube','tesseract']};
+const normalize = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿?¡!.,;:]+/g,' ').replace(/\s+/g,' ').trim();
+
+// L de 2 a 15, con repetición y tav adicional.
+export const ceilings = [3,6,9,11,13,14,16,18,19,22,22,23,25,27];
+export const finalPrimes = [7,13,13,19,19,19,19,19,23,23,29,31,37,29];
+
+function match(s, topic) {
+  if (/^quiero ver el 16$|enlace.*\b16\b|link.*\b16\b|\b(los|the) 16$/.test(s)) return 'hypercube';
+  if (/^quiero ver el 25$|25\s*(\/|de|of|out of)\s*32|penteracto compacto/.test(s)) return 'twentyfive';
+  if (/^quiero ver el 26$|26\s*(\/|de|of|out of)\s*32|5d|cinco ejes|five axes/.test(s)) return 'twentysix';
+  if (/simetria|symmetr|franjas|binomi|rotacion|rotation/.test(s)) return 'symmetry';
+  if (/techo|rompe|obstru|modular|limite|limit|ceiling|por que 19/.test(s)) return 'limits';
+  if (/cuartet|quartet|simultane/.test(s)) return 'clusters';
+  if (/16\s*\/\s*16|16 prim|16 vert|hipercubo|hypercube|teseracto|tesseract|4d/.test(s)) return 'hypercube';
+  if (/magic|cuadrado|square|fila|diagonal|row sum/.test(s)) return 'magic';
+  if (/dimension|teorema|theorem|erdos|infinito|infinite/.test(s)) return 'dimension';
+  if (/7\s*\/\s*8|cubo|cube|713131/.test(s)) return 'cube';
+  if (/guimel|gimel|299|predict|predec/.test(s)) return 'guimel';
+  if (/22|column|piso|floor|tav|1201/.test(s)) return 'floor';
+  if (/guematr|gematr|hebr|letras|letters|hojas|sheets|alef|bet|97/.test(s)) return 'number';
+  if (/\b(ia|ai)\b|lograron|achieve|inteligencia|moises|autor/.test(s)) return 'ai';
+  if (/observato|toca|click|demo|como uso|how do i use/.test(s)) return 'demo';
+  if (/recrea|jug|play|juego/.test(s)) return 'play';
+  if (/que es un primo|numeros primos|what is a prime|prime numbers/.test(s)) return 'prime';
+  if (/recta|line|plano|aplan|unfold|grid|de que se trata|whynot|que es esto|what is this/.test(s)) return 'home';
+  if (/estudio|study|demuestra|explain this|paper|esto|this prove/.test(s)) return topic;
+  return null;
+}
+
+function explain(lang, key, action) {
+  return {answer:knowledge[key][lang === 'en' ? 1 : 0], sources:linked[key] || [key], action};
+}
+
+export function directAction(lang, topic, message) {
+  const s = normalize(message);
+  const say = (action, es, en) => ({answer:lang === 'en' ? en : es, sources:[], action});
+  if (/cuartet|quartet/.test(s) && /cuantos|how many|letras|letters|techo|tablas?|limits?|limites?|ceilings?|rompe|breaks/.test(s) &&
+      !/por que|why|explica|explain/.test(s))
+    return { ...say('mostrar_cuartetos', 'Probá cambiar la cantidad de letras. El primer filtro que rompe la progresión y el último que baja el techo pueden ser distintos.', 'Try changing the number of letters. The first filter to break the pattern can differ from the last one to lower the ceiling.'),sources:['limits'] };
+  if (/(propon|sugerir|dejar|mandar|suggest|submit|leave|share).*(idea|investiga|pregunta|research|question)/.test(s))
+    return say('proponer','Escribí tu pregunta. Podés revisarla antes de enviarla al equipo de whyNot.', 'Write your question. You can review it before sending it to whyNot.');
+  if (topic === 'hypercube') {
+    const axis = s.match(/(?:eje|axis|interruptor|switch)\s*([abcd])\b/);
+    if (/reinicia|apaga todos|reset|all off/.test(s)) return say('ejes_cero','Volvamos al vértice de partida.', 'Let’s return to the starting vertex.');
+    if (axis && /activa|encend|toca|apaga|cambia|mueve|move|toggle|turn |switch|desactiva/.test(s))
+      return say('eje_'+axis[1], 'Mirá el vértice que queda al mover ese eje.', 'Look at the vertex after that move.');
+  }
+  if (/juguemos|jugar|jugamos|dame un reto|desafio|jug[au] |play a|play with|let.?s play|give me a challenge|start a game|quiz me|(?:quiero|dame) un cuarteto/.test(s) && !/como se juega|how .*work/.test(s)) {
+    const id = /cuartet|quartet|cuatro |four /.test(s) ? 'cuarteto' : /cubo|cube|vert/.test(s) ? 'cubo' : 'recta';
+    return say(id, '¡Probemos! Tocá una respuesta o escribila. Si querés una ayuda, pedime una pista.', 'Let’s try it! Tap or type your answer. Ask for a hint whenever you like.');
+  }
+  const verb = /mostra|ponelo|pone |dibuj|marca |ubica|separa|desaplana|^aplana|ver |abr[ií] |show|draw|plot|open |unfold|flatten|split |place /;
+  if (!verb.test(s) || /\b(no|don t|por que|why|significa|mean|what is|que es)\b/.test(s)) return null;
+  const key = match(s,topic);
+  const view = {twentyfive:'mostrar_25',twentysix:'mostrar_26',hypercube:'mostrar_16',clusters:'mostrar_cuartetos',cube:'ver_cubo'};
+  if (view[key]) return explain(lang,key,view[key]);
+  if (/\b\d{3,}\b|\b\d+\s+\d{3}\b/.test(s)) return null;
+  if (/plano|separa|grilla|desaplana|decenas|grid|split |unfold|tens/.test(s))
+    return say('ver_plano','Separémoslo en decenas y unidades.', 'Let’s split it into tens and ones.');
+  if (/recta|^aplana|line|flatten|\b\d{1,2}\b/.test(s))
+    return say('ver_recta','Busquemos su lugar en la recta.', 'Let’s locate it on the number line.');
+  return null;
+}
+
+export function localReply(lang, topic, message, lastSource) {
+  const direct = directAction(lang,topic,message);
+  if (direct) return direct;
+  const s = normalize(message);
+  const key = match(s, topic) || (/ejemplo|example|mas|more|eso|that/.test(s) && lastSource);
+  if (Object.hasOwn(knowledge, key)) return explain(lang,key);
+  return {answer:lang === 'en' ? 'My local guide covers this page. Try “What is gematria?”, “Show 37 on the grid” or “Let’s play a quartet”.' :
+    'La guía local conoce los ejemplos del sitio. Probá con «¿Qué es la guematría?», «Mostrame el 37 en el plano» o «Juguemos con cuartetos».',sources:[]};
+}
+
+export function contextFor(lang, topic) {
+  const entries = Object.entries(knowledge).sort(([a],[b])=>Number(b===topic)-Number(a===topic));
+  const text = [
+    'Public whyNot guide. Answer for curious beginners. Prefer two or three short sentences, exact button names and one action. Give deeper math if requested. No claims of novelty or universal prediction.',
+    ...entries.map(([key,texts])=>key+' ['+(linked[key]||[key]).join(',')+'] '+texts[lang==='en'?1:0]),
+    'Navigation: home has «Desaplanar la recta» / “Unfold the number line”, «Volver a la recta» / “Back to the number line”, «Abrir el observatorio» / “Open the observatory”. The original Spanish tour: Desaplanar al Cubo Real, 9 Hojas, Cubo 7/8, 9 cifras, hallazgos. Modo Avanzado opens Constelaciones & Hallazgos and Oráculo. Top bar “Hallazgos 12·16·4D” > Nuevos Hallazgos. Demo uses back to return. Research pages have ES/EN and proof below overview.',
+    'The camera projection is a choice of representation. 3 digit scale has axes of digits. Other scales use blocks, height or family count. Digit sum repeated gives 1 through 9. A prime above 3 cannot have digital root 3,6,9. The time wheel cycles through permutations, not a physical time dimension. Distinguish fixed Hebrew letter bags in positional 3-digit blocks from plain additive gematria. Classical weights in order אבגדהוזחטיכלמנסעפצקרשת are 1..9,10..90 by tens,100..400 by hundreds. The 9-digit database has 50,847,534 primes below a billion.',
+    'Hypercube page: buttons A, B, C, D toggle 5999994,69969960,99800100,999999000 added to 823251199. All on gives 1999020253. Use the current axis state. All sixteen preserve ten Hebrew letters. Source tesseract for 3D. Source dimension: Erdős 1964 plus prime number theorem and pigeonhole reasoning, existential not a practical locator. Source magic: 3 examples below one billion in classical spelling, zero in sofit within that search. Center 90445541. Demo square.',
+    'Source clusters: k=3215009637779 tav, v=400k+b+{1,3,7,9}, b=20,140,260,470. Gaps 120,120,210. This is not the 16-vertex cube. Source sixgroups: k=2 and 9 final letters gives 6 quartets. Source limits: L includes the last letter, repeats and extra tav allowed. Modular maxima L=1..15: 1,3,6,9,11,13,14,16,18,19,22,22,23,25,27. Last primes lowering them: none,7,13,13,19,19,19,19,19,23,23,29,31,37,29. Different from the first prime excluding 3(L-1): 19 for L5, 17 for L6, 13 for all L>=7. Limits are not records of actual primes.',
+    'Games recta, cuarteto, cubo start a challenge when asked. For a question about a running game use activity, give a concrete hint and do not start a new game. For explicit requests to show a number 0..99 on a line/grid choose ver_recta/ver_plano; ver_cubo shows the small cube. For results choose mostrar_16, mostrar_25, mostrar_26 or mostrar_cuartetos as appropriate. The latter shows a slider of 2 to 15 letters and the quartet ceilings. On hypercube page eje_a through eje_d and ejes_cero operate the actual controls. Other pages link to hypercube. Never claim to have executed something in advance. If a visitor has an idea, invite them to use proponer to suggest a research question. Only the visitor confirms sending. Never ask for private data.'
+  ].join('\n');
+  return {text, sources:Object.keys(refs), actions:topic === 'hypercube' ? [...actions,...axes] : actions};
+}

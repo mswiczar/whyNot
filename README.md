@@ -12,6 +12,14 @@
 - **Publicación · Hipercubos de primos de dimensión arbitraria:** [Español](https://whynot.moshito.work/dimension-arbitraria/) · [English](https://whynot.moshito.work/dimension-arbitraria/en/)
 - **Publicación · Cuadrados mágicos `3×3` de nueve primos con las mismas letras:** [Español](https://whynot.moshito.work/cuadrado-magico/) · [English](https://whynot.moshito.work/cuadrado-magico/en/)
 
+## Portada y asistente · v3.2.0
+
+La portada en español e inglés invita a seguir el 97 desde la recta hasta una cuadrícula de decenas y unidades. **Escuchar y jugar** inicia un recorrido narrado. **Abrir el observatorio** entra a la demo original. Los enlaces `?demo=1`, `?q=97` y `?feat=hypercube_4d_823251199` abren directamente sus vistas.
+
+En **Preguntá o jugá** podés probar «mostrame el 37 en la recta», «ahora separá sus cifras», «¿cuántos cuartetos hay con 5 letras?» o «quiero jugar con un cubo». En el artículo del hipercubo, «activá el eje A» cambia su explorador. Los juegos comprueban las respuestas en el dispositivo. La lectura en voz alta usa las voces locales disponibles y el dictado opcional depende del navegador.
+
+La guía local funciona con archivos estáticos. Para el chat por inferencia y el buzón privado, consultá la [configuración del asistente](server/README.md). Las claves se guardan fuera de la raíz pública. Los comandos de la interfaz emplean acciones predefinidas y nunca ejecutan código generado.
+
 ## Investigación de hipercubos de primos
 
 ¿Cuántos primos se pueden obtener al redistribuir las mismas letras hebreas? Los estudios incluyen los datos y los programas para repetir las comprobaciones. La aplicación trabaja hasta nueve cifras. Los cálculos de mayor longitud se hicieron por separado.
@@ -33,10 +41,13 @@
 - [Simetrías de tres letras y primalidad](investigacion/simetria-tres-letras/INFORME.md) · Las 215 sumas candidatas dan tanto primos como compuestos. El ensayo compara filtros sobre 399.839 enteros y verifica los resultados con una criba independiente.
 - [Álef y bet en las pruebas de primalidad](investigacion/alef-y-bet/INFORME.md) · Los cinco casos originales y siete nuevos hasta 100 millones. El estudio explica por qué la base 1 no aporta información y cuándo hace falta confirmar el resultado de la base 2.
 - [Primalidad por franjas de pisos](investigacion/grupos-de-pisos/INFORME.md) · Prueba exacta con $\lfloor\log_4 n\rfloor$ grupos de longitudes consecutivas, [cálculo sin recorrer cada piso](investigacion/grupos-de-pisos/franjas.py) y [límite de los tres grupos periódicos](investigacion/grupos-de-pisos/tres-clases/DEMOSTRACION.md). El contraste cubre 9.999 enteros y un primo de nueve cifras.
+- [Ley de los cuartetos](investigacion/ley-cuartetos/LEY.md) · La progresión 3, 6, 9 queda bloqueada primero por el 19 con cinco letras, por el 17 con seis y por el 13 desde siete. [Máximos modulares hasta quince letras](investigacion/ley-cuartetos/INFORME.md) y [orden de crecimiento](investigacion/ley-cuartetos/ASINTOTICA.md).
 
 Para una revisión independiente, empezá por el [prompt para Claude](investigacion/hipercubos/PROMPT-CLAUDE.md) en una conversación nueva, antes de leer el informe.
 
 ## Cómo ejecutarlo localmente
+
+Para usar también las rutas del asistente y el buzón, ejecutá `npm run dev` con Node.js 22 y abrí [la vista local](http://127.0.0.1:8470/). Sin credenciales solo se activa la guía local. `npm test` prueba el servidor con respuestas simuladas, el contexto, los enlaces y la aritmética de los juegos. En un entorno que tenga `playwright-core` y su navegador instalados, `node tools/probar-portada.cjs` comprueba el sitio local con los proveedores y la voz simulados. La variable `WHYNOT_WEBKIT=1` selecciona WebKit.
 
 No requiere compilación (incluye Three.js en `vendor/` para funcionar directo o en GitHub Pages):
 

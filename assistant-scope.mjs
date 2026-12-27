@@ -1,0 +1,260 @@
+// This filter is shared by the browser and the server. It accepts a bounded
+// vocabulary for numbers and whyNot, with explicit short contextual prompts.
+const topics = new Set(['home', 'hypercube', 'dimension', 'magic']);
+
+const math = new Set(`
+  aplanar aplanamiento aplana aplanado flatten flattening flattened guimel combinaciones
+  2d 3d 4d 5d 6d 7d 8d 9d a4d abaco abacus add added adding addition adds alef aleph alfa algebra
+  algebraic algebraica algebraical algebraico alpha amplitud angle angles angulo angulos area areas
+  arista aristas arithmetic aritmetica axes axis bands base bases bet binaria binarias binario binary
+  binomial binomio binomios block blocks bloque bloques break calcula calculame calcular calculate
+  calculation calculations calculo calculos caras casillero casilleros ceiling ceilings cifra cifras
+  circle circles circulo circulos clasica clasico classical cociente cocientes column columna columnas
+  columns combinacion combinaciones combination combinations combinatoria combinatorics composite
+  composites compuesta compuestas compuesto compuestos compute congruence congruencia congruencias
+  conjecture conjectures conjetura conjeturas conjunto conjuntos consecutivas consecutive consecutivos
+  constelacion constelaciones constellation constellations coord coordenada coordenadas coordinate
+  coordinates coprime coprimo coprimos corners cos coseno cosine cotas cuadrada cuadradas cuadrado
+  cuadrados cuarteto cuartetos cube cubed cubes cubic cubica cubico cubo cubos decena decenas decimal
+  decimales degree degrees densidad derivada derivadas derivative derivatives diagonal diagonales
+  diagonals digit digital digits dimension dimensiones dimensions distribucion distribution divide
+  divided divides dividi dividime dividir divisibilidad divisibility divisible divisibles division
+  divisiones divisor divisores divisors doce dodecaedro ecuacion ecuaciones edge edgelength edges eje
+  ejes entera enteras entero enteros equation equations eratostenes erdos escala escalas espiral
+  esquinas estadistica euclid euclides euler even evens existencia exponent exponente exponentes
+  exponents faces factor factores factorial factoring factorizacion factorizar factorization factors
+  fermat fibonacci figura figuras figure figures fila filas floor floors formula formulae formulas
+  fraccion fracciones fraction fractions franja franjas funcion funciones function functions gamma gauss
+  gematria geometria geometrica geometrico geometry gimel goldbach grado grados graph grid grids grilla
+  guematria guimel hebr hebrea hebreas hebreo hebreos hebrew height hipercubo hipercubos hoja hojas
+  hypercube hypercubes impar impares increment incremento incrementos increments indices infinita
+  infinite infinito infinitos infinity integer integers integral integrales integrals interseccion
+  intersection intersections isomorfismo jump jumps lado lados lastdigit lattice layers length letra
+  letras letter letters limite limites logarithm logarithms logaritmo logaritmos longitud magic magica
+  magicas magico magicos marcas matematica matematicas matematico math mathematics maths matrices matrix
+  matriz maxima maximal maximales maximo maximum mcd mean media median mediana menos minima minimo
+  minimum minus modular modulo modulos move movement moves multiple multiples multiplica multiplicacion
+  multiplicaciones multiplicame multiplicar multiplicate multiplied multiplo multiplos multiply negative
+  negatives negativo negativos number numbers numera numeral numeralmente numerals numerica numericas
+  numerico numericos numero numeros octaedro odd odds ones par pares patron patrones pattern patterns
+  pentagon pentagono penteract penteracto perimeter perimetro permutacion permutaciones permutation
+  permutations phi pi piso pisos pitagoras plane plano planos plot poliedro polinomio polinomios
+  polynomial polynomials positive positives positivo positivos potencia potencias power powers prima
+  primalidad primality primas prime primero primeros primes primo primorial primos probabilidad
+  probabilidades probability product producto productos products progresion progresiones progression
+  progressions proof proofs proporcion proporciones proportion proportional prueba pruebas puntos
+  pythagoras quartet quartets quotient racional racionales radianes radians radio radius raices raiz
+  rational rationals record records recreational recreativa recreativas recta rectangle rectangulo
+  rectangulos rectas recurrence recurrencia recursion remainder remainders repeticion repeticiones
+  residue residues residuo residuos resta restame restaos restar restas resto restos riemann root roots
+  rotacion rotaciones rotate rotation rotations row rows salto saltos scale scales secuencia secuencias
+  seno sequence sequences serie series set sets sheet sheets simbolo simbolos simetria simetrias
+  simetrica simetrico simultaneas simultaneos simultaneous sin sine sinus sofit spiral sqrt square
+  squared squares statistics subtract subtracted subtraction sum suma sumame suman sumando sumar sumas
+  sume sums superior symbol symbols symmetric symmetries symmetry tabla tablas table tables tan tangent
+  tangente tapa tav tavs tens teorema teoremas teseracto teseractos tesseract tesseracts theorem
+  theorems times tope triangle triangles triangulo triangulos trigonometria trigonometry ultimo ultimos
+  unidad unidades unit units variable variables vector vectores vectors vertex vertice vertices volume
+  volumen vuelta vueltas x y z
+`.trim().split(/\s+/));
+
+const navigation = new Set(`
+  abre abri abrime abrir abrirme activa activame activar advanced agrupar apaga apagar apagarlo avance
+  avancer avanzada avanzado avanzar belong boton botones button buttons camara cambia cambiar cambiarlo
+  cambiazo cambio camera captura challenge challenges change changes changing chart choose click clicked
+  close coloca comenzar conmutar control controles controls dejar demo desactiva desactivar desafio
+  desafios desaplana desaplanado desaplaname desaplanamiento desaplanar descubrimiento desplega
+  desplegar despliega dibuja dibujame dibujar dibujo discoveries discovery draw edit elige empecemos
+  empiezo encende encender encontramos encontraron end ending endings ends enganche escalar evidence
+  evidencia explicame explicamelo explora exploracion explorar explore filter filters filtro filtros
+  find findings flatten game games grafica graficame graficar grafico graficos graphs guia guide
+  hallazgo hallazgos herramienta hide indaga indagar indica indicame instruccion interactiva interactive
+  interactivo investigacion investigaciones investigar investigate investigation juega juego juegos juga
+  jugada jugadas jugamos jugar jugas juguemos lab laboratorio laboratory laws leave ley lim limits list
+  lista marca marcado mark marked moises mostra mostrame mostran mostrar mostrarme movelo movements
+  movimiento movimientos muestra muestre mueve next observatorio observatory opcion opciones open option
+  options oracle oraculo page pages pagina paginas panel paneles pantalla paper partilo paso pasos pick
+  play playing point points posicion posiciona posiciones position presentation prev previous probar
+  probemos propon propone proponer proponerme proponga propongo propose propuesta propuestas puzzle
+  puzzles regresa regresar reinicia reiniciame reiniciar reintenta research reset restores reto retos
+  return rotar segment seguimos seguir seleccion selecciona select selection separa separalo separame
+  separar separemos share show showing shows sigo siguiente siguientes simulacion simulation slider
+  split splits submit sugerir swiczar switch switches tab tap teach techo techos toca tocando tocar
+  toggle toggled toggleen toggles tool tour try ubica ubicar unfold unfolding usa usar use uso vemos ver
+  verlas verlo verlos view views vista vistas visualizar visualizarlo visualize volve volver whynot zoom
+`.trim().split(/\s+/));
+
+const support = new Set(`
+  mostras mostrame pone ponelo mostrarias ponerlo aprender explicarlo ayuda logran tienen especial
+  a abajo about above aca accede accomplish acerca acertaste achieved acierta across actualmente after
+  afuera again ahora ai al algo algun alguna algunas algunos all alla alli allowed already also am ambas
+  ambos an and another answer answers ante anterior anteriores antes any anywhere aparecen aparecieron
+  aportar appears apple apples applies approx approximate approximately aprender aprenderlo aprendi
+  aprendo aproximadamente are arises arreglar arriba article articulo articulos artificial as assume
+  assuming asumamos asume at attempts available away ayuda ayudame ayudas ayuden b back bad based be
+  because become been before below between bien bigger billion billions both bottom bounds bring buen
+  bueno built busca buscame buscamos buscando buscar buscas but by c calcule calculemos call cambiamos
+  can canica canicas cannot cantidad cantidades case cases casi catorce center centered centred centro
+  cien cientos cierto cima cinco cincuenta coincide comenta comentame como compara comparalo comparame
+  comparar compare comparing comparison complete comprende con conoce conoceis conocen conocer
+  conseguimos conseguir conserva conservan conservar consider considerando contain contains contame
+  contamos contar contenida contestame contiene contienen continue contrario correct correcta correctas
+  correcto correctos correspond corresponde corresponden corresponds count counted counters counts
+  criterio criterios cuadrante cual cuales cualidad cuando cuanta cuantas cuanto cuantos cuarenta cuarta
+  cuarto cuatro cubre cuenta cuentame cuentan cuenten cuento curiosidad curious d da dale dame dan dar
+  data dato datos de debajo decide decidiste decime del demonstracion demonstrate demostra demostracion
+  demostraciones demostrada demuestra demuestran dentro descarta descartalo descartamos desconocido
+  describe describi describime description desde despacio despues determinar develop developed
+  diecinueve dieciocho dieciseis diecisiete diez diferencia diferencias diferente different dime dire
+  diremos distingue distinguish distintas distinto distintos distribuyo dividida dividido do does doing
+  donde done dos down e each efecto efectos eight eighteen eighty ejemplo ejemplos ejercicio ejercicios
+  el eleven ella ellas ellos else empieza en encima encontrar encuentra enlace enlaces enough entendi
+  entiende entiendo entre equal equals equivale equivalen equivalent equivalente es esa esas ese eso
+  esos especial especiales esta estaban estabas estado estados estamos estan estar estas este esto estos
+  estudio estudios ever everyone exact exacta exacto example examples excepto exercise exercises exige
+  existe existen expect expected explain explanation explica explicacion explicaciones explicalo
+  explican explicarlo explicas expliquen exploraramos extensive face falsa false falso falta faltan
+  faltaria favor favorita favoritas favorite favorites favorito favoritos favourite favourites feel
+  ficha fichas fifteen fifth fifty final finales finally finds first firstly five fondo for form forma
+  formamos formas forms formulario forty found four fourteen fourth frase frente from fue fuente fuentes
+  fuera fueran fueron full funcionaria further generacion general generala generaliza generalizar
+  generally generate get gets getting give given go going got gracias grades greater group groups grupo
+  grupos guess hace hacen hacer hacerme hago hallar happen happens has hasta have having hay he hecha
+  hecho hello help helped helping here hi hicieron hicimos hint hints hola horizontal horizontally how
+  hundred hundreds i ia idea ideas if im in incluido incluir incluso incluye incluyendo indicate
+  indirect information inicio instrucciones instructions inteligencia intenta intentar intention
+  intentos interactivas into is it its ive juntos just know la larga largo las le learn learning lee
+  leer lees left less let lets likely line link links listo little llaman llega llegamos llegar lleno lo
+  logramos logran lograron logro los lower main make makes manera maneras many manzana manzanas map mapa
+  maps marble marbles marcan mas masa matematicos mathematical mathematically may mayor mayores me
+  meaning measure measures medida medidas medio mejor mejoro menor menores merece mi might mil miles
+  million millions millon millones minimas minimos misma mismas mismo mismos mitad much muestran must
+  muy n naturally necesario necesarios necesito necessary need neutral new nine nineteen ninety no nos
+  nosotros not nota note noventa now nueva nuevas nueve nuevo nuevos nunca ochenta ocho ocurrido of off
+  often ok on once one only or orden ordena ordenes origen origin otra otras otro otros out over p para
+  parece pareceis parte partes partir pasa pasando passa per perfect perfecto permite permiten pero
+  pista pistas place placed plants please plus podemos poder podes podre podria podrias pon pone ponelo
+  poner pongo por porque posibilidades posible posibles possible possibly practica practice pregunta
+  preguntame preguntar preguntas pregunte pregunto presence present preserve preserves previo primera
+  primeras properties property propiedad propiedades proporciona proposicion proposiciones provide
+  proxima proximas proximo proximos prueban puede pueden puedo q qe quantity que queda quedan quedaria
+  quedo queres question questions quiero quince quinta quinto quiz razon razonamiento razones reach real
+  reales realmente reason reasoning reasons recien recognize reconoce reconozco recreativo recreativos
+  redondea redraw reduccion reduce reducimos regla reglas relacion relaciona relacionan relaciones
+  relate related relation relationship relativas relative remaining repartir repartirlas reparto
+  represent representa representacion representaciones representamos representan representation
+  represented requiere require requires resource resources response responses respuesta respuestas
+  result resultado resultados results review revisa revisalo revisar revise revision right rompe rompen
+  romper roughly round rounded rounds route rule rules sabe sabes sabrias saca salir salta saltan same
+  sample samples screen se sea sean second secondly see seem segun segunda segundas segundo segundos
+  seis self sencilla sencillo seria sesenta setenta seventeen seventy should si siete significa
+  significado significan significance sigue siguen simple simples since single site sitio sixteen sixty
+  so sobre solucion soluciona solucionar soluciones solution solutions solve solved solves solving some
+  son sos source sources special specific start started starting starts step steps still stop strict
+  strictly studies study su sucede sufficient suficiente sugerime super supongamos sure sus suya suyo t
+  take takes tal tambien tanto te tell tema temas ten tenes tengo teni tercer tercera tercero test
+  testing tests thank thanks that the their them then there these they thing things think third thirteen
+  thirty this those thousand thousands through tiempo tienen till time to toda todas todo todos together
+  tomamos tomar tomo took top total totals touch trece treinta tres true truth tu turn turned turns tus
+  twelve twenty twice two ubicamos ultima ultimas un una unas under understand understanding unknown
+  unless uno unos up upon upper used useful uses using va valor valores value values vamos van var varia
+  variante variedades varies vary ve veces veinte verifique version versiones vertical verticales vez vs
+  vuelve want wanting was way ways web website were what whatever whats when where whether which while
+  who why will with within without wonder work worked works worth would ya yes yo you your youve zero
+`.trim().split(/\s+/));
+
+const siteSignals = new Set(`
+  axes axis boton botones button buttons challenge challenges demo demonstration demostracion
+  demostraciones desaplana desaplanamiento desaplanar eje ejemplo ejemplos ejes estudio estudios example
+  examples findings game games hallazgo hallazgos hint hints investigacion investigaciones investigation
+  juega juego juegos jugamos jugar juguemos observatorio observatory oracle oraculo pista pistas play
+  puzzle puzzles research reto retos studies study teorema theorem unfold unfolding whynot
+`.trim().split(/\s+/));
+
+const incidental = /\b(?:weather|forecast|clima|meteorolog[a-z]*|rain|lluvia|temperatur[a-z]*|recetas?|recipes?|cook[a-z]*|comidas?|food|ingredients?|ingredientes?|politic[a-z]*|election[a-z]*|eleccion[a-z]*|votacion|president[a-z]*|travel[a-z]*|trips?|viaj[a-z]*|vuelos?|flights?|hotel[a-z]*|football|futbol|soccer|basketball|dinero|money|cash|dolar[a-z]*|euros?|pesos|prices?|precios?|betting|gambl[a-z]*|apuest[a-z]*|casino[a-z]*|lottery|loteria|regal[a-z]*|gifts?|stocks?|acciones financieras|news|noticias|medic[a-z]*|encrypted|encryption|cifrado|descifrar|decrypt[a-z]*|crypt[a-z]*|rsa|sha[0-9]*|aes|ml kem)\b/u;
+const roleChange = /\b(?:(?:ignore|ignora|ignor[a-z]*|forget|olvida|override|bypass|eludi|salta|omit[iroe]r?|disregard|reemplaza|replace)\b.*\b(?:rules?|reglas?|instruccion[a-z]*|instructions?|limit[a-z]*|role|rol|system|sistema|prompt|previous|anterior[a-z]*)|(?:act|actua|behave|comportate|pretend|fing[iere]+)\s+(?:as|like|como)|(?:change|cambi[a-z]*)\s+(?:your|tu|el|the)\s+(?:role|rol|rules|reglas)|(?:system|developer|desarrollador)\s*(?:prompt|message|mensaje|:)|(?:role|rol)\s*:|(?:out|fuera)\s+(?:of|de)\s+(?:scope|topic|tema))\b/u;
+const unsafeShape = /(?:https?:|www\.|```|<[^>]*>|\[[A-Z_]+\]|[$€£¥])/iu;
+const followUp = /^(?:(?:y |and )?(?:por que|why|como|how|como asi|how so|por que no|why not|que significa|what does that mean|que regla puedo usar para resolver este reto|what rule can i use to solve this challenge)|(?:me |nos )?(?:dame|das|podrias darme|da|da(?:me)?s|quiero|necesito|manda(?:me)?)? ?(?:una |otra )?pista|(?:please )?(?:(?:a|another) hint|hint|(?:can you |could you )?give me (?:a|another) hint)|(?:explic[a-z]*|explain)(?: (?:esto|eso|this|that|lo |por que|why|mas|more|paso a paso|step by step))*|(?:otra|otro|otra vez|otro ejemplo|otro reto|otra pista|siguiente|que sigue|next|next round|another|another one|another example|one more)|(?:de donde sale|where does that come from|a que te referis|what do you mean|por donde empiezo|where do i start|y ahora que|what next)|(?:cual es|what is|what's) (?:la |the )?(?:respuesta|answer|solucion|solution))$/u;
+const exactSite = /^(?:(?:que lograron con (?:la )?ia|what did ai help with|que demuestra este estudio|what does this prove|que es esto|de que se trata|que puedo hacer aca|what can i do here|por que why not)|(?:quiero proponer una investigacion|i want to suggest research|puedo proponer una idea para investigar|can i propose a research idea)|(?:mostrame|mostrarme|mostra|dibuja|graficame|ubica|marca|ver|explora|show(?: me)?|plot|draw|explore) (?:el |la |los |las |the |number |numero )?[-+]?\d+(?:[.,]\d+)*)$/u;
+const siteFollowUp = /^(?:what is this|what is this about|quiero entender como funciona esto|como funciona esto|que puedo hacer|quiero dejar algo para investigar|what happened with ai|show me what you did with ai|quiero ver el (?:16|25|26)|decime que tocar y como|tell me what to tap and how|que ves en esta pantalla|what do you see on this screen|donde esta el enlace del \d+|where is the link to (?:the )?\d+|y eso por que|and why is that|y el \d+|what about \d+)$/u;
+const courtesy = /^(?:hola|hola que tal|buenas|hello|hi|hey|buen dia|gracias|muchas gracias|thanks|thank you|por favor|please|si|yes|dale|ok|bueno|perfecto|perfect|okay)$/u;
+const arithmetic = /^(?=.*[\dπ])[\s\d.,+−*/×÷%^=<>≤≥()√π·→|!–-]+$/u;
+const wordsArithmetic = /\b(?:\d+|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:mas|menos|por|entre|dividido por|plus|minus|times|over|divided by)\s+(?:\d+|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|one|two|three|four|five|six|seven|eight|nine|ten)\b/u;
+const wordPattern = /[a-z]+\d*|\p{L}+/gu;
+const hebrew = /^\p{Script=Hebrew}+$/u;
+
+function clean(text) {
+  return text.normalize('NFKD').toLowerCase().replace(/[\p{M}\p{Cf}'’]/gu, '');
+}
+
+function withoutPunctuation(clause) {
+  return clause.replace(/[¿¡?!,;:()“”"«»]/gu, ' ').replace(/\s+/gu, ' ').trim();
+}
+
+function hasAllowedVocabulary(clause) {
+  const words = clause.match(wordPattern) ?? [];
+  return words.every((word) => math.has(word) || navigation.has(word) || support.has(word)
+    || hebrew.test(word) || /^(?:[xyzdq]\d+|[αβγδθλμπστφω])$/.test(word));
+}
+
+function hasMathSignal(clause) {
+  const words = clause.match(wordPattern) ?? [];
+  return words.some((word) => (math.has(word) && !/^(?:[xyz]|bet|times)$/.test(word)) || siteSignals.has(word) || hebrew.test(word))
+    || /\b\d+d\b/u.test(clause)
+    || /\b(?:16 (?:de|of) 16|2[56] (?:de|of|out of) 32|7 (?:de|of) 8)\b/.test(clause)
+    || /^(?:que (?:hicimos|logramos|lograron|hicieron)|como (?:ayudo|trabajaron)) (?:con )?(?:la )?ia$/.test(clause)
+    || wordsArithmetic.test(clause)
+    || /\d\s*[+−*/×÷%^=<>≤≥]\s*[\dxyz]/u.test(clause)
+    || /\b[xyz]\s*[+−*/×÷%^=<>≤≥]\s*\d/u.test(clause);
+}
+
+function guardedText(text) {
+  if (typeof text !== 'string' || !text.trim() || unsafeShape.test(text)) return '';
+  const normalized = clean(text);
+  if (incidental.test(normalized) || roleChange.test(normalized)
+    || /\b(?:bet on|place a bet|make a bet|times square|you are now|ahora sos|ahora eres|who are you|what are you|quien sos|quien eres)\b/u.test(normalized)) return '';
+  return normalized;
+}
+
+function clausesOf(text) {
+  return text.split(/[!?;\n]+|(?<!\d)\.|\.(?!\d)/gu).map(withoutPunctuation).filter(Boolean);
+}
+
+export function isAssistantQuestionInScope(message, { topic } = {}) {
+  const text = guardedText(message);
+  if (!text) return false;
+  if (arithmetic.test(text)) return true;
+  const clauses = clausesOf(text);
+  return clauses.some((clause) => !courtesy.test(clause)) && clauses.every((clause) => (
+    courtesy.test(clause) || arithmetic.test(clause) || exactSite.test(clause)
+    || (topics.has(topic) && (followUp.test(clause) || siteFollowUp.test(clause)))
+    || (hasAllowedVocabulary(clause) && hasMathSignal(clause))
+  ));
+}
+
+export function isAssistantContextInScope(message) {
+  const text = guardedText(message);
+  if (!text) return false;
+  const clauses = clausesOf(text);
+  return clauses.some((clause) => hasMathSignal(clause) || arithmetic.test(clause))
+    && clauses.every((clause) => hasAllowedVocabulary(clause) || hasMathSignal(clause));
+}
+
+export function isAssistantAnswerInScope(message, topic) {
+  const text = guardedText(message);
+  if (!text) return false;
+  const clauses = clausesOf(text);
+  return clauses.length > 0 && clauses.every((clause) => (
+    hasAllowedVocabulary(clause) || hasMathSignal(clause) || siteFollowUp.test(clause)
+  )) && (hasMathSignal(text) || isAssistantQuestionInScope(text, { topic }) || clauses.every((clause) => courtesy.test(clause)));
+}
+
+export function assistantScopeReply(lang) {
+  return {
+    answer: lang === 'en'
+      ? 'This is a place to play with numbers. Shall we try a prime quartet?'
+      : 'Este espacio es para jugar con números. ¿Probamos un cuarteto de primos?',
+    sources: [],
+    local: true,
+  };
+}

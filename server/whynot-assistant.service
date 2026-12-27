@@ -1,0 +1,24 @@
+[Unit]
+Description=whyNot assistant and research inbox
+After=network.target
+
+[Service]
+Type=simple
+User=whynot
+Group=whynot
+WorkingDirectory=/opt/whynot
+ExecStart=/usr/bin/node /opt/whynot/server/assistant.mjs
+Environment=ASSISTANT_TRUST_PROXY=1
+Environment=ASSISTANT_STATE_DIR=/var/lib/whynot
+EnvironmentFile=-/etc/whynot/assistant.env
+StateDirectory=whynot
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

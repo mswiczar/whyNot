@@ -1,0 +1,639 @@
+#mobileHome {
+  --mh-ink: #f3f5fa;
+  --mh-muted: #bcc7d9;
+  --mh-gold: #ffdb88;
+  --mh-blue: #a1d9ff;
+  --mh-border: #2b3a55;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse at 85% 0%, #172744 0%, #0c1426 32%, transparent 64%),
+    #080b15;
+  color: var(--mh-ink);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.5;
+}
+
+#mobileHome .mh-shell {
+  max-width: 38rem;
+  margin-inline: auto;
+  padding: env(safe-area-inset-top, 0px) clamp(1rem, 5vw, 1.75rem) max(1.25rem, env(safe-area-inset-bottom, 0px));
+}
+
+#mobileHome .mh-bar {
+  min-height: 4.125rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--mh-border);
+}
+
+#mobileHome .mh-brand {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.125rem;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+#mobileHome .mh-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+#mobileHome .mh-tour {
+  min-height: 2.75rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid #705e46;
+  border-radius: 0.65rem;
+  background: #231e24;
+  color: var(--mh-gold);
+  font: 700 0.77rem/1.15 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+#mobileHome .mh-tour:hover {
+  background: #443327;
+}
+
+#mobileHome .mh-mark {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid #53638a;
+  border-radius: 0.58rem;
+  background: #15233b;
+  color: var(--mh-gold);
+  font-family: Georgia, "Arial Hebrew", serif;
+  font-size: 1.2rem;
+  font-weight: 400;
+}
+
+#mobileHome .mh-languages {
+  flex: none;
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--mh-border);
+  border-radius: 0.65rem;
+  background: #0a1221;
+}
+
+#mobileHome .mh-languages button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--mh-muted);
+  font: 700 0.78rem/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+#mobileHome .mh-languages button[aria-pressed="true"] {
+  color: var(--mh-gold);
+  background: #26314a;
+}
+
+#mobileHome .mh-hero {
+  display: grid;
+  grid-template-areas: "intro" "lab" "enter";
+  gap: 1rem;
+  padding-block: 1.5rem 1.75rem;
+}
+
+#mobileHome .mh-intro {
+  grid-area: intro;
+  min-width: 0;
+}
+
+#mobileHome .mh-field {
+  display: block;
+  color: var(--mh-blue);
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-weight: 650;
+  margin-bottom: .65rem;
+}
+#mobileHome .mh-formula {
+  margin-block: .4rem;
+  color: var(--mh-gold);
+  font: 1.2rem/1.4 Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+#mobileHome .mh-research {
+  margin-top: 1.8rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .7rem 1.25rem;
+}
+#mobileHome .mh-research button {
+  background: transparent;
+  color: var(--mh-gold);
+  border: 1px solid #807258;
+  border-radius: .65rem;
+  min-height: 44px;
+  padding-inline: .9rem;
+  font: 600 .9rem system-ui, sans-serif;
+  cursor: pointer;
+}
+
+#mobileHome .mh-intro h1 {
+  margin: 0 0 0.65rem;
+  color: #f8f4ea;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: clamp(2.36rem, 10.75vw, 3.75rem);
+  line-height: 0.99;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+#mobileHome .mh-intro h1 span {
+  display: block;
+}
+
+#mobileHome .mh-intro h1 span:last-child {
+  color: var(--mh-gold);
+}
+
+#mobileHome .mh-intro p {
+  max-width: 36ch;
+  margin: 0;
+  color: var(--mh-muted);
+  font-size: 1rem;
+  line-height: 1.52;
+}
+
+#mobileHome .mh-lab {
+  grid-area: lab;
+  min-width: 0;
+  margin: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--mh-border);
+  border-radius: 1.125rem;
+  background: #10192c;
+  box-shadow: 0 1rem 3.5rem #03050950;
+}
+
+#mobileHome .mh-lab-figure {
+  margin: 0;
+}
+
+#mobileHome .mh-lab-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.12rem 0.55rem;
+  padding: 0.1rem 0.15rem 0.65rem;
+}
+
+#mobileHome .mh-lab-header h2 {
+  margin: 0;
+  color: var(--mh-ink);
+  font-size: 1rem;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+#mobileHome .mh-count {
+  display: inline-flex;
+  gap: 0.38rem;
+  align-items: center;
+  color: var(--mh-muted);
+  font-size: 0.72rem;
+}
+
+#mobileHome .mh-count::before {
+  content: "";
+  width: 0.32rem;
+  height: 0.32rem;
+  border-radius: 50%;
+  background: var(--mh-blue);
+  box-shadow: 0 0 7px #88c8f158;
+}
+
+#mobileHome .mh-plot {
+  display: block;
+  width: 100%;
+  height: clamp(9rem, 39vw, 11rem);
+  border: 1px solid #253653;
+  border-radius: 0.72rem;
+  background: radial-gradient(ellipse at 60% 35%, #172b47 0%, #0b1527 70%);
+  cursor: pointer;
+}
+
+#mobileHome .mh-caption {
+  margin: 0.55rem 0.15rem 0.65rem;
+  min-height: 2.65em;
+  color: var(--mh-muted);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+#mobileHome .mh-caption strong {
+  color: var(--mh-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+#mobileHome .mh-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  margin-inline-start: 0.22rem;
+  color: var(--mh-gold);
+  font-size: 0.84em;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+#mobileHome .mh-kind::before {
+  content: "";
+  width: 0.52rem;
+  height: 0.52rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+#mobileHome .mh-kind[data-prime="false"]::before {
+  background: transparent;
+}
+
+#mobileHome .mh-follow {
+  margin-top: 0.65rem;
+}
+
+#mobileHome .mh-follow p {
+  margin: 0 0 0.35rem;
+  color: var(--mh-muted);
+  font-size: 0.78rem;
+}
+
+#mobileHome .mh-follow-fields,
+#mobileHome .mh-follow-fields label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+#mobileHome .mh-follow-fields {
+  flex-wrap: wrap;
+}
+
+#mobileHome .mh-follow-fields label {
+  color: var(--mh-muted);
+  font-size: 0.8rem;
+}
+
+#mobileHome .mh-follow-fields input,
+#mobileHome .mh-follow-fields button {
+  min-height: 2.75rem;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--mh-border);
+  border-radius: 0.45rem;
+  background: #0e1728;
+  color: var(--mh-ink);
+}
+
+#mobileHome .mh-follow-fields input {
+  width: 3.45rem;
+  font: 600 1rem/1.2 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+#mobileHome .mh-follow-fields button {
+  color: var(--mh-blue);
+  font: 650 0.8rem/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+#mobileHome .mh-follow-fields button:hover {
+  background: #1c2d48;
+  border-color: #7794b8;
+}
+
+#mobileHome .mh-enter {
+  grid-area: enter;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+#mobileHome .mh-unfold,
+#mobileHome .mh-open,
+#mobileHome .mh-assistant {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 0.65rem;
+  font: 700 0.95rem/1.25 system-ui, sans-serif;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#mobileHome .mh-unfold {
+  background: var(--mh-gold);
+  color: #181205;
+}
+
+#mobileHome .mh-unfold:hover {
+  background: #ffe6aa;
+}
+
+#mobileHome .mh-open {
+  flex: 1 1 auto;
+  width: auto;
+  border-color: #526b94;
+  background: #131f35;
+  color: #edf7ff;
+}
+
+#mobileHome .mh-open:hover {
+  background: #1c2d48;
+  border-color: var(--mh-blue);
+}
+
+#mobileHome .mh-assistant {
+  flex: 1 1 auto;
+  width: auto;
+  justify-content: center;
+  border-color: var(--mh-border);
+  background: #0e1728;
+  color: var(--mh-blue);
+}
+
+#mobileHome .mh-assistant:hover {
+  background: #182841;
+  border-color: #7794b8;
+}
+
+@media (max-width: 49.99rem) {
+  #mobileHome .mh-enter {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+  }
+  #mobileHome .mh-enter > :is(a, button) {
+    justify-content: center;
+    min-width: 0;
+    padding-inline: .5rem;
+    text-align: center;
+  }
+  #mobileHome .mh-enter .mh-arrow { display: none; }
+}
+
+#mobileHome .mh-arrow {
+  flex: none;
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+#mobileHome .mh-about {
+  padding-block: 1.4rem;
+  border-block: 1px solid var(--mh-border);
+}
+
+#mobileHome .mh-about h2,
+#mobileHome .mh-section h2 {
+  margin: 0 0 0.35rem;
+  color: var(--mh-ink);
+  font-size: clamp(1.28rem, 3.3vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+#mobileHome .mh-about p,
+#mobileHome .mh-section > p {
+  max-width: 66ch;
+  margin: 0;
+  color: var(--mh-muted);
+  font-size: 0.95rem;
+}
+
+#mobileHome .mh-section {
+  padding-block: 1.55rem 0.2rem;
+}
+
+#mobileHome .mh-ways {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#mobileHome .mh-ways li,
+#mobileHome .mh-examples :is(a, button) {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--mh-border);
+  border-radius: 0.75rem;
+  background: #0d1628;
+}
+
+#mobileHome .mh-ways h3 {
+  margin: 0 0 0.2rem;
+  color: var(--mh-blue);
+  font-size: 1rem;
+}
+
+#mobileHome .mh-ways p,
+#mobileHome .mh-examples :is(a, button) > span {
+  margin: 0;
+  color: var(--mh-muted);
+  font-size: 0.9rem;
+  line-height: 1.48;
+}
+
+#mobileHome .mh-ways bdi {
+  color: var(--mh-ink);
+  font-size: 1em;
+  font-weight: 700;
+}
+
+#mobileHome .mh-examples {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+}
+
+#mobileHome .mh-examples :is(a, button) {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--mh-ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#mobileHome .mh-examples :is(a, button):hover {
+  border-color: #7794b8;
+  background: #16233a;
+}
+
+#mobileHome .mh-examples strong {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+#mobileHome .mh-examples strong span:last-child {
+  color: var(--mh-blue);
+}
+
+#mobileHome .mh-footer {
+  padding-block: 1.15rem 0;
+  margin-top: 1.55rem;
+  border-top: 1px solid var(--mh-border);
+}
+
+#mobileHome .mh-footer h2 {
+  margin: 0;
+  color: var(--mh-muted);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+#mobileHome .mh-footer nav div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+
+#mobileHome .mh-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--mh-blue);
+  font-size: 0.875rem;
+  text-underline-offset: 0.24em;
+}
+
+#mobileHome :is(button, a, input):focus-visible {
+  outline: 2px solid var(--mh-blue);
+  outline-offset: 3px;
+}
+
+#mobileHome .mh-languages button:focus-visible {
+  outline-offset: -4px;
+}
+
+@media (min-width: 50rem) {
+  #mobileHome .mh-shell {
+    max-width: 78rem;
+    padding-inline: clamp(1.75rem, 5vw, 4rem);
+  }
+
+  #mobileHome .mh-bar {
+    min-height: 5rem;
+  }
+
+  #mobileHome .mh-hero {
+    grid-template-areas: "intro lab" "enter lab";
+    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+    grid-template-rows: auto 1fr;
+    gap: 1.65rem clamp(1.8rem, 5vw, 4.25rem);
+    align-items: start;
+    padding-block: clamp(2.75rem, 6vw, 5.5rem) clamp(2.75rem, 5vw, 4.75rem);
+  }
+
+  #mobileHome .mh-intro {
+    padding-top: 0.75rem;
+  }
+
+  #mobileHome .mh-intro h1 {
+    margin-bottom: 1.25rem;
+    font-size: clamp(3.05rem, 5.85vw, 5.15rem);
+  }
+
+  #mobileHome .mh-intro p {
+    font-size: clamp(1.05rem, 1.55vw, 1.24rem);
+    line-height: 1.55;
+  }
+
+  #mobileHome .mh-open {
+    gap: 1.15rem;
+  }
+
+  #mobileHome .mh-open,
+  #mobileHome .mh-assistant {
+    flex: 0 1 auto;
+    min-height: 3.3rem;
+    padding-inline: 0.95rem;
+  }
+
+  #mobileHome .mh-lab {
+    align-self: start;
+    padding: clamp(0.95rem, 1.7vw, 1.3rem);
+  }
+
+  #mobileHome .mh-lab-header h2 {
+    font-size: 1.14rem;
+  }
+
+  #mobileHome .mh-lab-header {
+    min-height: 2.15rem;
+  }
+
+  #mobileHome .mh-count {
+    font-size: 0.78rem;
+  }
+
+  #mobileHome .mh-plot {
+    height: clamp(13.25rem, 19vw, 17.25rem);
+  }
+
+  #mobileHome .mh-caption {
+    margin-block: 0.75rem;
+    min-height: 2.7em;
+    font-size: 0.95rem;
+  }
+
+  #mobileHome .mh-unfold {
+    min-height: 3.25rem;
+    padding-inline: 1rem;
+  }
+
+  #mobileHome .mh-about {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 1.5rem;
+    padding-block: 1.65rem;
+  }
+
+  #mobileHome .mh-about h2 {
+    margin: 0;
+  }
+
+  #mobileHome .mh-section {
+    padding-top: 2rem;
+  }
+
+  #mobileHome .mh-ways {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #mobileHome .mh-examples {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

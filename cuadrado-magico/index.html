@@ -11,7 +11,7 @@
   <meta name="citation_publication_date" content="2026/12/27">
   <link rel="alternate" hreflang="es" href="https://whynot.moshito.work/cuadrado-magico/">
   <link rel="alternate" hreflang="en" href="https://whynot.moshito.work/cuadrado-magico/en/">
-  <link rel="stylesheet" href="../hipercubo/styles.css?v=2.9.0">
+  <link rel="stylesheet" href="../hipercubo/styles.css?v=3.2.0">
   <style>
     .lo-shu-grid {
       display: grid;
@@ -49,10 +49,10 @@
     }
   </style>
 </head>
-<body>
+<body data-article="magic">
   <header class="site-nav">
     <div class="site-nav-inner">
-      <a href="../" class="brand-link">
+      <a href="../?lang=es" class="brand-link">
         <span class="brand-badge" dir="rtl">א׳</span>
         <span>whyNot · Investigación</span>
       </a>
@@ -80,6 +80,18 @@
           <span><span class="author-name">Moises Swiczar</span> · Investigador independiente</span>
           <a href="https://doi.org/10.5281/zenodo.25675080" class="doi-pill" target="_blank" rel="noopener noreferrer">Serie whyNot · DOI base: 10.5281/zenodo.25675080</a>
         </div>
+
+        <section class="paper-intro" aria-labelledby="paper-intro-title">
+          <h2 id="paper-intro-title">Nueve primos, una misma suma</h2>
+          <p data-overview>
+            El desafío es llenar un tablero de tres por tres con nueve primos distintos. Cada fila, columna y diagonal tiene que sumar lo mismo. Además, los nueve primos tienen que escribirse con las mismas letras hebreas, contando las repetidas. Con ayuda de IA exploramos cómo mover esas letras entre grupos de cifras. La búsqueda encontró tres tableros entre los primos de hasta nueve cifras usando la guematría clásica. Abrí el ejemplo en 3D y tocá una de las etiquetas para ver el primo de esa casilla.
+          </p>
+          <div class="paper-intro-actions">
+            <a href="../?feat=magic_square_3x3_8letters&amp;lang=es" class="paper-intro-link">Explorá el cuadrado en 3D</a>
+            <button type="button" class="paper-intro-button" data-read-paper>Escuchar explicación</button>
+            <button type="button" class="paper-intro-button" data-assistant>Preguntá sobre este estudio</button>
+          </div>
+        </section>
 
         <div class="paper-abstract">
           <p>
@@ -194,5 +206,6 @@
       </footer>
     </article>
   </main>
+  <script type="module" src="../assistant-entry.js"></script>
 </body>
 </html>

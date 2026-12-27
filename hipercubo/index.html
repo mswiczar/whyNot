@@ -12,12 +12,12 @@
   <meta name="citation_doi" content="10.5281/zenodo.25675080">
   <link rel="alternate" hreflang="es" href="https://whynot.moshito.work/hipercubo/">
   <link rel="alternate" hreflang="en" href="https://whynot.moshito.work/hipercubo/en/">
-  <link rel="stylesheet" href="./styles.css?v=2.6.0">
+  <link rel="stylesheet" href="./styles.css?v=3.2.0">
 </head>
-<body>
+<body data-article="hypercube">
   <header class="site-nav">
     <div class="site-nav-inner">
-      <a href="../" class="brand-link">
+      <a href="../?lang=es" class="brand-link">
         <span class="brand-badge" dir="rtl">א׳</span>
         <span>whyNot · Investigación</span>
       </a>
@@ -45,6 +45,18 @@
           <span><span class="author-name">Moises Swiczar</span> · Investigador independiente</span>
           <a href="https://doi.org/10.5281/zenodo.25675080" class="doi-pill" target="_blank" rel="noopener noreferrer">DOI: 10.5281/zenodo.25675080</a>
         </div>
+
+        <section class="paper-intro" aria-labelledby="paper-intro-title">
+          <h2 id="paper-intro-title">Diez letras, dieciséis primos</h2>
+          <p data-overview>
+            ¿Cuántos primos podés armar con las mismas diez letras hebreas? En guematría, cada letra tiene un valor. Moverla de las unidades a los miles, por ejemplo, cambia el número. Con ayuda de IA, exploramos cuatro movimientos que se pueden activar por separado. Encontramos un caso en el que las dieciséis combinaciones dan primos, uno en cada esquina de una figura de cuatro dimensiones. En el explorador, tocá A, B, C o D para ver cómo se mueven las letras.
+          </p>
+          <div class="paper-intro-actions">
+            <a href="#explorador-vivo" class="paper-intro-link">Probá los cuatro movimientos</a>
+            <button type="button" class="paper-intro-button" data-read-paper>Escuchar explicación</button>
+            <button type="button" class="paper-intro-button" data-assistant>Preguntá sobre este estudio</button>
+          </div>
+        </section>
 
         <div class="paper-abstract">
           <p>
@@ -643,5 +655,6 @@
   </main>
 
   <script type="module" src="./hipercubo.js?v=2.6.0"></script>
+  <script type="module" src="../assistant-entry.js"></script>
 </body>
 </html>

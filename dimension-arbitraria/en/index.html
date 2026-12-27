@@ -12,7 +12,7 @@
   <meta name="citation_doi" content="10.5281/zenodo.25675080">
   <link rel="alternate" hreflang="es" href="https://whynot.moshito.work/dimension-arbitraria/">
   <link rel="alternate" hreflang="en" href="https://whynot.moshito.work/dimension-arbitraria/en/">
-  <link rel="stylesheet" href="../../hipercubo/styles.css?v=2.6.0">
+  <link rel="stylesheet" href="../../hipercubo/styles.css?v=3.2.0">
   <style>
     .math-block {
       overflow-x: auto;
@@ -39,10 +39,10 @@
     }
   </style>
 </head>
-<body>
+<body data-article="dimension">
   <header class="site-nav">
     <div class="site-nav-inner">
-      <a href="../../" class="brand-link">
+      <a href="../../?lang=en" class="brand-link">
         <span class="brand-badge" dir="rtl">א׳</span>
         <span>whyNot · Research</span>
       </a>
@@ -70,6 +70,18 @@
           <span><span class="author-name">Moises Swiczar</span> · Independent Researcher</span>
           <a href="https://doi.org/10.5281/zenodo.25675080" class="doi-pill" target="_blank" rel="noopener noreferrer">DOI: 10.5281/zenodo.25675080</a>
         </div>
+
+        <section class="paper-intro" aria-labelledby="paper-intro-title">
+          <h2 id="paper-intro-title">What if we add another move?</h2>
+          <p data-overview>
+            Imagine each move of Hebrew letters as a switch you can turn on or off. Four switches give you sixteen combinations, the corners of a four-dimensional hypercube. With help from AI, we explored how far the idea could go. The proof shows that for any number of switches, there are infinitely many hypercubes. In each one, every corner is a prime written with the same set of letters. Start by trying the version with four switches.
+          </p>
+          <div class="paper-intro-actions">
+            <a href="../../hipercubo/en/#explorador-vivo" class="paper-intro-link">Try the four-dimensional example</a>
+            <button type="button" class="paper-intro-button" data-read-paper>Listen to overview</button>
+            <button type="button" class="paper-intro-button" data-assistant>Ask about this study</button>
+          </div>
+        </section>
 
         <div class="paper-abstract">
           <p>
@@ -432,5 +444,6 @@
       </footer>
     </article>
   </main>
+  <script type="module" src="../../assistant-entry.js"></script>
 </body>
 </html>

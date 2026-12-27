@@ -4,8 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>whyNot · Observatorio 4D de Primos, Guematría y Permutaciones</title>
+  <title>whyNot · Matemática recreativa con números primos</title>
+  <meta name="description" content="Jugá con los números primos. Pasá de la recta a otras formas de ver los mismos números y explorá los resultados matemáticos de whyNot.">
   <link rel="stylesheet" href="./styles.css?v=3.0.0">
+  <link rel="stylesheet" href="./mobile-home.css">
+  <link rel="stylesheet" href="./story.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c1426'/%3E%3Ctext x='16' y='24' font-size='24' text-anchor='middle' fill='%23ffdb88'%3E%D7%90%3C/text%3E%3C/svg%3E">
+  <style>
+    html.presentation, html.presentation body { height: auto; overflow: visible; }
+  </style>
   <script type="importmap">
     {
       "imports": {
@@ -16,6 +23,10 @@
   </script>
 </head>
 <body>
+  <main id="mobileHome">
+    <noscript>Activá JavaScript para explorar whyNot. <a href="./hipercubo/">Leer el estudio de los 16 primos</a> · <a href="./hipercubo/en/">Read in English</a></noscript>
+  </main>
+  <template id="observatory">
   <canvas id="cosmosCanvas" aria-label="Espacio 4D interactivo de números primos en guematría"></canvas>
   <div id="holoLabels" class="holo-labels" aria-hidden="false"></div>
 
@@ -370,6 +381,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="./app.js?v=3.0.0"></script>
+  </template>
+  <script type="module" src="./site.js"></script>
 </body>
 </html>

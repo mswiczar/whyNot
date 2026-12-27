@@ -24,8 +24,12 @@ function smallestPrimeDivisor(nBig) {
   return 0n;
 }
 
-function formatEs(nBig) {
-  return nBig.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const IS_EN = document.documentElement.lang.toLowerCase().startsWith("en");
+const BASE_REL = IS_EN ? "../../" : "../";
+
+function formatNum(nBig) {
+  const sep = IS_EN ? "," : ".";
+  return nBig.toString().replace(/\B(?=(\d{3})+(?!\d))/g, sep);
 }
 
 const state = {
@@ -63,24 +67,28 @@ function renderExplorer() {
     if (hebEl) hebEl.textContent = words[idx] || "—";
   });
 
-  document.getElementById("readoutNumber").textContent = formatEs(nBig);
-  document.getElementById("readoutSum").textContent = blockSum.toLocaleString("es-ES");
+  document.getElementById("readoutNumber").textContent = formatNum(nBig);
+  document.getElementById("readoutSum").textContent = blockSum.toLocaleString(IS_EN ? "en-US" : "es-ES");
   document.getElementById("readoutBag").textContent = sortedBag;
 
   const div = smallestPrimeDivisor(nBig);
   const badge = document.getElementById("readoutBadge");
   if (div === 0n) {
     badge.className = "status-badge is-prime";
-    badge.textContent = "✓ Primo (verificado por división exacta hasta √N)";
+    badge.textContent = IS_EN
+      ? "✓ Prime (verified by exact trial division up to √N)"
+      : "✓ Primo (verificado por división exacta hasta √N)";
   } else {
     const quot = nBig / div;
     badge.className = "status-badge is-composite";
-    badge.textContent = `Compuesto: ${formatEs(div)} × ${formatEs(quot)}`;
+    badge.textContent = IS_EN
+      ? `Composite: ${formatNum(div)} × ${formatNum(quot)}`
+      : `Compuesto: ${formatNum(div)} × ${formatNum(quot)}`;
   }
 
   const obsLink = document.getElementById("btnInspectVertex3D");
   if (obsLink) {
-    obsLink.href = `../?q=${nBig.toString()}`;
+    obsLink.href = `${BASE_REL}?q=${nBig.toString()}`;
   }
 
   for (const axis of ["A", "B", "C", "D"]) {
@@ -160,7 +168,9 @@ function reportCopy(button, ok) {
   clearTimeout(copyTimers.get(button));
   button.removeAttribute("data-copied");
   button.removeAttribute("data-failed");
-  let message = ok ? "Copiado" : "Error al copiar";
+  let message = ok
+    ? (IS_EN ? "Copied" : "Copiado")
+    : (IS_EN ? "Copy failed" : "Error al copiar");
   if (message === lastCopyMessage) message += "\u00A0";
   lastCopyMessage = message;
   if (tip) tip.textContent = "";

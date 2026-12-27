@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>A Hypercube of 16 Primes with the Same Ten Letters · whyNot</title>
+  <meta name="description" content="Reproducible census of 4D additive Hilbert cubes of 16 primes under canonical positional classical Gematria block notation: origin 823,251,199, four fixed letter movements, and negative controls.">
+  <link rel="alternate" hreflang="es" href="https://whynot.moshito.work/hipercubo/">
+  <link rel="alternate" hreflang="en" href="https://whynot.moshito.work/hipercubo/en/">
+  <link rel="stylesheet" href="../styles.css?v=2.4.1">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav-inner">
+      <a href="../../" class="brand-link">
+        <span class="brand-badge" dir="rtl">א׳</span>
+        <span>whyNot · Research</span>
+      </a>
+      <nav class="nav-links" aria-label="Report sections">
+        <a href="#generation">The 16 Primes</a>
+        <a href="#variants">Alef Variants</a>
+        <a href="#census">What We Count</a>
+        <a href="#verification">Verification</a>
+        <a href="#reproduce">Reproduce</a>
+        <div class="lang-switch" role="group" aria-label="Language / Idioma">
+          <a href="../" lang="es" hreflang="es">ES</a>
+          <a href="./" lang="en" hreflang="en" aria-current="page">EN</a>
+        </div>
+        <a href="../../?feat=hypercube_4d_823251199" class="btn-observatory">✦ Open 3D/4D Observatory</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="paper">
+    <article>
+      <header class="paper-header">
+        <p class="paper-kicker">Additive Number Theory · Positional Block Gematria</p>
+        <h1 class="paper-title">A Hypercube of 16 Primes with the Same Ten Letters</h1>
+
+        <div class="paper-abstract">
+          <p>
+            <strong>Result of the whyNot census.</strong> Extending classical three-digit Hebrew block notation to four positional blocks reveals six additive 4D hypercubes of 16 primes below <code>10,000,000,000</code>. In only one of them—originating at <strong>823,251,199</strong>—each axis redistributes the exact same letters between the exact same blocks across all eight of its parallel edges. It comprises eight nine-digit primes and eight ten-digit primes. Its largest vertex is <strong>1,999,020,253</strong>.
+          </p>
+          <p>
+            <strong>Status and verification.</strong> Reproducible computational result with completed independent verification. Existence of the example is verified directly by integer trial division without relying on external prime catalogs. Uniqueness and minimality below <code>10¹⁰</code> are audited via an exhaustive reproducible sweep and the <a href="../../investigacion/hipercubos/PROMPT-CLAUDE.md">independent audit protocol</a>.
+          </p>
+        </div>
+
+        <p class="paper-meta">
+          The spelling convention follows <a href="../../gematria.js"><code>gematria.js</code></a> in whyNot v2.0.1 (revision <code>ea8e51f120377384ce636938faa79a53eed7a0e6</code>). The fourth block extends the application's three-block notation for this census. Integers are grouped in three-digit blocks from the right; an empty block contributes no letters while preserving its positional weight. Letter multisets are compared by ignoring block separators and counting multiplicities, analyzing classical and <em>sofit</em> notations separately.
+        </p>
+      </header>
+
+      <section id="generation">
+        <h2>How the 16 Primes Are Generated</h2>
+        <p>
+          The starting point is <code>000 | 823 | 251 | 199</code>. From left to right, the four blocks represent billions, millions, thousands, and units. Any combination of the four binary operations below may be activated in any order. The two <em>tav</em> letters (<bdi dir="rtl" class="hebrew">תת</bdi>) representing <code>800</code> remain stationary.
+        </p>
+        <p>With each binary variable <code>A</code>, <code>B</code>, <code>C</code>, and <code>D</code> taking the value <code>0</code> or <code>1</code>, the integer is:</p>
+
+        <div class="copyable">
+          <span class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="formula-snippet" aria-label="Copy hypercube formula">
+              <span class="icon-copy" aria-hidden="true">⧉</span>
+              <span class="icon-check" aria-hidden="true">✓</span>
+              <span>Copy</span>
+            </button>
+            <span class="tip" role="status"></span>
+          </span>
+          <pre><code id="formula-snippet">N = 823251199 + 5999994 A + 69969960 B + 99800100 C + 999999000 D</code></pre>
+        </div>
+
+        <!-- Live interactive 4-axis verifier -->
+        <section id="explorador-vivo" class="explorer-card" aria-labelledby="explorerHeading">
+          <div class="explorer-top">
+            <h3 id="explorerHeading" class="explorer-title">Interactive Verifier of the Four Axes and Ten Letters</h3>
+            <p class="explorer-hint">Toggle A, B, C, D or click any prime in the table below to inspect its blocks live</p>
+          </div>
+
+          <div class="axis-toggles" role="group" aria-label="Binary decisions A, B, C, and D">
+            <button type="button" class="axis-btn" id="toggleAxisA" aria-pressed="false">
+              <span class="axis-btn-head">
+                <span>Axis A · <bdi dir="rtl" class="hebrew">ג ↔ ט</bdi></span>
+                <span class="axis-state-pill" id="pillAxisA">A = 0</span>
+              </span>
+              <span class="axis-btn-sub">Millions ↔ units (<code>+5,999,994</code>)</span>
+            </button>
+
+            <button type="button" class="axis-btn" id="toggleAxisB" aria-pressed="false">
+              <span class="axis-btn-head">
+                <span>Axis B · <bdi dir="rtl" class="hebrew">כ, נ, צ</bdi></span>
+                <span class="axis-state-pill" id="pillAxisB">B = 0</span>
+              </span>
+              <span class="axis-btn-sub">Rotate 20, 50, 90 → 90, 20, 50 (<code>+69,969,960</code>)</span>
+            </button>
+
+            <button type="button" class="axis-btn" id="toggleAxisC" aria-pressed="false">
+              <span class="axis-btn-head">
+                <span>Axis C · <bdi dir="rtl" class="hebrew">ק, ר</bdi></span>
+                <span class="axis-state-pill" id="pillAxisC">C = 0</span>
+              </span>
+              <span class="axis-btn-sub">Shift 100 and 200 across blocks (<code>+99,800,100</code>)</span>
+            </button>
+
+            <button type="button" class="axis-btn" id="toggleAxisD" aria-pressed="false">
+              <span class="axis-btn-head">
+                <span>Axis D · Mobile letter</span>
+                <span class="axis-state-pill" id="pillAxisD">D = 0</span>
+              </span>
+              <span class="axis-btn-sub">Thousands → billions (<code>+999,999,000 · q</code>)</span>
+            </button>
+          </div>
+
+          <div class="blocks-stage" aria-label="Four three-digit positional blocks">
+            <div class="block-box">
+              <span class="block-label">Billions (10⁹)</span>
+              <span class="block-digits" id="blkDigits0">000</span>
+              <bdi dir="rtl" class="block-hebrew hebrew" id="blkHebrew0">—</bdi>
+            </div>
+            <div class="block-box">
+              <span class="block-label">Millions (10⁶)</span>
+              <span class="block-digits" id="blkDigits1">823</span>
+              <bdi dir="rtl" class="block-hebrew hebrew" id="blkHebrew1">תתכג</bdi>
+            </div>
+            <div class="block-box">
+              <span class="block-label">Thousands (10³)</span>
+              <span class="block-digits" id="blkDigits2">251</span>
+              <bdi dir="rtl" class="block-hebrew hebrew" id="blkHebrew2">רנא</bdi>
+            </div>
+            <div class="block-box">
+              <span class="block-label">Units (1)</span>
+              <span class="block-digits" id="blkDigits3">199</span>
+              <bdi dir="rtl" class="block-hebrew hebrew" id="blkHebrew3">קצט</bdi>
+            </div>
+          </div>
+
+          <div class="explorer-readout" aria-live="polite">
+            <div>
+              <div class="readout-number" id="readoutNumber">823,251,199</div>
+              <div class="paper-meta" style="margin-block-start:0.2rem">
+                Sorted multiset (10 letters): <bdi dir="rtl" class="hebrew" id="readoutBag">א ג ט כ נ צ ק ר ת ת</bdi>
+                · Sum of blocks: <code id="readoutSum">1,273</code>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.6rem">
+              <span class="status-badge is-prime" id="readoutBadge">✓ Prime</span>
+              <a id="btnInspectVertex3D" href="../../?q=823251199" class="btn-observatory" style="font-size:0.86rem;min-block-size:2rem">✦ Open Vertex in 3D</a>
+            </div>
+          </div>
+
+          <div class="explorer-controls-secondary">
+            <span>Control experiment: replace mobile letter <bdi dir="rtl" class="hebrew">א</bdi> (1) on Axis D with another unit letter:</span>
+            <div class="letter-pills" role="group" aria-label="Select mobile unit letter 1 through 9">
+              <button type="button" class="letter-pill" data-mobile-q="1" aria-pressed="true"><bdi dir="rtl" class="hebrew">א</bdi> 1</button>
+              <button type="button" class="letter-pill" data-mobile-q="2" aria-pressed="false"><bdi dir="rtl" class="hebrew">ב</bdi> 2</button>
+              <button type="button" class="letter-pill" data-mobile-q="3" aria-pressed="false"><bdi dir="rtl" class="hebrew">ג</bdi> 3</button>
+              <button type="button" class="letter-pill" data-mobile-q="4" aria-pressed="false"><bdi dir="rtl" class="hebrew">ד</bdi> 4</button>
+              <button type="button" class="letter-pill" data-mobile-q="5" aria-pressed="false"><bdi dir="rtl" class="hebrew">ה</bdi> 5</button>
+              <button type="button" class="letter-pill" data-mobile-q="6" aria-pressed="false"><bdi dir="rtl" class="hebrew">ו</bdi> 6</button>
+              <button type="button" class="letter-pill" data-mobile-q="7" aria-pressed="false"><bdi dir="rtl" class="hebrew">ז</bdi> 7</button>
+              <button type="button" class="letter-pill" data-mobile-q="8" aria-pressed="false"><bdi dir="rtl" class="hebrew">ח</bdi> 8</button>
+              <button type="button" class="letter-pill" data-mobile-q="9" aria-pressed="false"><bdi dir="rtl" class="hebrew">ט</bdi> 9</button>
+            </div>
+          </div>
+        </section>
+
+        <div tabindex="0" role="region" aria-labelledby="cap-axes" class="table-wrapper">
+          <table class="stack-mobile" style="--label-2:'Letter operation';--label-3:'Block deltas';--label-4:'Increment'">
+            <caption id="cap-axes">The four independent operations on the ten-letter inventory</caption>
+            <thead>
+              <tr>
+                <th scope="col">Axis</th>
+                <th scope="col">Operation on the letters</th>
+                <th scope="col">Change across the four blocks</th>
+                <th scope="col" class="num-col">Integer increment</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">A</th>
+                <td>Swap <bdi dir="rtl" class="hebrew">ג</bdi> (3) and <bdi dir="rtl" class="hebrew">ט</bdi> (9) between millions and units</td>
+                <td><code>0, +6, 0, −6</code></td>
+                <td class="num-col"><code>5,999,994</code></td>
+              </tr>
+              <tr>
+                <th scope="row">B</th>
+                <td>Rotate <bdi dir="rtl" class="hebrew">כ</bdi> (20), <bdi dir="rtl" class="hebrew">נ</bdi> (50), and <bdi dir="rtl" class="hebrew">צ</bdi> (90) into 90, 20, and 50</td>
+                <td><code>0, +70, −30, −40</code></td>
+                <td class="num-col"><code>69,969,960</code></td>
+              </tr>
+              <tr>
+                <th scope="row">C</th>
+                <td>Move <bdi dir="rtl" class="hebrew">ק</bdi> (100) from units to millions and <bdi dir="rtl" class="hebrew">ר</bdi> (200) from thousands to units</td>
+                <td><code>0, +100, −200, +100</code></td>
+                <td class="num-col"><code>99,800,100</code></td>
+              </tr>
+              <tr>
+                <th scope="row">D</th>
+                <td>Move <bdi dir="rtl" class="hebrew">א</bdi> (1) from thousands to billions</td>
+                <td><code>+1, 0, −1, 0</code></td>
+                <td class="num-col"><code>999,999,000</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          The four operations act on pairwise disjoint subsets of letters. All block values remain between <code>0</code> and <code>999</code>. Across all 16 combinations, the sum of the four blocks is <code>1,273</code>, and the ten symbols with multiplicity are <bdi dir="rtl" class="hebrew">א, ג, ט, כ, נ, צ, ק, ר, ת, ת</bdi>. While the unweighted block sum is invariant, all 16 resulting integers are distinct.
+        </p>
+
+        <div tabindex="0" role="region" aria-labelledby="cap-vertices" class="table-wrapper">
+          <table>
+            <caption id="cap-vertices">The 16 primes generated by the four binary decisions (click any prime to inspect its blocks)</caption>
+            <thead>
+              <tr>
+                <th scope="col">A · B · C</th>
+                <th scope="col" class="num-col">D off (9 digits)</th>
+                <th scope="col">Blocks (D = 0)</th>
+                <th scope="col" class="num-col">D on (10 digits)</th>
+                <th scope="col">Blocks (D = 1)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code>0 · 0 · 0</code></th>
+                <td class="num-col"><button type="button" class="vertex-pick-btn" data-vertex-abc-d="0,0,0,0">823,251,199</button></td>
+                <td><bdi dir="rtl" class="hebrew">— | תתכג | רנא | קצט</bdi></td>
+                <td class="num-col"><button type="button" class="vertex-pick-btn" data-vertex-abc-d="0,0,0,1">1,823,250,199</button></td>
+                <td><bdi dir="rtl" class="hebrew">א | תתכג | רנ | קצט</bdi></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>1 · 0 · 0</code></th>
+                <td class="num-col"><button type="button" class="vertex-pick-btn" data-vertex-abc-d="1,0,0,0">829,251,193</button></td>
+                <td><bdi dir="rtl" class="hebrew">— | תתכט | רנא | קצג</bdi></td>
+                <td class="num-col"><button type="button" class="vertex-pick-btn" data-vertex-abc-d="1,0,0,1">1,829,250,193</button></td>
+                <td><bdi dir="rtl" class="hebrew">א | תתכט | רנ | קצג</bdi></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>0 · 1 · 0</code></th>
+                <td class="num-col"><button type="button" class="vertex-pick-btn" data-vertex-abc-d="0,1,0,0">893,221,159</button></td>
+                <td><bdi dir="rtl" class="hebrew">— | תתצג | רכא | קנט</bdi></td>
+                <td class="num-col"><button type="button" class="vertex-pick-btn" data-vertex-abc-d="0,1,0,1">1,893,220,159</button></td>
+                <td><bdi dir="rtl" class="hebrew">א | תתצג | רכ | קנט</bdi></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>1 · 1 · 0</code></th>
+                <td class="num-col"><button type="button" class="vertex-pick-btn" data-vertex-abc-d="1,1,0,0">899,221,153</button></td>
+                <td><bdi dir="rtl" class="hebrew">— | תתצט | רכא | קנג</bdi></td>
+                <td class="num-col"><button type="button" class="vertex-pick-btn" data-vertex-abc-d="1,1,0,1">1,899,220,153</button></td>
+                <td><bdi dir="rtl" class="hebrew">א | תתצט | רכ | קנג</bdi></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>0 · 0 · 1</code></th>
+                <td class="num-col"><button type="button" class="vertex-pick-btn" data-vertex-abc-d="0,0,1,0">923,051,299</button></td>
+                <td><bdi dir="rtl" class="hebrew">— | תתקכג | נא | רצט</bdi></td>
+                <td class="num-col"><button type="button" class="vertex-pick-btn" data-vertex-abc-d="0,0,1,1">1,923,050,299</button></td>
+                <td><bdi dir="rtl" class="hebrew">א | תתקכג | נ | רצט</bdi></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>1 · 0 · 1</code></th>
+                <td class="num-col"><button type="button" class="vertex-pick-btn" data-vertex-abc-d="1,0,1,0">929,051,293</button></td>
+                <td><bdi dir="rtl" class="hebrew">— | תתקכט | נא | רצג</bdi></td>
+                <td class="num-col"><button type="button" class="vertex-pick-btn" data-vertex-abc-d="1,0,1,1">1,929,050,293</button></td>
+                <td><bdi dir="rtl" class="hebrew">א | תתקכט | נ | רצג</bdi></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>0 · 1 · 1</code></th>
+                <td class="num-col"><button type="button" class="vertex-pick-btn" data-vertex-abc-d="0,1,1,0">993,021,259</button></td>
+                <td><bdi dir="rtl" class="hebrew">— | תתקצג | כא | רנט</bdi></td>
+                <td class="num-col"><button type="button" class="vertex-pick-btn" data-vertex-abc-d="0,1,1,1">1,993,020,259</button></td>
+                <td><bdi dir="rtl" class="hebrew">א | תתקצג | כ | רנט</bdi></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>1 · 1 · 1</code></th>
+                <td class="num-col"><button type="button" class="vertex-pick-btn" data-vertex-abc-d="1,1,1,0">999,021,253</button></td>
+                <td><bdi dir="rtl" class="hebrew">— | תתקצט | כא | רנג</bdi></td>
+                <td class="num-col"><button type="button" class="vertex-pick-btn" data-vertex-abc-d="1,1,1,1">1,999,020,253</button></td>
+                <td><bdi dir="rtl" class="hebrew">א | תתקצט | כ | רנג</bdi></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          Each column forms a 3D cube of eight primes. The difference between the two primes in any row is <code>999,999,000</code>. The single letter <em>alef</em> has value <code>1</code> within whichever block it occupies, shifting its positional contribution from <code>1,000</code> to <code>1,000,000,000</code> and providing the fourth binary dimension.
+        </p>
+        <p>
+          Every integer was verified directly by trial division up to its integer square root inclusive. All 16 are prime. The dimension is combinatorial, with each axis representing an independent binary choice. All 16 combinations are distinct: the units digit of the millions block identifies <code>A</code>, the tens digit of the millions block identifies <code>B</code>, the hundreds digit of the millions block identifies <code>C</code>, and the billions block identifies <code>D</code>. Deactivating an axis applies the inverse operation.
+        </p>
+
+        <div class="callout-note">
+          <strong>A useful negative control.</strong> Permuting the blocks of the origin yields <code>823,199,251</code>, which preserves the exact same ten letters yet is composite (<code>7 × 117,599,893</code>). Another block permutation, <code>199,251,823</code>, is prime and lies outside the hypercube below its origin. Primality belongs specifically to this four-operation structure; the surrounding ten-letter family contains both additional primes and composite numbers.
+        </div>
+      </section>
+
+      <section id="variants">
+        <h2>What Happens If Alef Changes?</h2>
+
+        <h3>Replacing the mobile letter</h3>
+        <p>
+          Keeping axes <code>A</code>, <code>B</code>, and <code>C</code> fixed, replacing the mobile letter with a unit letter of value <code>q</code> (<code>1 ≤ q ≤ 9</code>) shifts the base to <code>823250199 + 1000q</code> and the fourth step <code>D</code> to <code>999999000q</code>. Within each trial, all 16 vertices share the same ten-letter multiset, while the multiset changes from one trial to the next.
+        </p>
+
+        <div tabindex="0" role="region" aria-labelledby="cap-alef-sub" class="table-wrapper">
+          <table>
+            <caption id="cap-alef-sub">Number of primes among the 16 vertices when replacing the mobile letter on Axis D</caption>
+            <thead>
+              <tr>
+                <th scope="col">Mobile letter</th>
+                <th scope="col" class="num-col">Value <code>q</code></th>
+                <th scope="col" class="num-col">Primes (D off)</th>
+                <th scope="col" class="num-col">Primes (D on)</th>
+                <th scope="col" class="num-col">Total out of 16</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-highlight">
+                <th scope="row"><bdi dir="rtl" class="hebrew">א</bdi></th>
+                <td class="num-col">1</td>
+                <td class="num-col">8</td>
+                <td class="num-col">8</td>
+                <td class="num-col"><strong>16</strong></td>
+              </tr>
+              <tr>
+                <th scope="row"><bdi dir="rtl" class="hebrew">ב</bdi></th>
+                <td class="num-col">2</td>
+                <td class="num-col">0</td>
+                <td class="num-col">2</td>
+                <td class="num-col">2</td>
+              </tr>
+              <tr>
+                <th scope="row"><bdi dir="rtl" class="hebrew">ג</bdi></th>
+                <td class="num-col">3</td>
+                <td class="num-col">0</td>
+                <td class="num-col">0</td>
+                <td class="num-col"><strong>0</strong></td>
+              </tr>
+              <tr>
+                <th scope="row"><bdi dir="rtl" class="hebrew">ד</bdi></th>
+                <td class="num-col">4</td>
+                <td class="num-col">2</td>
+                <td class="num-col">2</td>
+                <td class="num-col">4</td>
+              </tr>
+              <tr>
+                <th scope="row"><bdi dir="rtl" class="hebrew">ה</bdi></th>
+                <td class="num-col">5</td>
+                <td class="num-col">0</td>
+                <td class="num-col">1</td>
+                <td class="num-col">1</td>
+              </tr>
+              <tr>
+                <th scope="row"><bdi dir="rtl" class="hebrew">ו</bdi></th>
+                <td class="num-col">6</td>
+                <td class="num-col">0</td>
+                <td class="num-col">0</td>
+                <td class="num-col">0</td>
+              </tr>
+              <tr>
+                <th scope="row"><bdi dir="rtl" class="hebrew">ז</bdi></th>
+                <td class="num-col">7</td>
+                <td class="num-col">1</td>
+                <td class="num-col">0</td>
+                <td class="num-col"><strong>1</strong></td>
+              </tr>
+              <tr>
+                <th scope="row"><bdi dir="rtl" class="hebrew">ח</bdi></th>
+                <td class="num-col">8</td>
+                <td class="num-col">2</td>
+                <td class="num-col">3</td>
+                <td class="num-col">5</td>
+              </tr>
+              <tr>
+                <th scope="row"><bdi dir="rtl" class="hebrew">ט</bdi></th>
+                <td class="num-col">9</td>
+                <td class="num-col">0</td>
+                <td class="num-col">0</td>
+                <td class="num-col">0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          <strong>Gimel (<bdi dir="rtl" class="hebrew">ג</bdi>).</strong> The block sum becomes <code>1,272 + 3 = 1,275</code>. Since <code>1,000 ≡ 1 (mod 3)</code>, every vertex is congruent to the block sum modulo <code>3</code>, making all 16 integers multiples of <code>3</code>. The same divisibility explains the zeros for <bdi dir="rtl" class="hebrew">ו</bdi> and <bdi dir="rtl" class="hebrew">ט</bdi>.
+        </p>
+        <p>
+          <strong>Zayin (<bdi dir="rtl" class="hebrew">ז</bdi>).</strong> The block sum is <code>1,279</code>, avoiding divisibility by <code>3</code>. Upon testing divisors, the sole surviving prime is <code>823,257,199</code>. Within this family, only <em>alef</em> preserves all 16 primes.
+        </p>
+
+        <h3>Adding a second alef</h3>
+        <ol>
+          <li>
+            <strong>One at each endpoint of D.</strong> Consider <code>001 | 823 | 251 | 199</code>. With one <em>alef</em> in thousands and another in billions, swapping them leaves the integer unchanged. The 16 combinations collapse to <strong>8 distinct values and 0 primes</strong> (e.g., <code>1,823,251,199 = 7 × 260,464,457</code>), losing one dimension. Placing both in the same block would canonically spell <code>2</code> as <bdi dir="rtl" class="hebrew">ב</bdi>.
+          </li>
+          <li>
+            <strong>A stationary second alef in a fifth block.</strong> Adding <code>10¹²</code> to every vertex keeps all four axes active while preserving eleven letters (including two <em>alef</em>s). This yields <strong>4 primes out of 16</strong>: <code>1,000,823,251,199</code>, <code>1,000,929,051,293</code>, <code>1,001,823,250,199</code>, and <code>1,001,829,250,193</code>—a thirteen-digit example outside the ten-digit census whose fixed prefix introduces no fifth decision.
+          </li>
+        </ol>
+        <p>
+          The <a href="../../investigacion/hipercubos/reproduccion/variantes.py">variant verifier</a> checks letter multiplicities, edges, and primality by exact integer division. Run it from the repository root with <code>python3 -B investigacion/hipercubos/reproduccion/variantes.py</code>; passing <code>--csv</code> generates the <a href="../../investigacion/hipercubos/reproduccion/variantes.csv">176-row verification table</a> with an explicit proper divisor and quotient for every composite.
+        </p>
+      </section>
+
+      <section id="census">
+        <h2>What We Count</h2>
+        <p>
+          An <a href="https://ems.press/journals/rmi/articles/13580" target="_blank" rel="noopener noreferrer">additive Hilbert cube</a> of dimension four is determined by an origin and four positive step increments, each independently included or omitted. We require 16 distinct sums and an identical multiset of canonical Hebrew letters across all 16 spellings. Axes are oriented toward larger integers and sorted in increasing order so axis permutations are not double-counted. We define a <strong>fixed letter movement</strong> on an axis as an identical per-block, per-letter count difference across all eight parallel edges of that axis.
+        </p>
+
+        <div tabindex="0" role="region" aria-labelledby="cap-scope" class="table-wrapper">
+          <table>
+            <caption id="cap-scope">Scope and global findings of the census up to ten digits</caption>
+            <thead>
+              <tr>
+                <th scope="col">Scope</th>
+                <th scope="col">Census outcome</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Exactly six digits, classical, including composites</th>
+                <td>19,180 hypercubes. <code>347,969</code> is the unique instance reaching 12 primes (the maximum); two others reach 11.</td>
+              </tr>
+              <tr>
+                <th scope="row">Up to nine digits, classical</th>
+                <td>Zero 16/16 cubes. Exactly 25 cubes reach 15/16 (12 uniform nine-digit cubes and 13 mixed-length cubes).</td>
+              </tr>
+              <tr>
+                <th scope="row">Up to nine digits, sofit</th>
+                <td>Zero 16/16 or 15/16 cubes. Three cubes reach 14/16.</td>
+              </tr>
+              <tr>
+                <th scope="row">Uniform ten digits across all 16 vertices, classical</th>
+                <td>Five 16/16 cubes. All preserve the ten-digit length, letter multiset, and additive steps, but each has at least one axis whose letter transfers depend on the edge.</td>
+              </tr>
+              <tr class="row-highlight">
+                <th scope="row">Mixed length (at least one ten-digit vertex and one shorter), classical</th>
+                <td>A unique 16/16 cube: <strong>823,251,199</strong>, with all four letter movements strictly fixed.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>The six 16-prime hypercubes in classical notation</h3>
+
+        <div tabindex="0" role="region" aria-labelledby="cap-six" class="table-wrapper">
+          <table>
+            <caption id="cap-six">All six 16-prime hypercubes sharing a fixed classical Hebrew letter multiset below 10¹⁰</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="num-col">Smallest vertex</th>
+                <th scope="col" class="num-col">Largest vertex</th>
+                <th scope="col" class="num-col">Axes with fixed letter movement</th>
+                <th scope="col">Observatory</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-highlight">
+                <th scope="row" class="num-col">823,251,199</th>
+                <td class="num-col">1,999,020,253</td>
+                <td class="num-col"><strong>4 of 4</strong></td>
+                <td><a href="../../?feat=hypercube_4d_823251199">Open 4D tesseract →</a></td>
+              </tr>
+              <tr>
+                <th scope="row" class="num-col">1,003,445,939</th>
+                <td class="num-col">9,933,445,001</td>
+                <td class="num-col">2 of 4</td>
+                <td><a href="../../?q=1003445939">Inspect origin →</a></td>
+              </tr>
+              <tr>
+                <th scope="row" class="num-col">1,152,397,693</th>
+                <td class="num-col">3,292,791,157</td>
+                <td class="num-col">2 of 4</td>
+                <td><a href="../../?q=1152397693">Inspect origin →</a></td>
+              </tr>
+              <tr>
+                <th scope="row" class="num-col">1,323,797,569</th>
+                <td class="num-col">9,797,323,561</td>
+                <td class="num-col">0 of 4</td>
+                <td><a href="../../?q=1323797569">Inspect origin →</a></td>
+              </tr>
+              <tr>
+                <th scope="row" class="num-col">3,301,465,949</th>
+                <td class="num-col">5,809,143,761</td>
+                <td class="num-col">2 of 4</td>
+                <td><a href="../../?q=3301465949">Inspect origin →</a></td>
+              </tr>
+              <tr>
+                <th scope="row" class="num-col">7,459,908,259</th>
+                <td class="num-col">9,459,508,657</td>
+                <td class="num-col">0 of 4</td>
+                <td><a href="../../?q=7459908259">Inspect origin →</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          The mixed-length example achieves the smallest maximum vertex among all six: <strong>1,999,020,253</strong> is the earliest inclusive upper bound admitting a solution. Uniqueness refers specifically to the four-fixed-movements condition in classical notation over positive integers below <code>10¹⁰</code>. Requiring uniform decimal digit length across all 16 vertices excludes the mixed case, and none of the five uniform ten-digit solutions satisfies the strict four-fixed-movements condition.
+        </p>
+      </section>
+
+      <section id="verification">
+        <h2>Verification and Scope</h2>
+        <p>
+          An independent sieve generated from scratch reproduced all <code>50,847,534</code> primes in the <a href="../../data/primes_9d_halfgaps.bin.gz">whyNot catalog</a> below one billion (with <code>2</code> and <code>3</code> implicit and every stored half-gap verified from <code>3</code> upward). Both classical and <em>sofit</em> notations were traversed, including the <code>15</code> (<bdi dir="rtl" class="hebrew">טו</bdi>) and <code>16</code> (<bdi dir="rtl" class="hebrew">טז</bdi>) exceptions and empty blocks. The ten-digit classical extension examined <code>404,204,977</code> additional ten-digit primes, with boundary-crossing mixed-length cubes enumerated separately.
+        </p>
+        <p>
+          Integers are bucketed by letter multiplicities. Because <code>1,000 ≡ 1 (mod 999)</code>, all integers sharing a letter multiset share the same residue modulo <code>999</code>, so differences between odd primes in the same bucket are multiples of <code>1,998</code>. A 16-prime cube requires at least eight prime pairs for each of its four step differences; differences below that threshold are pruned before recursive expansion from each candidate origin.
+        </p>
+        <p>
+          For the ten-digit extension, hundreds are factored separately from tens and units. In classical notation, each hundred digit uses zero, one, or two <em>tav</em>s plus at most one residual letter among <bdi dir="rtl" class="hebrew">ק</bdi>, <bdi dir="rtl" class="hebrew">ר</bdi>, or <bdi dir="rtl" class="hebrew">ש</bdi>. Only last digits <code>1</code>, <code>3</code>, <code>7</code>, and <code>9</code> are tested (a single-letter bag of value <code>2</code> or <code>5</code> times a power of <code>1,000</code> yields a prime only at power zero and cannot form a 16-prime cube), and buckets divisible throughout by <code>3</code> or <code>37</code> (`999 = 27 × 37`) are skipped.
+        </p>
+        <p>
+          For near-miss cubes with at least 13 primes, each composite vertex disqualifies only itself and its four immediate neighbors as an all-prime star center; three composites exclude at most 15 centers, guaranteeing at least one prime vertex whose four neighbors are all prime.
+        </p>
+        <p>
+          Hilbert cubes in the primes are an active subject of <a href="https://arxiv.org/abs/2603.14654" target="_blank" rel="noopener noreferrer">mathematical research</a>. Note also that the 16 primes of <code>823,251,199</code> partition into four distinct decimal digit multisets in base 10, so standard base-10 digit-permutation grouping does not group them together. Our initial literature search did not identify a prior publication of this specific Hebrew block construction; this note makes no claim of priority and remains open to independent review.
+        </p>
+      </section>
+
+      <section id="reproduce">
+        <h2>How to Reproduce</h2>
+        <p>
+          Run commands from the repository root (<a href="https://github.com/mswiczar/whyNot" target="_blank" rel="noopener noreferrer"><code>github.com/mswiczar/whyNot</code></a>). The quick verification requires only Python 3.9 or newer with assertions enabled (do not pass <code>-O</code>).
+        </p>
+
+        <h3>Quick verification of the 16-prime example</h3>
+        <div class="copyable">
+          <span class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-ejemplo" aria-label="Copy quick verification command">
+              <span class="icon-copy" aria-hidden="true">⧉</span>
+              <span class="icon-check" aria-hidden="true">✓</span>
+              <span>Copy</span>
+            </button>
+            <span class="tip" role="status"></span>
+          </span>
+          <pre><code id="cmd-ejemplo">python3 investigacion/hipercubos/reproduccion/comprobar.py --ejemplo</code></pre>
+        </div>
+        <p>
+          The <a href="../../investigacion/hipercubos/reproduccion/comprobar.py">verifier script</a> constructs all 16 vertices, verifies distinctness, primality by trial division, invariance of the ten-letter multiset and block sum <code>1,273</code>, and fixed letter transfers across all 32 edges independently of the archived CSV files.
+        </p>
+
+        <h3>Full census reproduction</h3>
+        <div class="copyable">
+          <span class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-censo" aria-label="Copy full census reproduction command">
+              <span class="icon-copy" aria-hidden="true">⧉</span>
+              <span class="icon-check" aria-hidden="true">✓</span>
+              <span>Copy</span>
+            </button>
+            <span class="tip" role="status"></span>
+          </span>
+          <pre><code id="cmd-censo">python3 investigacion/hipercubos/reproducir.py</code></pre>
+        </div>
+        <p>
+          The <a href="../../investigacion/hipercubos/reproducir.py">reproduction driver</a> requires Python 3.9+, a C++17 compiler (<code>c++</code>), zlib, and Node.js (tested with Python 3.9.6, Apple Clang 21, and Node.js 22.23.3). It regenerates every census output in a temporary directory and compares results line-by-line independently of row order without modifying reference files.
+        </p>
+
+        <h3>Evidence and source programs</h3>
+        <div tabindex="0" role="region" aria-labelledby="cap-files" class="table-wrapper">
+          <table>
+            <caption id="cap-files">Verifiable source code and data archives included in the repository</caption>
+            <thead>
+              <tr>
+                <th scope="col">File</th>
+                <th scope="col">What it verifies</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><a href="../../investigacion/hipercubos/reproduccion/vertices-10.csv"><code>vertices-10.csv</code></a></th>
+                <td>All 96 vertices of the six 16/16 classical solutions, with binary coordinates and four-block Hebrew spellings (the first 16 data rows correspond to <code>823,251,199</code>).</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="../../investigacion/hipercubos/reproduccion/diez.txt"><code>diez.txt</code></a> &amp; <a href="../../investigacion/hipercubos/reproduccion/mixtos.txt"><code>mixtos.txt</code></a></th>
+                <td>Origin and four sorted positive step increments for each ten-digit and mixed-length solution.</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="../../investigacion/hipercubos/reproduccion/diez.cpp"><code>diez.cpp</code></a>, <a href="../../investigacion/hipercubos/reproduccion/mixtos.cpp"><code>mixtos.cpp</code></a> &amp; <a href="../../investigacion/hipercubos/reproduccion/conteos-10.txt"><code>conteos-10.txt</code></a></th>
+                <td>Exhaustive C++17 enumerators and prime/bucket counts for uniform ten-digit and boundary-crossing mixed-length domains.</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="../../investigacion/hipercubos/reproduccion/buscar16.cpp"><code>buscar16.cpp</code></a> &amp; <a href="../../investigacion/hipercubos/reproduccion/resultados.txt"><code>resultados.txt</code></a></th>
+                <td>Classical and <em>sofit</em> 16/16 search up to nine digits and independent catalog cross-check.</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="../../investigacion/hipercubos/reproduccion/casi.cpp"><code>casi.cpp</code></a> &amp; <a href="../../investigacion/hipercubos/reproduccion/13-a-16.csv"><code>13-a-16.csv</code></a></th>
+                <td>All hypercubes with 13 or more primes up to nine digits in both notations.</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="../../investigacion/hipercubos/reproduccion/seis.py"><code>seis.py</code></a> &amp; <a href="../../investigacion/hipercubos/reproduccion/seis.csv"><code>seis.csv</code></a></th>
+                <td>Complete six-digit census including all composite hypercubes.</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="../../investigacion/hipercubos/reproduccion/contrastar.mjs"><code>contrastar.mjs</code></a> &amp; <a href="../../investigacion/hipercubos/reproduccion/verificacion.txt"><code>verificacion.txt</code></a></th>
+                <td>Cross-validation of archived outputs directly against the whyNot JavaScript Gematria engine.</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="../../investigacion/hipercubos/quinta-dimension/CINCO.md"><code>quinta-dimension/CINCO.md</code></a> &amp; <a href="../../investigacion/nuevos-hallazgos/INFORME.md"><code>nuevos-hallazgos/INFORME.md</code></a></th>
+                <td>Five-dimensional extension: global optimality of <code>22/32</code> below <code>10⁹</code> and <code>24/32</code> below <code>10¹⁰</code>, plus exact rational Cauchy–Schwarz proof of <code>32/32</code> prime hypercubes with fixed letter inventory.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="paper-footer">
+        <span><strong>whyNot</strong> Project · <a href="../../">3D/4D Observatory</a> · <a href="../" hreflang="es">Versión en español</a> · <a href="../../investigacion/hipercubos/INFORME.md">Original Markdown (<code>INFORME.md</code>)</a></span>
+        <a href="https://github.com/mswiczar/whyNot" target="_blank" rel="noopener noreferrer">Source code on GitHub →</a>
+      </footer>
+    </article>
+  </main>
+
+  <script type="module" src="../hipercubo.js?v=2.4.1"></script>
+</body>
+</html>

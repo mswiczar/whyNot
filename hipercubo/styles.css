@@ -211,6 +211,49 @@ a:hover {
   filter: brightness(1.06);
 }
 
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: 0.45rem;
+  padding: 0.12rem;
+  background-color: var(--bg-subtle);
+  gap: 0.12rem;
+}
+
+.lang-switch a {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 2.1rem;
+  min-block-size: 1.75rem;
+  padding-inline: 0.45rem;
+  border-radius: 0.32rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none !important;
+  color: var(--fg-muted);
+  border: 1px solid transparent;
+}
+
+.lang-switch a:hover {
+  color: var(--fg-primary);
+}
+
+.lang-switch a[aria-current="page"] {
+  background-color: var(--accent-fill);
+  color: var(--accent-on-fill);
+  font-weight: 800;
+  border-color: var(--accent-fill);
+  text-decoration: underline !important;
+  text-underline-offset: 0.18em;
+}
+
+@media (forced-colors: active) {
+  .lang-switch a[aria-current="page"] {
+    border: 2px solid Highlight;
+  }
+}
+
 /* Artículo principal */
 .paper {
   max-inline-size: 62rem;

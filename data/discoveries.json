@@ -719,6 +719,46 @@
   },
   "featured": [
     {
+      "id": "magic_square_3x3_8letters",
+      "title": "Cuadrado Mágico 3×3 de 9 Primos · 8 Letras (אהממצקתת · Suma 271.336.623)",
+      "category": "Cuadrado Mágico 3×3 · < 10⁹",
+      "subtitle": "Las 3 filas, 3 columnas y 2 diagonales suman 271.336.623 con las mismas 8 letras hebreas (0 existen en Sofit)",
+      "layout": "magic_square_3x3",
+      "primes": [
+        90045941,
+        140845091,
+        40445591,
+        40845191,
+        90445541,
+        140045891,
+        140445491,
+        40045991,
+        90845141
+      ],
+      "missing": [],
+      "insight": "Entre los 50.847.534 primos < 10⁹ existen exactamente 3 cuadrados mágicos 3×3 con las mismas letras clásicas y CERO en Sofit (porque 800 = תת permite deslizar una ת por paso, mientras 800 = ף en Sofit lo rompe). Este es el de menor suma mágica (271.336.623) y usa solo 8 letras (אהממצקתת)."
+    },
+    {
+      "id": "magic_square_3x3_strict_9of9_b10",
+      "title": "Cuadrado Mágico 3×3 Rieles de ת (9 Primos = 9 Familias Base 10 Distintas)",
+      "category": "Rieles Estrictos ת · 11 Letras",
+      "subtitle": "Las 9 celdas usan exactamente אגגהספקתתתת, suman 1.204.756.210.389 y en base 10 ningún par comparte cifras",
+      "layout": "magic_square_3x3",
+      "primes": [
+        401185803463,
+        801985003063,
+        1585403863,
+        1985003863,
+        401585403463,
+        801185803063,
+        801585403063,
+        1185803863,
+        401985003463
+      ],
+      "missing": [],
+      "insight": "Cada paso horizontal (+399.600.000) y cada paso vertical (+399.999.999.600) desliza físicamente una sola letra ת (400). En base 10 las 9 celdas tienen 9 conjuntos de dígitos decimales totalmente distintos (0 coincidencias); en guematría clásica las 9 celdas son exactamente las mismas 11 letras."
+    },
+    {
       "id": "penteract_5d_26_32",
       "title": "Penteracto 5D Récord 26/32 (21.619.742.597 → 20,45 mil billones)",
       "category": "Nuevo Récord 5D · 5/5 Mov. Fijos",

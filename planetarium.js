@@ -2,7 +2,7 @@
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { digitCount, formatExactInt, misparKatan, terminalFamily, toExactBigInt, toGematria } from "./gematria.js?v=2.6.0";
+import { digitCount, formatExactInt, misparKatan, terminalFamily, toExactBigInt, toGematria } from "./gematria.js?v=2.8.0";
 
 const FAMILY_COLORS = {
   "א": new THREE.Color("#fbbf24"), // Oro (…1)
@@ -499,6 +499,17 @@ export class Planetarium4D {
         const yRow = ((pairRank / Math.max(1, half - 1)) - 0.5) * (scale * 1.2);
         localPositions.push(new THREE.Vector3(signed * scale * 0.95, yRow, Math.abs(signed) * 2.2));
       });
+    } else if (layout === "magic_square_3x3" && n === 9) {
+      // Cuadrado mágico Lo Shu 3×3 exacto en orden de filas: las 3 filas, las 3 columnas y las 2 diagonales suman 3 × centro
+      for (let idx = 0; idx < 9; idx++) {
+        const row = Math.floor(idx / 3);
+        const col = idx % 3;
+        localPositions.push(new THREE.Vector3(
+          (col - 1) * scale * 0.82,
+          (1 - row) * scale * 0.82,
+          0
+        ));
+      }
     } else if (n === 8) {
       // Orden binario exacto de las 3 parejas intercambiadas (cubo 2x2x2 real)
       items.sort(cmpExact);
@@ -623,6 +634,18 @@ export class Planetarium4D {
           stdPoints.push(this.rigNodes[j].pos, this.rigNodes[j - 1].pos);
         }
       }
+    } else if (layout === "magic_square_3x3" && n === 9) {
+      // 3 filas y 3 columnas en oro + las 2 diagonales mágicas cruzando el centro (4) en magenta
+      for (let r = 0; r < 3; r++) {
+        stdPoints.push(this.rigNodes[r * 3].pos, this.rigNodes[r * 3 + 1].pos);
+        stdPoints.push(this.rigNodes[r * 3 + 1].pos, this.rigNodes[r * 3 + 2].pos);
+      }
+      for (let c = 0; c < 3; c++) {
+        stdPoints.push(this.rigNodes[c].pos, this.rigNodes[3 + c].pos);
+        stdPoints.push(this.rigNodes[3 + c].pos, this.rigNodes[6 + c].pos);
+      }
+      bridgePoints.push(this.rigNodes[0].pos, this.rigNodes[4].pos, this.rigNodes[4].pos, this.rigNodes[8].pos);
+      bridgePoints.push(this.rigNodes[2].pos, this.rigNodes[4].pos, this.rigNodes[4].pos, this.rigNodes[6].pos);
     } else if (n === 8) {
       for (let i = 0; i < 8; i++) {
         for (let bit = 0; bit < 3; bit++) {

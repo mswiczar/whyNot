@@ -11,9 +11,9 @@ import {
   terminalFamily,
   toExactBigInt,
   toGematria
-} from "./gematria.js?v=2.7.0";
-import { HarmonicEngine } from "./audio.js?v=2.7.0";
-import { Planetarium4D } from "./planetarium.js?v=2.7.0";
+} from "./gematria.js?v=2.8.0";
+import { HarmonicEngine } from "./audio.js?v=2.8.0";
+import { Planetarium4D } from "./planetarium.js?v=2.8.0";
 
 function normalizeExactVal(raw) {
   const b = toExactBigInt(raw);
@@ -60,7 +60,7 @@ class WhyNotApp {
     this.db.init();
     const elapsed = (performance.now() - t0).toFixed(0);
 
-    const resp = await fetch("./data/discoveries.json?v=2.7.0");
+    const resp = await fetch("./data/discoveries.json?v=2.8.0");
     this.discoveries = await resp.json();
 
     for (const entries of Object.values(this.discoveries.lexicon)) {
@@ -108,7 +108,7 @@ class WhyNotApp {
         this.setUnflattenUI(1.0);
         const qStr = toExactBigInt(parsed.value).toString();
         const hcFeat = this.discoveries.featured.find((f) =>
-          ["hypercube_5d", "hypercube_4d"].includes(f.layout) &&
+          ["hypercube_5d", "hypercube_4d", "magic_square_3x3"].includes(f.layout) &&
           ((Array.isArray(f.primes) && f.primes.some((p) => String(p) === qStr)) ||
            (Array.isArray(f.vertices5d) && f.vertices5d.some((v) => String(v.val) === qStr)))
         );
@@ -294,8 +294,11 @@ class WhyNotApp {
       if (!parsed.hebrewInput) {
         const qStr = toExactBigInt(parsed.value).toString();
         const originFeat = this.discoveries?.featured?.find((f) =>
-          ["hypercube_5d", "hypercube_4d"].includes(f.layout) &&
-          String(f.vertices5d?.[0]?.val ?? f.primes?.[0]) === qStr
+          (
+            (["hypercube_5d", "hypercube_4d"].includes(f.layout) &&
+             String(f.vertices5d?.[0]?.val ?? f.primes?.[0]) === qStr) ||
+            (f.layout === "magic_square_3x3" && f.primes?.some((p) => String(p) === qStr))
+          )
         );
         if (originFeat) {
           this.selectFeaturedConstellation(originFeat);

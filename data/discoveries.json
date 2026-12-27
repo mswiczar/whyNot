@@ -719,6 +719,78 @@
   },
   "featured": [
     {
+      "id": "tesseract_k1_pure_570",
+      "title": "Teseracto 4D Simétrico Puro en k=1 (457 → 683 · Cero ת Extra)",
+      "category": "Nuevo Hallazgo · Simetría 4D",
+      "subtitle": "Con una sola ת (400) + 3 letras (<400), los pasos (22, 30, 84, 90) arman 16 primos reflejados en 570",
+      "layout": "hypercube_4d",
+      "primes": [
+        457,
+        479,
+        487,
+        509,
+        541,
+        563,
+        571,
+        593,
+        547,
+        569,
+        577,
+        599,
+        631,
+        653,
+        661,
+        683
+      ],
+      "missing": [],
+      "insight": "Al liberar las 3 letras finales de los cuartetos rígidos {1,3,7,9} aparecen 142.502 hipercubos 4D admisibles sin ת extra. El primero surge en k = 1: 16 primos entre 457 y 683 con centro común 570 y los gemelos 569/571 en su núcleo."
+    },
+    {
+      "id": "box32_k1_3letters",
+      "title": "Caja 8×2×2 de 32 Primos Simultáneos (k=1 · 449 → 881)",
+      "category": "Nuevo Récord · 32 Primos en k=1",
+      "subtitle": "8 rectángulos primos paralelos de pasos (+18, +42) hechos con una ת inicial + 3 letras hebreas",
+      "layout": "box_m22",
+      "d1": 18,
+      "d2": 42,
+      "primes": [
+        449,
+        491,
+        467,
+        509,
+        461,
+        503,
+        479,
+        521,
+        599,
+        641,
+        617,
+        659,
+        601,
+        643,
+        619,
+        661,
+        691,
+        733,
+        709,
+        751,
+        701,
+        743,
+        719,
+        761,
+        769,
+        811,
+        787,
+        829,
+        821,
+        863,
+        839,
+        881
+      ],
+      "missing": [],
+      "insight": "Con una sola ת inicial y pasos (+18, +42), los 8 inicios {49, 61, 199, 201, 291, 301, 369, 421} producen 32 primos distintos simultáneos en una caja cartesiana 8×2×2."
+    },
+    {
       "id": "sixteen_primes_3letters",
       "title": "16 Primos Simultáneos (3.215.009.637.779 × ת + 3 letras)",
       "category": "Récord · 3 Letras Finales",
@@ -2034,6 +2106,186 @@
         20023042007,
         20023042009
       ]
+    },
+    "newBreakthroughs": {
+      "k1PureTesseract": {
+        "k": 1,
+        "origin": 457,
+        "maxVertex": 683,
+        "center": 570,
+        "steps": [
+          22,
+          30,
+          84,
+          90
+        ],
+        "admissibleAll": 526099,
+        "admissibleNoExtraTav": 142502,
+        "vertices": [
+          457,
+          479,
+          487,
+          509,
+          541,
+          563,
+          571,
+          593,
+          547,
+          569,
+          577,
+          599,
+          631,
+          653,
+          661,
+          683
+        ]
+      },
+      "k1Box32": {
+        "k": 1,
+        "d1": 18,
+        "d2": 42,
+        "starts": [
+          49,
+          61,
+          199,
+          201,
+          291,
+          301,
+          369,
+          421
+        ],
+        "primes": [
+          449,
+          491,
+          467,
+          509,
+          461,
+          503,
+          479,
+          521,
+          599,
+          641,
+          617,
+          659,
+          601,
+          643,
+          619,
+          661,
+          691,
+          733,
+          709,
+          751,
+          701,
+          743,
+          719,
+          761,
+          769,
+          811,
+          787,
+          829,
+          821,
+          863,
+          839,
+          881
+        ]
+      },
+      "dimensionCeilings3L": [
+        {
+          "dim": "4D (16 primos)",
+          "geom": "5.221.348+",
+          "admAll": 526099,
+          "admNoTav": 142502,
+          "status": "Hallado ya en k = 1 (457..683, centro 570, 0 ת extra)"
+        },
+        {
+          "dim": "5D (32 primos)",
+          "geom": "1.048.540",
+          "admAll": 1002,
+          "admNoTav": 83,
+          "status": "Abierto (exige 1 paso no múltiplo de 3; 0 casos hasta k = 2×10⁷)"
+        },
+        {
+          "dim": "6D (64 primos)",
+          "geom": "8.019.308",
+          "admAll": 0,
+          "admNoTav": 0,
+          "status": "Demostrado imposible por divisibilidad modular"
+        }
+      ],
+      "fourLetters": [
+        {
+          "quartets": 5,
+          "primes": 20,
+          "admissible": 13130
+        },
+        {
+          "quartets": 6,
+          "primes": 24,
+          "admissible": 7469
+        },
+        {
+          "quartets": 7,
+          "primes": 28,
+          "admissible": 1899
+        },
+        {
+          "quartets": 8,
+          "primes": 32,
+          "admissible": 189
+        },
+        {
+          "quartets": 9,
+          "primes": 36,
+          "admissible": 5
+        },
+        {
+          "quartets": 10,
+          "primes": 40,
+          "admissible": 0
+        }
+      ],
+      "fiveDOptimality": {
+        "max9Digits": "22 / 32 primos (exactamente 14 cubos < 10⁹; solo 3 con movimientos fijos estrictos)",
+        "minStrict9Digits": 21584533,
+        "strict9List": [
+          {
+            "origin": 21584533,
+            "steps": [
+              399600,
+              1999998,
+              59940000,
+              99900000,
+              399600000
+            ],
+            "bag": "אגגילקקשת"
+          },
+          {
+            "origin": 23508769,
+            "steps": [
+              399600,
+              5999994,
+              40019940,
+              299999700,
+              399600000
+            ],
+            "bag": "גחטכנקרשת"
+          },
+          {
+            "origin": 40549963,
+            "steps": [
+              399600,
+              2991006,
+              19999980,
+              99999900,
+              399999600
+            ],
+            "bag": "גומסצקשת"
+          }
+        ],
+        "max10Digits": "24 / 32 primos (máximo global exacto < 10¹⁰: 77.738.951 bolsa fija; 423.251.599 movimiento fijo)",
+        "sharpenedFixedDigits": 129,
+        "sharpenedAll22Digits": 294
+      }
     }
   }
 }

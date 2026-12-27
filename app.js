@@ -1,8 +1,8 @@
 // app.js — Coordinador del Observatorio whyNot (1 a 9 Cifras · 50.847.534 primos · Cero Mentiras)
 
-import { ALEFBET_KEYS, PrimeCosmosDB, misparKatan, parseUserQuery, terminalFamily, digitCount } from "./gematria.js?v=2.1.0";
-import { HarmonicEngine } from "./audio.js?v=2.1.0";
-import { Planetarium4D } from "./planetarium.js?v=2.1.0";
+import { ALEFBET_KEYS, PrimeCosmosDB, misparKatan, parseUserQuery, terminalFamily, digitCount } from "./gematria.js?v=2.2.0";
+import { HarmonicEngine } from "./audio.js?v=2.2.0";
+import { Planetarium4D } from "./planetarium.js?v=2.2.0";
 
 const DIGIT_CUMULATIVE = {
   3: 168,
@@ -44,7 +44,7 @@ class WhyNotApp {
     this.db.init();
     const elapsed = (performance.now() - t0).toFixed(0);
 
-    const resp = await fetch("./data/discoveries.json?v=2.1.0");
+    const resp = await fetch("./data/discoveries.json?v=2.2.0");
     this.discoveries = await resp.json();
 
     for (const entries of Object.values(this.discoveries.lexicon)) {
@@ -89,7 +89,7 @@ class WhyNotApp {
 
   ensureWorker() {
     if (this.worker9d) return this.worker9d;
-    this.worker9d = new Worker("./primes9dWorker.js?v=2.1.0", { type: "module" });
+    this.worker9d = new Worker("./primes9dWorker.js?v=2.2.0", { type: "module" });
     this.worker9d.onmessage = (ev) => {
       const msg = ev.data;
       const status = document.getElementById("statusCounter");
@@ -728,6 +728,95 @@ class WhyNotApp {
       this.selectFeaturedConstellation(feat);
     };
 
+    // Panel 0: Nuevos Hallazgos (Teseracto 4D puro en k=1, Caja 32 primos en k=1, Techos 5D/6D, 4 Letras y Optimalidad 5D)
+    const nb = res.newBreakthroughs;
+    const pNewBody = document.getElementById("researchPanelNewBody");
+    if (nb && pNewBody) {
+      const kt = nb.k1PureTesseract;
+      const dimRows = nb.dimensionCeilings3L.map((d) => `
+        <tr>
+          <td><strong>${d.dim}</strong></td>
+          <td>${d.geom}</td>
+          <td>${d.admAll.toLocaleString("es-ES")}</td>
+          <td>${d.admNoTav.toLocaleString("es-ES")}</td>
+          <td>${d.status}</td>
+        </tr>
+      `).join("");
+
+      const flRows = nb.fourLetters.map((f) => `
+        <tr>
+          <td><strong>${f.primes} primos</strong> (${f.quartets} cuartetos)</td>
+          <td>${f.admissible.toLocaleString("es-ES")}</td>
+        </tr>
+      `).join("");
+
+      const k1Chips = kt.vertices.slice().sort((a, b) => a - b).map((p) =>
+        `<button type="button" class="prime-cell-btn" data-jump-prime="${p}">${p} (${p - 570 > 0 ? "+" : ""}${p - 570})</button>`
+      ).join(" ");
+
+      pNewBody.innerHTML = `
+        <div class="research-lead">
+          <p>
+            Al estudiar las <strong>215 sumas de 3 letras finales</strong> sin atarlas a cuartetos rígidos <code>{1,3,7,9}</code>, aparecen
+            <strong>142.502 hipercubos aditivos 4D admisibles sin ninguna <bdi dir="rtl">ת</bdi> extra</strong>. ¡El primero nace en <strong>k = 1</strong>
+            (<code>457 + 22e₁ + 30e₂ + 84e₃ + 90e₄</code>): <strong>16 primos entre 457 y 683</strong> perfectamente simétricos alrededor de <code>570</code>!
+            Además, en el mismo <code>k = 1</code>, 8 rectángulos paralelos de pasos <code>(+18, +42)</code> forman una <strong>caja 8×2×2 de 32 primos simultáneos</strong>.
+          </p>
+          <div class="research-actions-row">
+            <button type="button" class="btn-accent" data-proj-feat="tesseract_k1_pure_570">✦ Ver Teseracto k=1 (Centro 570) en 3D</button>
+            <button type="button" class="btn-ghost" data-proj-feat="box32_k1_3letters">✦ Ver Caja 32 Primos (k=1) en 3D</button>
+          </div>
+        </div>
+
+        <div class="tav3-banner">
+          <strong>Los 16 primos del Teseracto k = 1 (<bdi dir="rtl">ת</bdi> + 3 letras &lt; 400, reflejados en 570):</strong><br>
+          <div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.35rem">${k1Chips}</div>
+        </div>
+
+        <div tabindex="0" role="region" aria-label="Techo global de dimensión para hipercubos aditivos en tres letras" class="table-wrap">
+          <table class="tower-table">
+            <thead>
+              <tr>
+                <th>Dimensión</th>
+                <th>Cubos geométricos</th>
+                <th>Admisibles (con <bdi dir="rtl">ת</bdi>)</th>
+                <th>Admisibles (sin <bdi dir="rtl">ת</bdi>)</th>
+                <th>Resultado demostrado</th>
+              </tr>
+            </thead>
+            <tbody>${dimRows}</tbody>
+          </table>
+        </div>
+
+        <div class="modal-insights">
+          <div class="insight-card">
+            <h3>Cuatro Letras Finales (k·ת + 4L)</h3>
+            <p>12.650 combinaciones → 93 bases de cuartetos. El primo <code>13</code> clava el techo máximo en <strong>9 cuartetos = 36 primos</strong> (5 familias admisibles; 13.130 para 20 primos; 0 para 40).</p>
+          </div>
+          <div class="insight-card">
+            <h3>Optimalidad Global 5D (&lt; 10⁹ y &lt; 10¹⁰)</h3>
+            <p>Demostramos por censo exhaustivo que con letras fijas en bloques el máximo global es <strong>22/32 primos en 9 cifras</strong> (solo 3 estrictos, nuevo mínimo <code>21.584.533</code>) y <strong>24/32 en 10 cifras</strong>.</p>
+          </div>
+          <div class="insight-card">
+            <h3>Cotas 32/32 Bajadas a 129 y 294 Cifras</h3>
+            <p>Estratificando Cauchy–Schwarz módulo <code>111 = 3 × 37</code> bajamos con fracciones exactas la existencia garantizada de 32/32 primos de <code>135 → 129</code> cifras (letras fijas) y de <code>300 → 294</code> cifras (22 letras).</p>
+          </div>
+        </div>
+
+        <div tabindex="0" role="region" aria-label="Familias admisibles con cuatro letras después de tav" class="table-wrap">
+          <table class="tower-table">
+            <thead>
+              <tr>
+                <th>Cuartetos con 4 letras finales</th>
+                <th>Familias matemáticamente admisibles</th>
+              </tr>
+            </thead>
+            <tbody>${flRows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
     // Panel 1: 16 Primos (k·ת + 3 Letras)
     const p16 = res.sixteenPrimes;
     const rows16Html = p16.rows.map((r) => `
@@ -950,7 +1039,8 @@ class WhyNotApp {
       </div>
     `;
 
-    for (const container of [p16Body, p4DBody, p8032Body]) {
+    for (const container of [pNewBody, p16Body, p4DBody, p8032Body]) {
+      if (!container) continue;
       container.querySelectorAll("[data-jump-prime]").forEach((btn) => {
         btn.addEventListener("click", () => jumpToPrimeFromModal(Number(btn.dataset.jumpPrime)));
       });
@@ -1093,10 +1183,10 @@ class WhyNotApp {
         });
       } else if (st.hasResearchShortcuts) {
         extra.innerHTML = `
-          <button type="button" class="btn-go" data-g-feat="sixteen_primes_3letters" style="padding:0.46rem 0.72rem">16 Primos (3 Letras)</button>
-          <button type="button" class="btn-ghost" data-g-feat="twelve_primes_2letters_c1">12 Primos (2 Letras)</button>
-          <button type="button" class="btn-ghost" data-g-feat="hypercube_4d_823251199">Teseracto 4D (10 Letras)</button>
-          <button type="button" class="btn-accent-outline" id="btnGuidedOpenResearch">🔬 Ver Tablas y 84 Primos</button>
+          <button type="button" class="btn-go" data-g-feat="tesseract_k1_pure_570" style="padding:0.46rem 0.72rem">Teseracto Puro k=1</button>
+          <button type="button" class="btn-ghost" data-g-feat="box32_k1_3letters">32 Primos (k=1)</button>
+          <button type="button" class="btn-ghost" data-g-feat="sixteen_primes_3letters">16 Primos (4 Cuartetos)</button>
+          <button type="button" class="btn-accent-outline" id="btnGuidedOpenResearch">🔬 Ver Todos los Hallazgos</button>
         `;
         extra.querySelectorAll("[data-g-feat]").forEach((b) => {
           b.addEventListener("click", () => {

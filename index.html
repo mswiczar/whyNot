@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>whyNot · Observatorio 4D de Primos, Guematría y Permutaciones</title>
-  <link rel="stylesheet" href="./styles.css?v=2.1.0">
+  <link rel="stylesheet" href="./styles.css?v=2.2.0">
   <script type="importmap">
     {
       "imports": {
@@ -262,14 +262,18 @@
       </div>
 
       <div class="research-tablist" role="tablist" aria-label="Investigaciones verificadas de whyNot">
-        <button type="button" role="tab" id="tab-16p" aria-selected="true" tabindex="0">16 Primos (k·ת + 3 Letras)</button>
+        <button type="button" role="tab" id="tab-new" aria-selected="true" tabindex="0">Nuevos Hallazgos (k=1 · 32p · 5D)</button>
+        <button type="button" role="tab" id="tab-16p" aria-selected="false" tabindex="-1">16 Primos (k·ת + 3 Letras)</button>
         <button type="button" role="tab" id="tab-12p" aria-selected="false" tabindex="-1">12 Primos (k·ת + 2 Letras · 84)</button>
         <button type="button" role="tab" id="tab-4d" aria-selected="false" tabindex="-1">Teseracto 4D (10 Letras Fijas)</button>
         <button type="button" role="tab" id="tab-8032" aria-selected="false" tabindex="-1">Cuartetos 8.032 &amp; Qué Funciona</button>
       </div>
 
       <div class="research-panels">
-        <div role="tabpanel" id="panel-16p" aria-labelledby="tab-16p" tabindex="0">
+        <div role="tabpanel" id="panel-new" aria-labelledby="tab-new" tabindex="0">
+          <div class="tabpanel-body" id="researchPanelNewBody"></div>
+        </div>
+        <div role="tabpanel" id="panel-16p" aria-labelledby="tab-16p" hidden="until-found">
           <div class="tabpanel-body" id="researchPanel16Body"></div>
         </div>
         <div role="tabpanel" id="panel-12p" aria-labelledby="tab-12p" hidden="until-found">
@@ -285,6 +289,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="./app.js?v=2.1.0"></script>
+  <script type="module" src="./app.js?v=2.2.0"></script>
 </body>
 </html>

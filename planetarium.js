@@ -2,7 +2,7 @@
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { digitCount, misparKatan, terminalFamily, toGematria } from "./gematria.js?v=2.1.0";
+import { digitCount, misparKatan, terminalFamily, toGematria } from "./gematria.js?v=2.2.0";
 
 const FAMILY_COLORS = {
   "א": new THREE.Color("#fbbf24"), // Oro (…1)
@@ -354,7 +354,7 @@ export class Planetarium4D {
 
     const items = [];
     const layout = spec.layout || "auto";
-    const maxSlice = layout === "mirror_pairs" ? 46 : 24;
+    const maxSlice = layout === "mirror_pairs" ? 46 : layout === "box_m22" ? 32 : 24;
     const baseDigitKey = spec.primes?.length ? String(spec.primes[0]).split("").sort().join("") : "";
 
     for (const p of (spec.primes || []).slice(0, maxSlice)) {
@@ -362,7 +362,7 @@ export class Planetarium4D {
       items.push({
         number: p,
         isPrime: true,
-        isBridge: layout === "quartet_grid" ? false : dk !== baseDigitKey,
+        isBridge: (layout === "quartet_grid" || layout === "box_m22") ? false : dk !== baseDigitKey,
         gematria: toGematria(p, false),
         gematriaSofit: toGematria(p, true),
         terminal: terminalFamily(p)
@@ -391,11 +391,11 @@ export class Planetarium4D {
 
     const n = items.length;
     this.compactLabels = n > 18;
-    const scale = layout === "hypercube_4d" ? 9.2 : layout === "quartet_grid" ? 8.8 : layout === "mirror_pairs" ? 11.0 : (n <= 4 ? 5.2 : n === 8 ? 5.8 : 7.8);
+    const scale = layout === "hypercube_4d" ? 9.2 : layout === "quartet_grid" ? 8.8 : layout === "box_m22" ? 10.2 : layout === "mirror_pairs" ? 11.0 : (n <= 4 ? 5.2 : n === 8 ? 5.8 : 7.8);
     const localPositions = [];
 
     if (layout === "hypercube_4d" && n === 16) {
-      // Proyección exacta de Schlegel del teseracto 2×2×2×2: cubo interior (D=0, 9 cifras) y cubo exterior (D=1, +999.999.000, 10 cifras)
+      // Proyección exacta de Schlegel del teseracto 2×2×2×2 (preservando el orden binario exacto de los 4 pasos!)
       for (let idx = 0; idx < 16; idx++) {
         const bx = (idx & 1) ? 1 : -1;
         const by = (idx & 2) ? 1 : -1;
@@ -406,6 +406,22 @@ export class Planetarium4D {
           by * scale * dOuter * 0.72,
           bz * scale * dOuter * 0.72
         ));
+      }
+    } else if (layout === "box_m22" && n >= 8 && n % 4 === 0) {
+      // Caja cartesiana m × 2 × 2 (ej: 8 rectángulos paralelos 2×2 = 32 primos en k=1): X = e1*d1, Z = e2*d2, Y = posición real del inicio s
+      const rows = n / 4;
+      const rowStarts = [];
+      for (let r = 0; r < rows; r++) rowStarts.push(items[r * 4].number);
+      const minS = Math.min(...rowStarts);
+      const maxS = Math.max(...rowStarts);
+      const spanS = Math.max(1, maxS - minS);
+      for (let idx = 0; idx < n; idx++) {
+        const r = Math.floor(idx / 4);
+        const sub = idx % 4;
+        const ex = (sub & 1) ? 1 : -1;
+        const ez = (sub & 2) ? 1 : -1;
+        const yPos = (((rowStarts[r] - minS) / spanS) - 0.5) * (scale * 1.3);
+        localPositions.push(new THREE.Vector3(ex * scale * 0.42, yPos, ez * scale * 0.56));
       }
     } else if (layout === "quartet_grid" && n >= 8) {
       // Grilla aritmética real m×4: X = desplazamiento exacto (-4, -2, +2, +4) respecto al centro 400k+b+5; Y/Z = posición proporcional exacta de cada base b
@@ -501,13 +517,26 @@ export class Planetarium4D {
     const brokenPoints = [];
 
     if (layout === "hypercube_4d" && n === 16) {
-      // Las 32 aristas exactas del teseracto 4D (24 aristas de cubos 3D en oro + 8 puentes del 4º eje א en magenta)
+      // Las 32 aristas exactas del teseracto 4D (24 aristas de cubos 3D en oro + 8 puentes del 4º eje en magenta)
       for (let i = 0; i < 16; i++) {
         for (let bit = 0; bit < 4; bit++) {
           const j = i ^ (1 << bit);
           if (i < j) {
             const targetArr = bit === 3 ? bridgePoints : stdPoints;
             targetArr.push(this.rigNodes[i].pos, this.rigNodes[j].pos);
+          }
+        }
+      }
+    } else if (layout === "box_m22" && n >= 8 && n % 4 === 0) {
+      const rows = n / 4;
+      const sqEdges = [[0, 1], [0, 2], [1, 3], [2, 3]];
+      for (let r = 0; r < rows; r++) {
+        for (const [a, b] of sqEdges) {
+          stdPoints.push(this.rigNodes[r * 4 + a].pos, this.rigNodes[r * 4 + b].pos);
+        }
+        if (r + 1 < rows) {
+          for (let c = 0; c < 4; c++) {
+            bridgePoints.push(this.rigNodes[r * 4 + c].pos, this.rigNodes[(r + 1) * 4 + c].pos);
           }
         }
       }

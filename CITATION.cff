@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software or dataset, please cite the Zenodo preprint below."
+title: "Prime Hilbert cubes with fixed Hebrew letter movements"
+type: software
+authors:
+  - family-names: "Swiczar"
+    given-names: "Moises"
+    affiliation: "Independent Researcher"
+doi: "10.5281/zenodo.25675080"
+url: "https://whynot.moshito.work/hipercubo/en/"
+repository-code: "https://github.com/mswiczar/whyNot"
+preferred-citation:
+  type: article
+  title: "Prime Hilbert cubes with fixed Hebrew letter movements"
+  authors:
+    - family-names: "Swiczar"
+      given-names: "Moises"
+      affiliation: "Independent Researcher"
+  doi: "10.5281/zenodo.25675080"
+  url: "https://doi.org/10.5281/zenodo.25675080"
+  year: 2026

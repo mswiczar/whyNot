@@ -1,10 +1,13 @@
 # whyNot · Observatorio 4D de Primos, Guematría y Permutaciones
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25675080.svg)](https://doi.org/10.5281/zenodo.25675080)
+
 > *«¿Y si estamos viendo los números enteros en una recta numérica como aplanados, y en realidad viven agrupados en más dimensiones y en el tiempo?»*
 
 **whyNot** desaplaná los **50.847.534 números primos** menores que `1.000.000.000` (**1 a 9 cifras**: las 3 vueltas completas `CDU״CDU׳CDU`), los escribe en **Guematría** y usa **coordenadas 100% reales sin un solo número aleatorio** (cero esferas inventadas, cero `jitter`).
 
 - **En vivo (Observatorio 3D/4D):** https://whynot.moshito.work
+- **Preprint oficial (Zenodo / CERN):** **Moises Swiczar**, *«Prime Hilbert cubes with fixed Hebrew letter movements»* — [DOI: 10.5281/zenodo.25675080](https://doi.org/10.5281/zenodo.25675080)
 - **Publicación · Hipercubo de 16 primos con las mismas diez letras:** [Español](https://whynot.moshito.work/hipercubo/) · [English](https://whynot.moshito.work/hipercubo/en/)
 - **Publicación · Hipercubos de primos de dimensión arbitraria:** [Español](https://whynot.moshito.work/dimension-arbitraria/) · [English](https://whynot.moshito.work/dimension-arbitraria/en/)
 

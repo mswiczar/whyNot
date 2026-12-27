@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>whyNot · Observatorio 4D de Primos, Guematría y Permutaciones</title>
-  <link rel="stylesheet" href="./styles.css?v=2.2.0">
+  <link rel="stylesheet" href="./styles.css?v=2.3.0">
   <script type="importmap">
     {
       "imports": {
@@ -265,6 +265,7 @@
         <button type="button" role="tab" id="tab-new" aria-selected="true" tabindex="0">Nuevos Hallazgos (k=1 · 32p · 5D)</button>
         <button type="button" role="tab" id="tab-16p" aria-selected="false" tabindex="-1">16 Primos (k·ת + 3 Letras)</button>
         <button type="button" role="tab" id="tab-12p" aria-selected="false" tabindex="-1">12 Primos (k·ת + 2 Letras · 84)</button>
+        <button type="button" role="tab" id="tab-alef" aria-selected="false" tabindex="-1">Álef, Bet &amp; Primalidad (12 Casos)</button>
         <button type="button" role="tab" id="tab-4d" aria-selected="false" tabindex="-1">Teseracto 4D (10 Letras Fijas)</button>
         <button type="button" role="tab" id="tab-8032" aria-selected="false" tabindex="-1">Cuartetos 8.032 &amp; Qué Funciona</button>
       </div>
@@ -279,6 +280,9 @@
         <div role="tabpanel" id="panel-12p" aria-labelledby="tab-12p" hidden="until-found">
           <div class="tabpanel-body" id="researchPanel12Body"></div>
         </div>
+        <div role="tabpanel" id="panel-alef" aria-labelledby="tab-alef" hidden="until-found">
+          <div class="tabpanel-body" id="researchPanelAlefBody"></div>
+        </div>
         <div role="tabpanel" id="panel-4d" aria-labelledby="tab-4d" hidden="until-found">
           <div class="tabpanel-body" id="researchPanel4DBody"></div>
         </div>
@@ -289,6 +293,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="./app.js?v=2.2.0"></script>
+  <script type="module" src="./app.js?v=2.3.0"></script>
 </body>
 </html>

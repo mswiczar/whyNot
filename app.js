@@ -1,8 +1,8 @@
 // app.js — Coordinador del Observatorio whyNot (1 a 9 Cifras · 50.847.534 primos · Cero Mentiras)
 
-import { ALEFBET_KEYS, PrimeCosmosDB, misparKatan, parseUserQuery, terminalFamily, digitCount } from "./gematria.js?v=2.2.0";
-import { HarmonicEngine } from "./audio.js?v=2.2.0";
-import { Planetarium4D } from "./planetarium.js?v=2.2.0";
+import { ALEFBET_KEYS, PrimeCosmosDB, misparKatan, parseUserQuery, terminalFamily, digitCount } from "./gematria.js?v=2.3.0";
+import { HarmonicEngine } from "./audio.js?v=2.3.0";
+import { Planetarium4D } from "./planetarium.js?v=2.3.0";
 
 const DIGIT_CUMULATIVE = {
   3: 168,
@@ -44,7 +44,7 @@ class WhyNotApp {
     this.db.init();
     const elapsed = (performance.now() - t0).toFixed(0);
 
-    const resp = await fetch("./data/discoveries.json?v=2.2.0");
+    const resp = await fetch("./data/discoveries.json?v=2.3.0");
     this.discoveries = await resp.json();
 
     for (const entries of Object.values(this.discoveries.lexicon)) {
@@ -89,7 +89,7 @@ class WhyNotApp {
 
   ensureWorker() {
     if (this.worker9d) return this.worker9d;
-    this.worker9d = new Worker("./primes9dWorker.js?v=2.2.0", { type: "module" });
+    this.worker9d = new Worker("./primes9dWorker.js?v=2.3.0", { type: "module" });
     this.worker9d.onmessage = (ev) => {
       const msg = ev.data;
       const status = document.getElementById("statusCounter");
@@ -973,6 +973,68 @@ class WhyNotApp {
     };
     render12Case(activeCaseIdx);
 
+    // Panel Álef, Bet y Simetrías de Primalidad (929 vs 1.729 y los 12 compuestos hasta 100M)
+    const ab = res.alefBetSymmetry;
+    const pAlefBody = document.getElementById("researchPanelAlefBody");
+    if (ab && pAlefBody) {
+      const abRows = ab.twelveAlefComposites.map((c) => `
+        <tr>
+          <td>${c.segment}</td>
+          <td><button type="button" class="prime-cell-btn" data-jump-prime="${c.n}">${c.n.toLocaleString("es-ES")}</button></td>
+          <td><code>${c.factors}</code></td>
+          <td>${c.forms} (${c.formsWithAlef} con <bdi dir="rtl">א</bdi>)</td>
+          <td><code>${c.bases}</code></td>
+          <td>${c.passesFermat2 ? "1 (pasa Fermat base 2)" : c.fermat2Rem.toLocaleString("es-ES")}</td>
+        </tr>
+      `).join("");
+
+      pAlefBody.innerHTML = `
+        <div class="research-lead">
+          <p>
+            Síntesis de <code>simetria-tres-letras</code> y <code>alef-y-bet</code>: el primo <strong>929</strong> y el número de Carmichael
+            <strong>1.729 = 7 × 13 × 19</strong> comparten exactamente las mismas cinco ternas posibles (como <bdi dir="rtl">ט כ ק</bdi> = 9 + 20 + 100), pero elevar al cuadrado la base 20 certifica <code>1.065² ≡ 1 (mod 1.729)</code> sin buscar divisores.
+            Entre 403 y 100.000.000 solo <strong>12 compuestos</strong> superan la prueba fuerte de Miller–Rabin en todas las letras de sus ternas: <strong>12 de 12 llevan <bdi dir="rtl">א</bdi> = 1 en todas sus escrituras</strong> (incluido <code>25.326.001</code> con 3 ternas distintas).
+          </p>
+          <div class="research-actions-row">
+            <button type="button" class="prime-cell-btn" data-jump-prime="929">Inspeccionar 929 (Primo)</button>
+            <button type="button" class="prime-cell-btn" data-jump-prime="1729">Inspeccionar 1.729 (7×13×19)</button>
+            <button type="button" class="prime-cell-btn" data-jump-prime="25326001">Inspeccionar 25.326.001</button>
+          </div>
+        </div>
+
+        <div class="modal-insights">
+          <div class="insight-card">
+            <h3>Por qué aparece <bdi dir="rtl">א</bdi> (1) en los 12 casos</h3>
+            <p>Como <code>1ᵐ = 1</code> siempre, <bdi dir="rtl">א</bdi> no aporta una base informativa de potencia: deja menos bases mayores que 1 para detectar pseudoprimos fuertes, sin implicar que llevar <bdi dir="rtl">א</bdi> haga compuesto al número.</p>
+          </div>
+          <div class="insight-card">
+            <h3>El papel de <bdi dir="rtl">ב</bdi> (2) y Sorenson–Webster</h3>
+            <p>Agregar <code>2ⁿ⁻¹ mod n</code> (<bdi dir="rtl">ב</bdi> = 2) descarta de inmediato 8 de los 12 casos (incluidos los 5 primeros hasta 10⁶). Para certeza total bajo <code>2⁶⁴</code> bastan las 12 bases primas fijas de 2 a 37.</p>
+          </div>
+          <div class="insight-card">
+            <h3>Identidad polinómica exacta</h3>
+            <p>Para <code>gcd(n, abc) = 1</code>, la identidad coeficiente a coeficiente <code>(aX + bY + cZ)ⁿ ≡ aXⁿ + bYⁿ + cZⁿ (mod n)</code> caracteriza exactamente a los primos de cualquier tamaño.</p>
+          </div>
+        </div>
+
+        <div tabindex="0" role="region" aria-label="Los 12 compuestos hasta 100 millones que pasan la prueba fuerte en todas sus letras" class="table-wrap">
+          <table class="tower-table">
+            <thead>
+              <tr>
+                <th>Tramo</th>
+                <th>Compuesto n</th>
+                <th>Factorización exacta</th>
+                <th>Ternas</th>
+                <th>Bases &gt; 1</th>
+                <th>Resto <code>2ⁿ⁻¹ mod n</code></th>
+              </tr>
+            </thead>
+            <tbody>${abRows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
     // Panel 3: Teseracto 4D (823.251.199 -> 1.999.020.253) y 5D (32 primos)
     const hc = res.hypercube4D;
     const hcPairsHtml = [];
@@ -1039,7 +1101,7 @@ class WhyNotApp {
       </div>
     `;
 
-    for (const container of [pNewBody, p16Body, p4DBody, p8032Body]) {
+    for (const container of [pNewBody, p16Body, pAlefBody, p4DBody, p8032Body]) {
       if (!container) continue;
       container.querySelectorAll("[data-jump-prime]").forEach((btn) => {
         btn.addEventListener("click", () => jumpToPrimeFromModal(Number(btn.dataset.jumpPrime)));

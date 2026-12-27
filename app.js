@@ -1,8 +1,8 @@
 // app.js — Coordinador del Observatorio whyNot (1 a 9 Cifras · 50.847.534 primos · Cero Mentiras)
 
-import { ALEFBET_KEYS, PrimeCosmosDB, misparKatan, parseUserQuery, terminalFamily, digitCount } from "./gematria.js?v=2.3.0";
-import { HarmonicEngine } from "./audio.js?v=2.3.0";
-import { Planetarium4D } from "./planetarium.js?v=2.3.0";
+import { ALEFBET_KEYS, PrimeCosmosDB, misparKatan, parseUserQuery, terminalFamily, digitCount } from "./gematria.js?v=2.4.0";
+import { HarmonicEngine } from "./audio.js?v=2.4.0";
+import { Planetarium4D } from "./planetarium.js?v=2.4.0";
 
 const DIGIT_CUMULATIVE = {
   3: 168,
@@ -44,7 +44,7 @@ class WhyNotApp {
     this.db.init();
     const elapsed = (performance.now() - t0).toFixed(0);
 
-    const resp = await fetch("./data/discoveries.json?v=2.3.0");
+    const resp = await fetch("./data/discoveries.json?v=2.4.0");
     this.discoveries = await resp.json();
 
     for (const entries of Object.values(this.discoveries.lexicon)) {
@@ -76,6 +76,30 @@ class WhyNotApp {
       "Cero posiciones inventadas: cada coordenada (X, Y, Z) sale de una fórmula exacta del propio número primo."
     );
 
+    const urlParams = new URLSearchParams(window.location.search);
+    const featParam = urlParams.get("feat");
+    const qParam = urlParams.get("q");
+    if (featParam) {
+      const feat = this.discoveries.featured.find((f) => f.id === featParam);
+      if (feat) {
+        if (this.guidedActive) document.getElementById("btnExitGuide")?.click();
+        this.selectFeaturedConstellation(feat);
+      }
+    } else if (qParam) {
+      const parsed = parseUserQuery(qParam);
+      if (parsed && parsed.number > 0) {
+        if (this.guidedActive) document.getElementById("btnExitGuide")?.click();
+        this.setUnflattenUI(1.0);
+        const hcFeat = this.discoveries.featured.find((f) => f.id === "hypercube_4d_823251199");
+        if (hcFeat && Array.isArray(hcFeat.primes) && hcFeat.primes.includes(parsed.number)) {
+          this.planetarium.focusConstellation(hcFeat);
+          this.inspectValue(parsed.number, null, hcFeat.insight, false, hcFeat);
+        } else {
+          this.inspectValue(parsed.number, parsed.hebrewWord || null, null, true);
+        }
+      }
+    }
+
     let last = performance.now();
     const loop = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -89,7 +113,7 @@ class WhyNotApp {
 
   ensureWorker() {
     if (this.worker9d) return this.worker9d;
-    this.worker9d = new Worker("./primes9dWorker.js?v=2.3.0", { type: "module" });
+    this.worker9d = new Worker("./primes9dWorker.js?v=2.4.0", { type: "module" });
     this.worker9d.onmessage = (ev) => {
       const msg = ev.data;
       const status = document.getElementById("statusCounter");
@@ -1055,7 +1079,10 @@ class WhyNotApp {
         <p>
           Al agrupar en bloques posicionales de tres cifras, el origen <strong>823.251.199</strong> genera un <strong>hipercubo aditivo 4D perfecto de 16 primos</strong> usando exactamente las mismas 10 letras hebreas (<strong dir="rtl">${hc.letters}</strong>) en sus 16 vértices. Además, por conteo de Cauchy–Schwarz se demostró la existencia de hipercubos 5D de <strong>32 primos con inventario fijo</strong> en 135 cifras.
         </p>
-        <button type="button" class="btn-accent" data-proj-feat="hypercube_4d_823251199">✦ Ver Teseracto 4D en 3D</button>
+        <div class="research-actions-row">
+          <button type="button" class="btn-accent" data-proj-feat="hypercube_4d_823251199">✦ Ver Teseracto 4D en 3D</button>
+          <a href="./hipercubo/" class="btn-ghost" style="text-decoration:none;display:inline-flex;align-items:center">📄 Publicación completa (/hipercubo/)</a>
+        </div>
       </div>
 
       <div tabindex="0" role="region" aria-label="Los 16 vértices primos del teseracto de diez letras fijas" class="table-wrap">

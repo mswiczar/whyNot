@@ -1,13 +1,24 @@
 const COPY = {
   es: {
+    tour: "La visita del 97",
+    progress: (step, total) => `Paso ${step} de ${total}`,
     voice: "Voz local no disponible. Podés seguir leyendo cada paso.",
     repeat: "Repetir audio",
     stop: "Detener voz",
     close: "Cerrar recorrido",
-    next: "Continuar",
-    line: "Volver a la recta",
-    plane: "Mostrar el plano",
-    cube: "Abrir el cubo de 7 primos",
+    toCube: "Seguir al cubo",
+    toGames: "Seguir a los juegos",
+    compare: "Vista de la gráfica",
+    line: "Recta",
+    plane: "Plano",
+    cube: "Explorar el cubo",
+    primeCount: "7 de 8 vértices son primos",
+    prime: "Primo",
+    composite: "Compuesto",
+    cubeDescription: primes => `Cubo de ocho vértices. Los primos son ${primes}. El vértice compuesto, 713131, es 47 por 15173.`,
+    cubeSummary: "Siete vértices son primos. El único compuesto es 713131, que es 47 por 15173.",
+    options: "Opciones",
+    tryAgain: "Probá otra vez.",
     play: "Elegí un juego",
     ask: "Preguntá al asistente",
     steps: [
@@ -16,22 +27,24 @@ const COPY = {
         text: "Los puntos de la recta están ordenados de menor a mayor. Si mirás el 97, ¿de cuál de estos números está más cerca?",
         choices: ["0", "50", "100"],
         correct: 2,
-        hint: "Compará cuántos pasos hay del 97 a cada opción."
+        hint: "Compará cuántos pasos hay del 97 a cada opción.",
+        solved: "¡Exacto! Al 97 le faltan 3 pasos para llegar al 100."
       },
       {
         title: "Elegí un cruce",
         text: "En el plano, las decenas van de izquierda a derecha y las unidades, de abajo arriba. ¿En qué cruce pondrías el 97?",
         choices: ["7 decenas y 9 unidades", "9 decenas y 7 unidades", "9 decenas y 9 unidades"],
         correct: 1,
-        hint: "Fijate qué cifra indica los grupos de diez y cuál indica lo que sobra."
+        hint: "Fijate qué cifra indica los grupos de diez y cuál indica lo que sobra.",
+        solved: "¡Bien! Nueve decenas y siete unidades."
       },
       {
         title: "Ahí está el 97",
-        text: "Mirá dónde quedó el 97. Nueve decenas son noventa, y con siete unidades llegás a noventa y siete. Cambió la regla para ubicarlo y el número sigue siendo el mismo."
+        text: "El 97 cae en el cruce del 9 horizontal y el 7 vertical. Cambiamos la forma de ubicar el número. Probá las dos vistas."
       },
       {
         title: "De un plano a un cubo",
-        text: "En el observatorio también podés mover letras hebreas entre grupos de cifras. Con tres movimientos que se pueden hacer por separado salen ocho números, uno por esquina de un cubo. Siete son primos."
+        text: "En el observatorio, tres intercambios independientes de letras hebreas dan ocho números. Cada arista del cubo representa un intercambio."
       },
       {
         title: "Elegí qué explorar",
@@ -48,14 +61,25 @@ const COPY = {
     ]
   },
   en: {
+    tour: "The 97 tour",
+    progress: (step, total) => `Step ${step} of ${total}`,
     voice: "A local voice is unavailable. You can still read each step.",
     repeat: "Replay audio",
     stop: "Stop voice",
     close: "Close tour",
-    next: "Continue",
-    line: "Back to the number line",
-    plane: "Show the grid",
-    cube: "Open the cube of 7 primes",
+    toCube: "Continue to the cube",
+    toGames: "Continue to the games",
+    compare: "Plot view",
+    line: "Line",
+    plane: "Grid",
+    cube: "Explore the cube",
+    primeCount: "7 of 8 vertices are prime",
+    prime: "Prime",
+    composite: "Composite",
+    cubeDescription: primes => `Cube with eight vertices. The primes are ${primes}. The composite vertex, 713131, is 47 times 15173.`,
+    cubeSummary: "Seven vertices are prime. The only composite is 713131, which is 47 times 15173.",
+    options: "Options",
+    tryAgain: "Try again.",
     play: "Pick a game",
     ask: "Ask the assistant",
     steps: [
@@ -64,22 +88,24 @@ const COPY = {
         text: "The dots on the number line go from smallest to largest. Which of these numbers is closest to 97?",
         choices: ["0", "50", "100"],
         correct: 2,
-        hint: "Compare how many steps it takes to get from 97 to each choice."
+        hint: "Compare how many steps it takes to get from 97 to each choice.",
+        solved: "Exactly! It takes 3 steps to go from 97 to 100."
       },
       {
         title: "Pick a spot on the grid",
         text: "On the grid, tens go from left to right and ones go from bottom to top. Where would you put 97?",
         choices: ["7 tens and 9 ones", "9 tens and 7 ones", "9 tens and 9 ones"],
         correct: 1,
-        hint: "Look at which digit counts the groups of ten and which counts the ones left over."
+        hint: "Look at which digit counts the groups of ten and which counts the ones left over.",
+        solved: "That’s right! Nine tens and seven ones."
       },
       {
         title: "There’s 97",
-        text: "Look at where 97 landed. Nine tens make ninety, and adding seven ones gives ninety-seven. It’s the same number, placed by a different rule."
+        text: "97 sits where 9 across meets 7 up. We’ve changed how we place the number. Try both views."
       },
       {
         title: "From a grid to a cube",
-        text: "In the observatory, you can also move Hebrew letters between groups of digits. Three moves you can make independently give eight numbers, one at each corner of a cube. Seven of them are prime."
+        text: "In the observatory, three independent swaps of Hebrew letters give eight numbers. Each edge of the cube represents one swap."
       },
       {
         title: "Choose what to explore",
@@ -104,18 +130,53 @@ const RESULTS = [
   ["mostrar_cuartetos", "sixteen_primes_3letters"]
 ];
 
-function currentLanguage() {
-  return /^en(?:-|$)/i.test(document.documentElement.lang) ? "en" : "es";
+// Vertices of broken_cube_47 in discoveries.json, in order around each face.
+const CUBE_VERTICES = [
+  [111733, 58, 60, "left"], [113731, 158, 60, "right"],
+  [133711, 158, 130, "right"], [131713, 58, 130, "left"],
+  [711133, 102, 21, "left"], [713131, 202, 21, "right"],
+  [733111, 202, 91, "right"], [731113, 102, 91, "left"]
+];
+const CUBE_EDGES = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6],
+  [6, 7, true], [7, 4, true], [0, 4], [1, 5], [2, 6], [3, 7, true]];
+const CUBE_WIDTH = 260;
+const CUBE_HEIGHT = 148;
+
+function cubeDiagram(copy) {
+  const primes = CUBE_VERTICES.map(([number]) => number).filter(number => number !== 713131);
+  const position = (x, y) => `--x:${(x / CUBE_WIDTH) * 100}%;--y:${(y / CUBE_HEIGHT) * 100}%`;
+  return `<figure class="wn-story-cube" aria-labelledby="wn-story-cube-caption">
+    <figcaption id="wn-story-cube-caption">${copy.primeCount}</figcaption>
+    <div class="wn-story-cube-diagram" role="img" aria-label="${copy.cubeDescription(primes.join(", "))}">
+      ${CUBE_EDGES.map(([a, b, hidden]) => {
+        const [, x, y] = CUBE_VERTICES[a];
+        const [, endX, endY] = CUBE_VERTICES[b];
+        const length = Math.hypot(endX - x, endY - y) / CUBE_WIDTH * 100;
+        const angle = Math.atan2(endY - y, endX - x);
+        return `<span aria-hidden="true" class="wn-story-cube-edge${hidden ? " is-behind" : ""}" style="${position(x, y)};--length:${length}%;--angle:${angle}rad"></span>`;
+      }).join("")}
+      ${CUBE_VERTICES.map(([number, x, y, side]) => `
+        <span aria-hidden="true" class="wn-story-cube-vertex${number === 713131 ? " is-composite" : ""}" data-label-side="${side}" style="${position(x, y)}">
+          <span class="wn-story-cube-number">${number}</span>
+        </span>`).join("")}
+    </div>
+    <div class="wn-story-cube-legend" aria-hidden="true">
+      <span><i></i>${copy.prime}</span>
+      <span><i class="is-composite"></i>${copy.composite}</span>
+      <span class="wn-story-cube-factor">713131 = 47 × 15173</span>
+    </div>
+  </figure>`;
 }
 
-function plot97(unfolded) {
-  window.dispatchEvent(new CustomEvent("whynot:plot", { detail: { number: 97, unfolded } }));
+function currentLanguage() {
+  return /^en(?:-|$)/i.test(document.documentElement.lang) ? "en" : "es";
 }
 
 export function installStory(root) {
   const opener = root.querySelector("[data-listen-tour]");
   const mount = root.querySelector("#tourMount");
   const figure = root.querySelector(".mh-lab-figure");
+  const lab = figure?.parentElement;
   const ways = root.querySelector(".mh-ways")?.closest("section");
   if (!opener || !mount || !figure || !ways || root.querySelector("#logros")) return;
 
@@ -134,6 +195,15 @@ export function installStory(root) {
   let index = 0;
   let readSteps = false;
   let utterance = null;
+  let isUnfolded = false;
+  let attemptedChoice = null;
+  let tourPlot = null;
+
+  function plot97(unfolded) {
+    isUnfolded = unfolded;
+    tourPlot = new CustomEvent("whynot:plot", { detail: { number: 97, unfolded } });
+    window.dispatchEvent(tourPlot);
+  }
 
   function featureLink(feature) {
     return `./?feat=${feature}&amp;lang=${language}`;
@@ -165,7 +235,16 @@ export function installStory(root) {
     mount.querySelector("[data-story-stop]")?.setAttribute("disabled", "");
   }
 
-  function sayStep() {
+  function stepNarration() {
+    const copy = COPY[language];
+    const step = copy.steps[index];
+    return [copy.progress(index + 1, copy.steps.length) + ".", copy.steps[index - 1]?.solved,
+      step.title + ".", step.text, step.choices && `${copy.options}. ${step.choices.join(". ")}.`,
+      index === 3 && copy.cubeSummary
+    ].filter(Boolean).join(" ");
+  }
+
+  function speak(message) {
     stopSpeech();
     const status = mount.querySelector(".wn-story-voice");
     const stop = mount.querySelector("[data-story-stop]");
@@ -180,8 +259,7 @@ export function installStory(root) {
       stop.disabled = true;
       return;
     }
-    const text = copy.steps[index];
-    const reading = new window.SpeechSynthesisUtterance(`${text.title}. ${text.text}`);
+    const reading = new window.SpeechSynthesisUtterance(message);
     reading.voice = voice;
     reading.lang = voice.lang;
     reading.rate = 0.96;
@@ -192,6 +270,7 @@ export function installStory(root) {
       if (utterance !== reading) return;
       utterance = null;
       status.textContent = copy.voice;
+      stop.disabled = true;
     };
     utterance = reading;
     stop.disabled = false;
@@ -200,61 +279,93 @@ export function installStory(root) {
 
   function stepActions(step, copy) {
     if (step.choices) {
-      return `<div class="wn-story-choices" role="group" aria-labelledby="wn-story-text">
-        ${step.choices.map((choice, i) => `<button type="button" data-story-choice="${i}">${choice}</button>`).join("")}
-      </div>`;
+      return `<div class="wn-story-choices" data-choice-kind="${index === 0 ? "number" : "position"}" role="group" aria-labelledby="wn-story-text">
+        ${step.choices.map((choice, i) => `<button type="button" data-story-choice="${i}"${i === attemptedChoice ? ' data-tried aria-describedby="wn-story-feedback"' : ""}>${choice}</button>`).join("")}
+      </div>
+      <p id="wn-story-feedback" class="wn-story-hint" role="status">${attemptedChoice === null ? "" : retryMessage()}</p>`;
     }
-    if (index === 2) {
-      return `<div class="wn-story-actions">
-        <button type="button" data-story-next>${copy.next}</button>
-        <button type="button" data-story-view="line">${copy.line}</button>
-        <button type="button" data-story-view="plane">${copy.plane}</button>
-      </div>`;
-    }
+    const arrow = `<span aria-hidden="true">→</span>`;
+    if (index === 2) return `<div class="wn-story-actions">
+      <div class="wn-story-views" role="group" aria-label="${copy.compare}">
+        <button type="button" data-story-view="line" aria-pressed="${!isUnfolded}">${copy.line}</button>
+        <button type="button" data-story-view="plane" aria-pressed="${isUnfolded}">${copy.plane}</button>
+      </div>
+      <button type="button" data-story-next class="wn-story-primary">${copy.toCube}${arrow}</button>
+    </div>`;
     if (index === 3) {
       return `<div class="wn-story-actions">
-        <button type="button" data-story-next>${copy.next}</button>
-        <a href="${featureLink("broken_cube_47")}">${copy.cube}</a>
+        <button type="button" data-story-next class="wn-story-primary">${copy.toGames}${arrow}</button>
+        <a href="${featureLink("broken_cube_47")}">${copy.cube}<span aria-hidden="true">↗</span></a>
       </div>`;
     }
     return `<div class="wn-story-actions">
-      <button type="button" data-assistant="juego">${copy.play}</button>
+      <button type="button" data-assistant="juego" class="wn-story-primary">${copy.play}${arrow}</button>
       <button type="button" data-assistant>${copy.ask}</button>
     </div>`;
+  }
+
+  function retryMessage() {
+    const copy = COPY[language];
+    const step = copy.steps[index];
+    return `${step.choices[attemptedChoice]}. ${copy.tryAgain} ${step.hint}`;
   }
 
   function renderStep() {
     const copy = COPY[language];
     const step = copy.steps[index];
+    const previousAnswer = copy.steps[index - 1]?.solved;
+    const usesPlot = index === 0 || index === 2;
+    // Keep the same canvas and UI state when moving the plot between the tour and the page.
+    mount.before(figure);
     mount.innerHTML = `
       <section class="wn-home-story" aria-labelledby="wn-story-title">
-        <h2 id="wn-story-title" tabindex="-1">${step.title}</h2>
-        <p id="wn-story-text">${step.text}</p>
-        ${stepActions(step, copy)}
-        <p class="wn-story-hint" role="status"></p>
-        <div class="wn-story-tools">
-          <button type="button" data-story-repeat>${copy.repeat}</button>
-          <button type="button" data-story-stop${readSteps ? "" : " disabled"}>${copy.stop}</button>
-          <button type="button" data-story-close>${copy.close}</button>
+        <header class="wn-story-header">
+          <div class="wn-story-progress">
+            <div class="wn-story-progress-label"><strong>${copy.tour}</strong><span id="wn-story-step">${copy.progress(index + 1, copy.steps.length)}</span></div>
+            <div class="wn-story-progress-track" aria-hidden="true">${copy.steps.map((_, i) => `<span${i === index ? ' class="is-current"' : i < index ? ' class="is-done"' : ""}></span>`).join("")}</div>
+          </div>
+          <button type="button" data-story-close aria-label="${copy.close}" title="${copy.close}"><span aria-hidden="true">×</span></button>
+        </header>
+        <div class="wn-story-stage">
+          ${previousAnswer ? `<p id="wn-story-success" class="wn-story-correct"><span aria-hidden="true">✓</span>${previousAnswer}</p>` : ""}
+          <h2 id="wn-story-title" tabindex="-1" aria-describedby="wn-story-step${previousAnswer ? " wn-story-success" : ""}">${step.title}</h2>
+          <p id="wn-story-text">${step.text}</p>
+          ${usesPlot ? '<div class="wn-story-plot-slot"></div>' : ""}
+          ${index === 3 ? cubeDiagram(copy) : ""}
+          ${stepActions(step, copy)}
         </div>
-        <p class="wn-story-voice" role="status"></p>
+        <footer class="wn-story-footer">
+          <div class="wn-story-tools">
+            <button type="button" data-story-repeat><span aria-hidden="true">↻</span>${copy.repeat}</button>
+            <button type="button" data-story-stop${readSteps ? "" : " disabled"}><span aria-hidden="true">■</span>${copy.stop}</button>
+          </div>
+          <p class="wn-story-voice" role="status"></p>
+        </footer>
       </section>`;
+    figure.hidden = !usesPlot;
+    if (usesPlot) mount.querySelector(".wn-story-plot-slot").append(figure);
   }
 
   function showStep(nextIndex) {
     stopSpeech();
     index = nextIndex;
+    attemptedChoice = null;
     renderStep();
     mount.querySelector("#wn-story-title").focus({ preventScroll: true });
-    figure.scrollIntoView({ block: "start" });
-    if (readSteps) sayStep();
+    const bounds = mount.getBoundingClientRect();
+    if (bounds.top < 8 || bounds.bottom > window.innerHeight) mount.scrollIntoView({ block: "start" });
+    if (readSteps) speak(stepNarration());
   }
 
-  function closeTour() {
+  function closeTour(restoreFocus = true) {
     pauseNarration();
+    mount.before(figure);
+    figure.hidden = false;
+    delete lab.dataset.storyActive;
+    mount.replaceChildren();
     mount.hidden = true;
     opener.setAttribute("aria-expanded", "false");
-    opener.focus();
+    if (restoreFocus) opener.focus();
   }
 
   opener.addEventListener("click", () => {
@@ -263,6 +374,7 @@ export function installStory(root) {
       return;
     }
     readSteps = true;
+    lab.dataset.storyActive = "";
     mount.hidden = false;
     opener.setAttribute("aria-expanded", "true");
     plot97(false);
@@ -279,16 +391,29 @@ export function installStory(root) {
       mount.querySelector("[data-story-repeat]").focus({ preventScroll: true });
     } else if (button.hasAttribute("data-story-repeat")) {
       readSteps = true;
-      sayStep();
+      speak(attemptedChoice === null ? stepNarration() : `${stepNarration()} ${retryMessage()}`);
     } else if (button.hasAttribute("data-story-next")) {
       showStep(index + 1);
     } else if (button.hasAttribute("data-story-view")) {
       plot97(button.dataset.storyView === "plane");
-      figure.scrollIntoView({ block: "start" });
+      for (const view of mount.querySelectorAll("[data-story-view]")) {
+        view.setAttribute("aria-pressed", String(view === button));
+      }
+      figure.scrollIntoView({ block: "nearest" });
     } else if (button.hasAttribute("data-story-choice")) {
       const step = COPY[language].steps[index];
-      if (Number(button.dataset.storyChoice) !== step.correct) {
-        mount.querySelector(".wn-story-hint").textContent = step.hint;
+      const choice = Number(button.dataset.storyChoice);
+      if (choice !== step.correct) {
+        attemptedChoice = choice;
+        for (const tried of mount.querySelectorAll("[data-story-choice][data-tried]")) {
+          tried.removeAttribute("data-tried");
+          tried.removeAttribute("aria-describedby");
+        }
+        button.setAttribute("data-tried", "");
+        button.setAttribute("aria-describedby", "wn-story-feedback");
+        const feedback = retryMessage();
+        mount.querySelector(".wn-story-hint").textContent = feedback;
+        if (readSteps) speak(feedback);
         return;
       }
       if (index === 1) plot97(true);
@@ -311,5 +436,8 @@ export function installStory(root) {
 
   window.addEventListener("whynot:assistant-open", pauseNarration);
   window.addEventListener("whynot:assistant-speak", pauseNarration);
+  window.addEventListener("whynot:plot", (event) => {
+    if (!mount.hidden && event !== tourPlot) closeTour(false);
+  });
   renderResults();
 }

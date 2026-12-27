@@ -69,6 +69,95 @@ function dotPlot(host, n, grid, t, mystery=false) {
 function face(host, nums) {
   const row = $('div', host, undefined, 'wn-math-face');
   for (const v of nums) $('span',row,v);
+  return row;
+}
+
+// A cube is a three-axis section of the higher dimensional examples.
+// Keeping the low three bits in their actual order preserves all twelve edges.
+export function cubeSections(feature) {
+  const vertices = feature.vertices5d ?? [...feature.primes.map(val=>({val,isPrime:true})),
+    ...feature.missing.map(({number,factors})=>({val:number,isPrime:false,factors}))]
+    .sort((a,b)=>Number(a.val)-Number(b.val));
+  if (![8,16,32].includes(vertices.length)) throw new Error('Unknown example');
+  return Array.from({length:vertices.length/8}, (_,i)=>vertices.slice(i*8,i*8+8));
+}
+
+let catalog;
+async function showCube(host, href, lang, onActivity) {
+  const t=language(lang);
+  const card=$('div',host,t('Buscando los vértices…','Loading the vertices…'),'wn-cube-card');
+  let sections;
+  try {
+    catalog ??= fetch(new URL('./data/discoveries.json',import.meta.url)).then(r=>{
+      if (!r.ok) throw new Error('Missing catalog');
+      return r.json();
+    });
+    const id=new URL(href,import.meta.url).searchParams.get('feat');
+    const feature=(await catalog).featured.find(f=>f.id===id);
+    sections=cubeSections(feature);
+  } catch {
+    catalog=null;
+    card.textContent=t('Abrí el observatorio para ver los números.','Open the observatory to see the numbers.');
+    return;
+  }
+  if (!card.isConnected) return;
+  card.replaceChildren();
+  const total=sections.length;
+  const indexLabel=$('div',card,undefined,'wn-cube-tabs');
+  const chart=$('div',card,undefined,'wn-cube-chart');
+  chart.setAttribute('role','group');
+  chart.setAttribute('aria-label', t('Explorá ocho vértices', 'Explore eight vertices'));
+  const output=$('div',card,undefined,'wn-cube-number');
+  output.setAttribute('role','status');
+  const help=$('p',card,t('Tocá un punto. Los dorados son primos y los huecos son compuestos.',
+    'Tap a dot. Gold dots are prime and hollow dots are composite.'));
+  help.className='wn-cube-help';
+  const fmt = n => BigInt(n).toLocaleString(lang==='es'?'es-AR':'en-US');
+  const vertex = i => [20+42*(i&1)+18*((i>>2)&1),34+56*((i>>1)&1)-24*((i>>2)&1)];
+  const lines=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  lines.setAttribute('viewBox','0 0 100 100');
+  lines.setAttribute('preserveAspectRatio','none');
+  lines.setAttribute('aria-hidden','true');
+  for(let a=0;a<8;a++) for(const bit of [1,2,4]){
+    if(a&bit)continue;
+    const [x,y]=vertex(a), [u,v]=vertex(a|bit);
+    const line=document.createElementNS(lines.namespaceURI,'line');
+    for(const [key,value] of Object.entries({x1:x,y1:y,x2:u,y2:v}))line.setAttribute(key,value);
+    line.setAttribute('vector-effect','non-scaling-stroke');
+    if((a|bit)===6 || a===6) line.setAttribute('stroke-dasharray','4 4');
+    lines.append(line);
+  }
+  chart.append(lines);
+  let layer=0;
+  const tabs=total===1?[]:sections.map((_,i)=>button(indexLabel,
+    (t('Cubo ','Cube '))+(i+1),()=>draw(i,true)));
+  const points=sections[0].map((_,i)=>{
+    const [x,y]=vertex(i);
+    const node=button(chart,'',()=>choose(i,true));
+    node.style.left=x+'%';
+    node.style.top=y+'%';
+    return node;
+  });
+  function choose(i, notify){
+    const v=sections[layer][i];
+    points.forEach((node,j)=>node.setAttribute('aria-pressed',String(j===i)));
+    output.replaceChildren();
+    $('strong',output,fmt(v.val));
+    const kind=v.isPrime?t('Primo','Prime'):t('Compuesto','Composite');
+    $('span',output,kind + (v.factors?' · '+v.factors:''));
+    if(notify) onActivity?.(t('Cubo ','Cube ')+(layer+1)+' · '+fmt(v.val)+' · '+kind);
+  }
+  function draw(i, notify=false){
+    layer=i;
+    tabs.forEach((tab,j)=>tab.setAttribute('aria-pressed',String(j===i)));
+    points.forEach((node,j)=>{
+      const v=sections[layer][j];
+      node.classList.toggle('is-composite',!v.isPrime);
+      node.setAttribute('aria-label',fmt(v.val)+' · '+(v.isPrime?t('primo','prime'):t('compuesto','composite')));
+    });
+    choose(0,notify);
+  }
+  draw(0);
 }
 
 function moveHome(number, unfolded) {
@@ -118,7 +207,7 @@ export function question(id, round, lang, first=97) {
 export function mountGame(host,{lang,id,message='',onActivity,onSpeak,autoRead,onAsk}) {
   const t = language(lang);
   const first = readNumber(message,'') ?? 97;
-  let round=0, solved=false, q, answers, feedback, spoken, attempts, activeButtons;
+  let round=0, solved=false, q, answers, feedback, spoken, attempts, activeButtons, tiles;
   host.classList.add('wn-math');
   const say = text => { spoken=text; if(autoRead()) onSpeak(text); };
   function update(note) {
@@ -138,10 +227,10 @@ export function mountGame(host,{lang,id,message='',onActivity,onSpeak,autoRead,o
     button(title,t('Escuchar','Listen'),()=>onSpeak(spoken));
     $('p',host,q.ask);
     if (id==='recta') dotPlot(host,q.n,true,t,true);
-    if (id==='cuarteto') face(host,['…1','…3','…7','…9']);
+    if (id==='cuarteto') tiles=face(host,['…1','…3','…7','…9']);
     if (id==='cubo') {
       face(host,q.front);
-      face(host,[...q.front.slice(0,3).map(v=>v+q.shift),'?']);
+      tiles=face(host,[...q.front.slice(0,3).map(v=>v+q.shift),'?']);
     }
     const wrap=$('div',host,undefined,'wn-math-options');
     activeButtons=answers.map((v,i)=>button(wrap,'ABC'[i]+' · '+v,()=>choose(i)));
@@ -171,12 +260,21 @@ export function mountGame(host,{lang,id,message='',onActivity,onSpeak,autoRead,o
       activeButtons[i].classList.add('wn-math-correct');
       text=t('¡Acertaste! ','Correct! ')+q.why;
       if(id==='recta') moveHome(q.n,true);
+      if(id==='cubo') tiles.lastElementChild.textContent=value;
+      if(tiles) tiles.classList.add('solved');
     }else{
       activeButtons[i].disabled=true;
       if(id==='cuarteto'){
         const bad=[0,2,6,8].map(v=>v+value).find(v=>v%3===0);
         text=t('Ese grupo incluye un compuesto. ','That group contains a composite. ')+bad+' = 3 × '+(bad/3)+'.';
       }else text=t('Probá otra vez. ','Try again. ')+q.hint;
+    }
+    if(id==='cuarteto'){
+      [0,2,6,8].forEach((step,j)=>{
+        const n=value+step;
+        tiles.children[j].textContent=n;
+        tiles.children[j].classList.toggle('miss',n%3===0);
+      });
     }
     feedback.textContent=text;
     update(value+' → '+text);
@@ -318,13 +416,11 @@ export function renderVisual(host,{lang,id,message,previousActivity,onViewPage,o
       for(const b of [20,140,260,470])face(details,[1,3,7,9].map(r=>'+'+(b+r)));
       $('p',details,t('Sumá cada casilla al mismo prefijo de 400 × 3.215.009.637.779.', 'Add each cell to the same prefix of 400 × 3,215,009,637,779.'));
     }else{
-      const marks=$('div',host,undefined,'wn-math-marks');
-      // El gráfico compara cantidades, sin asignar una posición a cada vértice.
-      for(let i=0;i<total;i++) $('i',marks,undefined,i<count?'good':'other');
-      marks.setAttribute('aria-hidden','true');
-      summary=count+'/'+total+t(' primos. Cada punto dorado cuenta un primo.',' primes. Each gold dot counts one prime.');
+      summary=count+'/'+total+t(' primos',' primes');
+      if(total>8) summary+=t(' · Cada cubo muestra ocho vértices.', ' · Each cube shows eight vertices.');
+      $('p',host,summary);
+      void showCube(host,ref.href,lang,onActivity);
     }
-    if(id!=='mostrar_cuartetos') $('p',host,summary);
     const link=$('a',host,t('Abrir en el observatorio','Open in the observatory'));
     link.href=new URL(ref.href,import.meta.url);
     target=document.querySelector('[data-result="'+id+'"]');

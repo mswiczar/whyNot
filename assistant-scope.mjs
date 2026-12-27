@@ -3,6 +3,8 @@
 const topics = new Set(['home', 'hypercube', 'dimension', 'magic']);
 
 const math = new Set(`
+  abscisa abscissa ordenada ordinate cuadricula cuadrícula trazar traza trazos horizontal vertical
+  multiplos divisores dimension coordinates values positions posición pares plotting
   aplanar aplanamiento aplana aplanado flatten flattening flattened guimel combinaciones
   2d 3d 4d 5d 6d 7d 8d 9d a4d abaco abacus add added adding addition adds alef aleph alfa algebra
   algebraic algebraica algebraical algebraico alpha amplitud angle angles angulo angulos area areas
@@ -59,6 +61,9 @@ const math = new Set(`
 `.trim().split(/\s+/));
 
 const navigation = new Set(`
+  veo vemos ves verlo verla verlos verlas miramos miro miras mirar volver volvemos volve mostralo
+  mostrarlo mostralos ubicalo ubicarlo desplegarlo verlo ubicar ubico posicionarlo ponemelo
+  switch back again displays visualize visualise display take seeing see put move change points
   abre abri abrime abrir abrirme activa activame activar advanced agrupar apaga apagar apagarlo avance
   avancer avanzada avanzado avanzar belong boton botones button buttons camara cambia cambiar cambiarlo
   cambiazo cambio camera captura challenge challenges change changes changing chart choose click clicked
@@ -85,6 +90,10 @@ const navigation = new Set(`
 `.trim().split(/\s+/));
 
 const support = new Set(`
+  claro genial buena buenas bien listo fijate miralo mira mirar queres animas animate atreves
+  intentamos intentar intentarlo probamos probarlo moviendo dorado punto puntos cruza cruce cruces
+  cruzan queda quedo llevarlo ahi tocando tocar ubicalo ubicamos intentalo miramos intentas
+  sure try trying brilliant great spot notice noticed moving dot dots gold golden there ready
   mostras mostrame pone ponelo mostrarias ponerlo aprender explicarlo ayuda logran tienen especial
   a abajo about above aca accede accomplish acerca acertaste achieved acierta across actualmente after
   afuera again ahora ai al algo algun alguna algunas algunos all alla alli allowed already also am ambas
@@ -244,8 +253,11 @@ export function isAssistantAnswerInScope(message, topic) {
   const text = guardedText(message);
   if (!text) return false;
   const clauses = clausesOf(text);
+  // Una respuesta puede encadenar una explicación matemática, una instrucción
+  // de la interfaz y una invitación corta a seguir jugando.
   return clauses.length > 0 && clauses.every((clause) => (
     hasAllowedVocabulary(clause) || hasMathSignal(clause) || siteFollowUp.test(clause)
+    || /^(?:te animas|queres probar|te gustaria probar|fijate |mira |can you spot |want to try |give it a try|try it)/.test(clause)
   )) && (hasMathSignal(text) || isAssistantQuestionInScope(text, { topic }) || clauses.every((clause) => courtesy.test(clause)));
 }
 

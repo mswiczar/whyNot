@@ -12,13 +12,15 @@
 - **Publicación · Hipercubos de primos de dimensión arbitraria:** [Español](https://whynot.moshito.work/dimension-arbitraria/) · [English](https://whynot.moshito.work/dimension-arbitraria/en/)
 - **Publicación · Cuadrados mágicos `3×3` de nueve primos con las mismas letras:** [Español](https://whynot.moshito.work/cuadrado-magico/) · [English](https://whynot.moshito.work/cuadrado-magico/en/)
 
-## Portada y asistente · v3.2.0
+## Portada y asistente · v3.2.1
 
 La portada en español e inglés invita a seguir el 97 desde la recta hasta una cuadrícula de decenas y unidades. **Escuchar y jugar** inicia un recorrido narrado. **Abrir el observatorio** entra a la demo original. Los enlaces `?demo=1`, `?q=97` y `?feat=hypercube_4d_823251199` abren directamente sus vistas.
 
 En **Preguntá o jugá** podés probar «mostrame el 37 en la recta», «ahora separá sus cifras», «¿cuántos cuartetos hay con 5 letras?» o «quiero jugar con un cubo». En el artículo del hipercubo, «activá el eje A» cambia su explorador. Los juegos comprueban las respuestas en el dispositivo. La lectura en voz alta usa las voces locales disponibles y el dictado opcional depende del navegador.
 
-La guía local funciona con archivos estáticos. Para el chat por inferencia y el buzón privado, consultá la [configuración del asistente](server/README.md). Las claves se guardan fuera de la raíz pública. Los comandos de la interfaz emplean acciones predefinidas y nunca ejecutan código generado.
+Los cinco pasos de la visita del 97 incluyen pistas y la figura del cubo con siete primos. En el chat, probá «Mostrame el 25/32». Cambiá de cubo y tocá un vértice para leer su valor y su clasificación. Podés minimizar la conversación y retomarla en la misma página.
+
+La guía local funciona con archivos estáticos. Para el chat por inferencia y el buzón privado, consultá la [configuración del asistente](server/README.md). TypeSafe Jev usa DigitalOcean Serverless Inference y DeepSeek responde por su API directa. Las claves se guardan fuera de la raíz pública. Los comandos de la interfaz emplean acciones predefinidas y nunca ejecutan código generado.
 
 ## Investigación de hipercubos de primos
 

@@ -17,18 +17,22 @@ const COPY = {
     launcher: 'Preguntá',
     resume: 'Volver al chat',
     title: 'Asistente whyNot',
+    minimize: 'Minimizar el chat',
     close: 'Cerrar y borrar la conversación',
     ask: 'Preguntá',
     play: 'Jugá',
     reset: 'Reiniciar',
     resetFeedback: 'Conversación reiniciada.',
-    checking: 'Comprobando la conexión con DeepSeek…',
-    remote: 'Las consultas a DeepSeek incluyen tu mensaje, el historial reciente y el contexto del reto o de la página.',
-    jev: 'Jev vía OpenRouter clasifica tu pregunta y la sección. DeepSeek recibe la conversación reciente y el estado del reto para responder.',
-    local: 'Guía local · Las respuestas se preparan en este dispositivo.',
+    connection: {
+      checking: ['Comprobando la conexión…', 'Si DeepSeek no está disponible, podés seguir con la guía local.'],
+      remote: ['DeepSeek directo', 'Las consultas a DeepSeek incluyen tu mensaje, el historial reciente y el contexto del reto o de la página.'],
+      jev: ['Jev vía DigitalOcean + DeepSeek', 'Jev vía DigitalOcean recibe tu mensaje y la sección para clasificar la consulta. DeepSeek recibe tu mensaje, el historial reciente y el contexto del reto o la página para responder.'],
+      local: ['Guía local', 'Las respuestas de la guía se preparan en este dispositivo.'],
+    },
     localName: 'Guía local',
     intro: '¿Qué querés explorar?',
     greeting: 'Preguntame por las matemáticas de whyNot o pedime un reto para jugar acá mismo.',
+    suggestions: 'Ideas para empezar',
     games: 'Elegí un reto',
     research: 'Proponer una investigación',
     researchPrompt: 'Quiero proponer una investigación',
@@ -62,17 +66,22 @@ const COPY = {
     launcher: 'Ask',
     resume: 'Back to chat',
     title: 'whyNot assistant',
+    minimize: 'Minimize chat',
     close: 'Close and clear the conversation',
     ask: 'Ask',
     play: 'Play',
     reset: 'Restart',
     resetFeedback: 'Conversation restarted.',
-    checking: 'Checking the connection to DeepSeek…',
-    remote: 'Queries to DeepSeek include your message, recent chat history and context from the challenge or page.',
-    local: 'Local guide · Replies are prepared on this device.',
+    connection: {
+      checking: ['Checking the connection…', 'If DeepSeek is unavailable, you can keep going with the local guide.'],
+      remote: ['Direct to DeepSeek', 'Queries to DeepSeek include your message, recent chat history and context from the challenge or page.'],
+      jev: ['Jev via DigitalOcean + DeepSeek', 'Jev via DigitalOcean receives your message and page topic to classify the query. DeepSeek receives your message, recent chat history and context from the challenge or page to reply.'],
+      local: ['Local guide', 'The guide prepares replies on this device.'],
+    },
     localName: 'Local guide',
     intro: 'What do you want to explore?',
     greeting: 'Ask me about the math behind whyNot or pick a challenge to play right here.',
+    suggestions: 'Ideas to get started',
     games: 'Pick a challenge',
     research: 'Suggest a research idea',
     researchPrompt: 'I want to suggest research',
@@ -105,11 +114,19 @@ const COPY = {
 };
 
 const ICONS = {
-  chat: '<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.6-3.2A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 11.5h6"/>',
+  chat: '<path d="M20.5 11a7.5 7.5 0 0 1-7.5 7.5H4l2.1-3.2A7.5 7.5 0 1 1 20.5 11Z"/><path d="M10 11h6"/>',
+  mark: '<path d="M6 6h12v12H6zM12 3v18M3 12h18"/><circle cx="15" cy="9" r="1.6" fill="currentColor" stroke="none"/>',
+  minimize: '<path d="M6 15h12"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  chevron: '<path d="m7 9 5 5 5-5"/>',
+  play: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h.01m7 7h.01m-3.5-3.5h.01" stroke-width="2.8"/>',
+  recta: '<path d="M4 19h16M5 19V4m7 15v-2m5 2v-2M5 7h2M5 12h2"/><circle cx="14" cy="10" r="2"/>',
+  cuarteto: '<rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="6" height="6" rx="1.2"/>',
+  cubo: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3ZM4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  research: '<path d="M9 3h6m-5 0v6l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3M8 14h8"/>',
   reset: '<path d="M4 10a8 8 0 1 1 .7 6M4 5v5h5"/>',
   send: '<path d="M12 19V5m-5 5 5-5 5 5"/>',
-  arrow: '<path d="M5 12h14m-5-5 5 5-5 5"/>',
+  arrow: '<path d="M7 17 17 7M8 7h9v9"/>',
   voice: '<path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>',
   mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1m-7 8v4m-3 0h6"/>',
   stop: '<rect x="7" y="7" width="10" height="10" rx="1"/>',
@@ -153,21 +170,29 @@ export function installAssistant({ topic = 'home', base = new URL('./', import.m
   const dialog = create('dialog', 'dialog');
   dialog.id = 'whynot-assistant';
   dialog.setAttribute('aria-labelledby', 'whynot-assistant-title');
-  dialog.setAttribute('aria-describedby', 'whynot-assistant-mode');
+  dialog.setAttribute('aria-describedby', 'whynot-assistant-mode-label');
 
   dialog.innerHTML = `
     <header class="wn-assistant-header">
       <div class="wn-assistant-title">
-        <span class="wn-assistant-mark">${icon('chat')}</span>
+        <span class="wn-assistant-mark">${icon('mark')}</span>
         <h2 id="whynot-assistant-title"></h2>
       </div>
-      <button type="button" class="wn-assistant-close">${icon('close')}</button>
+      <div class="wn-assistant-window-actions">
+        <button type="button" class="wn-assistant-minimize">${icon('minimize')}</button>
+        <button type="button" class="wn-assistant-close">${icon('close')}</button>
+      </div>
+      <details class="wn-assistant-connection">
+        <summary id="whynot-assistant-mode" class="wn-assistant-mode">
+          <span id="whynot-assistant-mode-label" role="status"></span>${icon('chevron')}
+        </summary>
+        <p class="wn-assistant-data-flow"></p>
+      </details>
     </header>
-    <p id="whynot-assistant-mode" class="wn-assistant-mode" role="status"></p>
     <div class="wn-assistant-toolbar">
       <div class="wn-assistant-switch">
-        <button type="button" data-view="ask" class="wn-assistant-view" autofocus></button>
-        <button type="button" data-view="play" class="wn-assistant-view"></button>
+        <button type="button" data-view="ask" class="wn-assistant-view" autofocus>${icon('chat')}<span></span></button>
+        <button type="button" data-view="play" class="wn-assistant-view">${icon('play')}<span></span></button>
       </div>
       <div class="wn-assistant-toolbar-actions">
         <button type="button" class="wn-assistant-read-all" aria-pressed="false">${icon('voice')}<span></span></button>
@@ -177,10 +202,13 @@ export function installAssistant({ topic = 'home', base = new URL('./', import.m
     </div>
     <div class="wn-assistant-scroll">
       <section class="wn-assistant-intro">
-        <h3></h3>
-        <div class="wn-assistant-greeting"></div>
+        <div class="wn-assistant-welcome">
+          <h3></h3>
+          <div class="wn-assistant-greeting"></div>
+        </div>
+        <h4></h4>
         <div class="wn-assistant-suggestions"></div>
-        <button type="button" class="wn-assistant-research"></button>
+        <button type="button" class="wn-assistant-research">${icon('research')}<span></span></button>
       </section>
       <section class="wn-assistant-chooser" hidden>
         <h3></h3>
@@ -188,7 +216,8 @@ export function installAssistant({ topic = 'home', base = new URL('./', import.m
       </section>
       <div class="wn-assistant-log" role="log" aria-live="polite" aria-relevant="additions"></div>
       <p class="wn-assistant-voice-feedback" role="status"></p>
-      <div class="wn-assistant-feedback">
+      <div class="wn-assistant-feedback" data-state="">
+        <span class="wn-assistant-typing" aria-hidden="true"><i></i><i></i><i></i></span>
         <p role="status"></p>
         <div class="wn-assistant-recovery" hidden></div>
       </div>
@@ -197,8 +226,8 @@ export function installAssistant({ topic = 'home', base = new URL('./', import.m
       <label for="whynot-assistant-message" class="wn-assistant-sr-only"></label>
       <div class="wn-assistant-compose">
         <textarea id="whynot-assistant-message" rows="1" maxlength="${MESSAGE_LIMIT}" enterkeyhint="send"
-          aria-describedby="whynot-assistant-mode whynot-assistant-count"></textarea>
-        <button type="button" class="wn-assistant-mic" aria-pressed="false" aria-describedby="whynot-assistant-mic-note" hidden>${icon('mic')}</button>
+          aria-describedby="whynot-assistant-count"></textarea>
+        <button type="button" class="wn-assistant-mic" aria-pressed="false" aria-describedby="whynot-assistant-mic-note" hidden>${icon('mic')}${icon('stop')}</button>
         <button type="submit" class="wn-assistant-send"><span></span>${icon('send')}</button>
       </div>
       <div class="wn-assistant-form-note">
@@ -209,8 +238,12 @@ export function installAssistant({ topic = 'home', base = new URL('./', import.m
     </form>`;
 
   const title = dialog.querySelector('h2');
+  const minimize = dialog.querySelector('.wn-assistant-minimize');
   const close = dialog.querySelector('.wn-assistant-close');
+  const connectionDetails = dialog.querySelector('.wn-assistant-connection');
   const mode = dialog.querySelector('.wn-assistant-mode');
+  const modeLabel = mode.querySelector('span');
+  const dataFlow = dialog.querySelector('.wn-assistant-data-flow');
   const ask = dialog.querySelector('[data-view="ask"]');
   const play = dialog.querySelector('[data-view="play"]');
   const reset = dialog.querySelector('.wn-assistant-reset');
@@ -283,6 +316,12 @@ export function installAssistant({ topic = 'home', base = new URL('./', import.m
     dialog.style.setProperty('--wn-viewport-height', `${viewport.height}px`);
     dialog.style.setProperty('--wn-viewport-top', `${viewport.offsetTop}px`);
     dialog.classList.toggle('wn-assistant-compact', viewport.height < 475);
+    if (dialog.open) resizeComposer();
+  }
+
+  function resizeComposer() {
+    input.style.blockSize = 'auto';
+    input.style.blockSize = `${input.scrollHeight}px`;
   }
 
   function updateComposer() {
@@ -296,14 +335,15 @@ export function installAssistant({ topic = 'home', base = new URL('./', import.m
     suggested.querySelectorAll('button').forEach((choice) => {
       choice.disabled = input.disabled || Boolean(session.request);
     });
+    if (dialog.open) resizeComposer();
   }
 
   function showMode() {
     mode.dataset.mode = session.mode;
-    const copy = session.copy;
-    mode.textContent = session.mode === 'remote' && session.jev
-      ? (session.lang === 'es' ? copy.jev : 'Jev via OpenRouter classifies your question and page topic. DeepSeek receives recent messages and activity to answer.')
-      : copy[session.mode];
+    const key = session.mode === 'remote' && session.jev ? 'jev' : session.mode;
+    const [label, description] = session.copy.connection[key];
+    modeLabel.textContent = label;
+    dataFlow.textContent = description;
     updateComposer();
   }
 
@@ -327,7 +367,8 @@ export function installAssistant({ topic = 'home', base = new URL('./', import.m
     else toBottom();
   }
 
-  function showFeedback(text = '') {
+  function showFeedback(text = '', state = '') {
+    feedback.parentElement.dataset.state = state;
     feedback.textContent = text;
     recovery.hidden = true;
     recovery.replaceChildren();
@@ -357,6 +398,7 @@ export function installAssistant({ topic = 'home', base = new URL('./', import.m
     if (!control) return;
     const label = speaking ? session.copy.stopVoice : session.copy.listen;
     control.dataset.speaking = String(speaking);
+    control.title = label;
     control.querySelector('span').textContent = label;
   }
 
@@ -368,7 +410,7 @@ export function installAssistant({ topic = 'home', base = new URL('./', import.m
     }
     stopReading();
     if (voiceNotice) voiceNotice.textContent = '';
-    const notice = control?.nextElementSibling || voiceFeedback;
+    const notice = control?.closest('.wn-assistant-message').querySelector('.wn-assistant-voice-feedback') || voiceFeedback;
     voiceNotice = notice;
     try {
       const synthesis = window.speechSynthesis;
@@ -486,18 +528,21 @@ export function installAssistant({ topic = 'home', base = new URL('./', import.m
   function addMessage(role, content, name, parent = log) {
     const row = create('div', 'message');
     row.dataset.role = role;
+    const heading = create('div', 'message-heading');
     const label = create('span', 'speaker', name);
     const body = create('p', 'message-text', content);
     body.dir = 'auto';
-    row.append(label, body);
+    heading.append(label);
+    row.append(heading, body);
     if (role === 'assistant') {
       const listen = button('listen');
-      listen.innerHTML = `${icon('voice')}<span></span>`;
+      listen.innerHTML = `${icon('voice')}${icon('stop')}<span class="wn-assistant-sr-only"></span>`;
       setListenLabel(listen, false);
       listen.addEventListener('click', () => startReading(content, listen));
       const notice = create('p', 'voice-feedback');
       notice.setAttribute('role', 'status');
-      row.append(listen, notice);
+      heading.append(listen);
+      row.append(notice);
     }
     parent.append(row);
     updateView();
@@ -611,7 +656,8 @@ export function installAssistant({ topic = 'home', base = new URL('./', import.m
     session.history = session.history.slice(-HISTORY_LIMIT);
     showFeedback();
     if (GAME_IDS.includes(reply.action) || VISUAL_IDS.includes(reply.action)) {
-      row.scrollIntoView({ block: 'start' });
+      // Mover solo el historial. El encabezado y el compositor quedan fijos.
+      scroll.scrollTop += row.getBoundingClientRect().top - scroll.getBoundingClientRect().top - 12;
     } else {
       toBottom();
     }
@@ -659,7 +705,7 @@ export function installAssistant({ topic = 'home', base = new URL('./', import.m
     const timeout = window.setTimeout(() => controller.abort(), 35000);
     active.request = controller;
     if (recovery.contains(document.activeElement)) input.focus({ preventScroll: true });
-    showFeedback(active.copy.pending);
+    showFeedback(active.copy.pending, 'pending');
     updateComposer();
     toBottom();
     try {
@@ -766,20 +812,25 @@ export function installAssistant({ topic = 'home', base = new URL('./', import.m
     };
     dialog.lang = lang;
     title.textContent = copy.title;
+    minimize.setAttribute('aria-label', copy.minimize);
+    minimize.title = copy.minimize;
     close.setAttribute('aria-label', copy.close);
     close.title = copy.close;
+    connectionDetails.open = false;
     reset.querySelector('span').textContent = copy.reset;
     reset.title = copy.reset;
-    ask.textContent = copy.ask;
-    play.textContent = copy.play;
+    ask.querySelector('span').textContent = copy.ask;
+    play.querySelector('span').textContent = copy.play;
     intro.querySelector('h3').textContent = copy.intro;
+    intro.querySelector('h4').textContent = copy.suggestions;
     chooser.querySelector('h3').textContent = copy.games;
-    research.textContent = copy.research;
+    research.querySelector('span').textContent = copy.research;
     log.setAttribute('aria-label', copy.conversation);
     form.querySelector('label').textContent = copy.input;
     send.querySelector('span').textContent = copy.send;
     readAll.hidden = !window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function';
     readAll.querySelector('span').textContent = copy.readAll;
+    readAll.title = copy.readAll;
     readAll.setAttribute('aria-pressed', 'false');
     stopVoice.setAttribute('aria-label', copy.stopVoice);
     stopVoice.title = copy.stopVoice;
@@ -792,14 +843,17 @@ export function installAssistant({ topic = 'home', base = new URL('./', import.m
 
     const suggestionButtons = [];
     for (const text of suggestions(lang, topic)) {
-      const suggestion = button('suggestion', text);
+      const suggestion = button('suggestion');
+      suggestion.append(create('span', 'suggestion-label', text));
       suggestion.insertAdjacentHTML('beforeend', icon('arrow'));
       suggestion.addEventListener('click', () => sendMessage(text));
       suggestionButtons.push(suggestion);
     }
     suggested.replaceChildren(...suggestionButtons);
     choices.replaceChildren(...GAME_IDS.map((id, index) => {
-      const choice = button('choice', copy.gameTitles[index]);
+      const choice = button('choice');
+      choice.innerHTML = icon(id);
+      choice.append(create('span', 'choice-label', copy.gameTitles[index]));
       choice.dataset.game = id;
       choice.setAttribute('aria-pressed', 'false');
       choice.addEventListener('click', () => startGame(id));
@@ -815,14 +869,18 @@ export function installAssistant({ topic = 'home', base = new URL('./', import.m
     window.visualViewport?.removeEventListener('scroll', fitViewport);
   }
 
-  function viewPage(target) {
-    if (!dialog.open || !(target instanceof HTMLElement) || !target.isConnected) return;
+  function minimizeAssistant() {
     session.minimized = true;
     stopReading();
     stopDictation();
     detachViewport();
     resume.hidden = false;
     dialog.close();
+  }
+
+  function viewPage(target) {
+    if (!dialog.open || !(target instanceof HTMLElement) || !target.isConnected) return;
+    minimizeAssistant();
     target.scrollIntoView({ block: 'center' });
     if (!target.hasAttribute('tabindex') && target.tabIndex < 0) {
       target.tabIndex = -1;
@@ -866,6 +924,7 @@ export function installAssistant({ topic = 'home', base = new URL('./', import.m
     window.visualViewport?.addEventListener('scroll', fitViewport);
     window.dispatchEvent(new Event('whynot:assistant-open'));
     dialog.showModal();
+    resizeComposer();
     if (target === 'idea') {
       showView('ask');
       const message = session.copy.researchPrompt;
@@ -876,6 +935,10 @@ export function installAssistant({ topic = 'home', base = new URL('./', import.m
     else (session.view === 'play' ? play : ask).focus({ preventScroll: true });
   });
 
+  minimize.addEventListener('click', () => {
+    minimizeAssistant();
+    resume.focus({ preventScroll: true });
+  });
   close.addEventListener('click', closeAssistant);
   dialog.addEventListener('cancel', (event) => {
     event.preventDefault();

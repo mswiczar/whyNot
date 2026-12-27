@@ -78,14 +78,28 @@ async function run() {
     await page.setViewportSize({width:375,height:812});
     await visit('./?lang=es');
     await click('[data-listen-tour]');
+    await screen('primer-reto');
     await click('[data-story-choice="0"]');
     assert((await get('.wn-story-hint').innerText()).length>0);
     await click('[data-story-choice="2"]');await click('[data-story-choice="1"]');
     assert.match(await state(),/plano/);
     assert((await page.evaluate(()=>window.readings.length))>=3);
     await screen('recorrido');
+    await click('[data-story-view="line"]');
+    assert.match(await state(),/recta/);
+    await click('[data-story-view="plane"]');
+    assert.match(await state(),/plano/);
+    await click('[data-story-next]');
+    assert.equal(await get('.wn-story-cube-vertex').count(),8);
+    assert.equal(await get('.wn-story-cube-vertex.is-composite').count(),1);
+    await screen('recorrido-cubo');
+    await click('[data-story-next]');
+    await get('#tourMount [data-assistant="juego"]').waitFor();
     await click('[data-story-close]');
     await open();
+    await screen('bienvenida-chat');
+    await click('.wn-assistant-minimize');
+    await click('[data-assistant=resume]');
     await click('.wn-assistant-mic');
     await page.waitForFunction(()=>document.getElementById('whynot-assistant-message').value.includes('37'));
     assert.equal(api.length,0);
@@ -100,6 +114,21 @@ async function run() {
     assert((await msg()).includes('n=37'));
     await ask('Mostrame el 25/32');
     await get('.wn-assistant-log a[href*="penteract_5d_12d_25_32"]').first().waitFor();
+    await get('.wn-cube-chart button').first().waitFor();
+    assert.equal(await get('.wn-cube-tabs button').count(),4);
+    await click('.wn-cube-tabs button:last-child');
+    await click('.wn-cube-chart button:last-child');
+    assert.match(await get('.wn-cube-number').innerText(),/959\.673\.011\.027/);
+    await get('.wn-cube-chart').scrollIntoViewIfNeeded();
+    const checkFrame=async()=>assert(await page.evaluate(()=>{
+      const d=document.querySelector('#whynot-assistant');
+      const rect=d.getBoundingClientRect();
+      const header=d.querySelector('header').getBoundingClientRect();
+      const form=d.querySelector('.wn-assistant-form').getBoundingClientRect();
+      return header.top>=rect.top && form.bottom<=rect.bottom && form.bottom>=rect.bottom-3;
+    }), 'El encabezado y el campo de texto deben conservar su posición.');
+    await checkFrame();
+    await screen('cubo-chat');
     await ask('¿Cuántos cuartetos hay con 7 letras?');
     const slider=get('.wn-math input[type=range]');
     assert.equal(await slider.inputValue(),'7');
@@ -111,6 +140,7 @@ async function run() {
     await get('.wn-math-options').waitFor();
     await ask('11');
     assert.match(await msg(),/Acertaste/);
+    await checkFrame();
     await screen('reto');
     for(const game of ['recta','cubo']){
       await click('[data-view=play]');await click('[data-game='+game+']');
@@ -133,6 +163,7 @@ async function run() {
     console.log('Recorrido, voz simulada, callbacks, tres juegos y buzón');
     remote=true;
     await open();
+    assert.match(await get('.wn-assistant-connection').innerText(),/DigitalOcean/);
     await ask('¿Qué tiempo hace hoy en Madrid?');
     assert.equal(api.length,0);
     assert.match(await msg(),/Este espacio es para jugar con números/);

@@ -1,11 +1,29 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { question } from '../assistant-games.js';
+import { question, cubeSections } from '../assistant-games.js';
 import { ceilings, finalPrimes, contextFor, directAction, localReply, sourceFor } from '../assistant-content.mjs';
 import { isAssistantQuestionInScope } from '../assistant-scope.mjs';
 
 const catalog = JSON.parse(await readFile(new URL('../data/discoveries.json', import.meta.url)));
+test('Los cubos del chat conservan cada vértice, su clasificación y los pasos exactos', () => {
+  for (const [id, expected] of [
+    ['broken_cube_47',[7]], ['hypercube_4d_823251199',[8,8]],
+    ['penteract_5d_12d_25_32',[6,7,5,7]], ['penteract_5d_26_32',[7,8,6,5]]
+  ]) {
+    const feature = catalog.featured.find(f => f.id === id);
+    const cubes = cubeSections(feature);
+    assert.deepEqual(cubes.map(c => c.filter(v=>v.isPrime).length),expected);
+    const values = cubes.flat().map(v=>BigInt(v.val));
+    assert.equal(new Set(values).size, expected.length*8);
+    const primes = new Set(feature.primes.map(BigInt));
+    for (const [i,n] of values.entries()) {
+      const sum = [1,2,4,8,16].reduce((s,bit)=>s+(i&bit ? values[bit]-values[0] : 0n),values[0]);
+      assert.equal(n,sum);
+      assert.equal(cubes.flat()[i].isPrime,primes.has(n));
+    }
+  }
+});
 test('La herramienta de cuartetos muestra los máximos del censo',async()=>{
   const table = await readFile(new URL('../investigacion/ley-cuartetos/resumen.csv', import.meta.url),'utf8');
   const rows=table.trim().split('\n').slice(2).map(row=>row.split(','));

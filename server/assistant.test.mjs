@@ -137,6 +137,7 @@ test('accepts the site’s bilingual suggestions, math questions and contextual 
   }
   for (const message of [
     '¿Por qué 7 es primo?', 'ahora separá sus cifras', 'qué lograron con la IA',
+    '¿Y cómo lo veo en el plano?', '¿Cómo lo puedo ver en el plano?', 'Can I see it on the grid?',
     'cómo puedo hacer un cuadrado mágico de 3×3', 'decime qué tocar y cómo',
     'let’s play a quartet', 'quiero jugar', 'Quiero aprender a jugar con los números',
     'qué ves en esta pantalla?', 'Mostrame los 16', 'Quiero jugar con el 37',
@@ -148,11 +149,11 @@ test('accepts the site’s bilingual suggestions, math questions and contextual 
 test('redirects off-topic and mixed requests locally without reserving budget or using either provider', async (t) => {
   const endpoints = [];
   const url = await start(t, {
-    env: { DEEPSEEK_API_KEY: 'mock-key', TYPESAFE_API_KEY: 'mock-jev-key', ASSISTANT_REQUESTS_PER_DAY: '1' },
+    env: { DEEPSEEK_API_KEY: 'mock-key', DIGITALOCEAN_INFERENCE_KEY: 'mock-jev-key', ASSISTANT_REQUESTS_PER_DAY: '1' },
     contextFor: realContextFor,
     fetch: async (endpoint) => {
       endpoints.push(endpoint);
-      return endpoint.includes('openrouter.ai') ? jevScore(0.9) : completion();
+      return endpoint === 'https://inference.do-ai.run/v1/systemone' ? jevScore(0.9) : completion();
     },
   });
   for (const [lang, message] of [
@@ -174,7 +175,21 @@ test('redirects off-topic and mixed requests locally without reserving budget or
   assert.equal(endpoints.length, 2);
 });
 
-test('Jev receives only the question and page over OpenRouter, and DeepSeek preserves math context', async (t) => {
+test('legacy Jev credentials are never sent to DigitalOcean', async (t) => {
+  const seen = [];
+  const url = await start(t, {
+    env: { DEEPSEEK_API_KEY: 'mock-chat', TYPESAFE_API_KEY: 'mock-old-provider' },
+    fetch: async (endpoint, options) => {
+      seen.push([endpoint, options.headers.Authorization]);
+      return completion();
+    },
+  });
+  assert.deepEqual(await (await fetch(url)).json(), { available: true });
+  assert.equal((await post(url)).status, 200);
+  assert.deepEqual(seen, [['https://api.deepseek.com/chat/completions', 'Bearer mock-chat']]);
+});
+
+test('Jev receives only the question and page over DigitalOcean, and DeepSeek preserves math context', async (t) => {
   const history = [
     { role: 'user', content: '¿Por qué 7 es primo?' },
     { role: 'assistant', content: 'En el plano, buscá la fila que corresponde a siete unidades.' },
@@ -183,20 +198,12 @@ test('Jev receives only the question and page over OpenRouter, and DeepSeek pres
   ];
   const seen = [];
   const url = await start(t, {
-    env: { DEEPSEEK_API_KEY: 'mock-key', TYPESAFE_API_KEY: 'mock-jev-key' },
+    env: { DEEPSEEK_API_KEY: 'mock-key', DIGITALOCEAN_INFERENCE_KEY: 'mock-jev-key' },
     contextFor: realContextFor,
     fetch: async (endpoint, { headers, redirect, body, signal }) => {
-      seen.push(endpoint);
-      assert.equal(redirect, 'error');
-      assert.ok(signal instanceof AbortSignal);
+      seen.push({endpoint, headers, redirect, body, signal});
       const payload = JSON.parse(body);
-      if (endpoint === 'https://openrouter.ai/api/v1/systemone') {
-        assert.equal(headers.Authorization, 'Bearer mock-jev-key');
-        assert.deepEqual(Object.keys(payload), ['model', 'state', 'questions']);
-        assert.equal(payload.model, 'jev-latest');
-        assert.equal(payload.questions.math.type, 'noul');
-        assert.deepEqual(JSON.parse(payload.state), { message: input.message, topic: 'hypercube' });
-        assert.doesNotMatch(body, /mock-key|weather|history|activity|192\.0\.2/);
+      if (endpoint === 'https://inference.do-ai.run/v1/systemone') {
         return jevScore(0.98);
       }
       assert.equal(endpoint, 'https://api.deepseek.com/chat/completions');
@@ -211,23 +218,47 @@ test('Jev receives only the question and page over OpenRouter, and DeepSeek pres
   assert.deepEqual(await (await fetch(url)).json(), { available: true, jev: true });
   const response = await post(url, { ...input, topic: 'hypercube', history, activity: `${gameActivity}\n${axesActivity}`, identity: 'private' }, { 'X-Real-IP': '192.0.2.1' });
   assert.deepEqual(await response.json(), { answer: 'En el plano, buscá la fila que corresponde a siete unidades.', sources: ['number'] });
-  assert.deepEqual(seen, ['https://openrouter.ai/api/v1/systemone', 'https://api.deepseek.com/chat/completions']);
+  // An assertion thrown in the classification request would otherwise be
+  // handled as a provider failure by the legitimate DeepSeek fallback.
+  assert.deepEqual(seen.map(req => req.endpoint), [
+    'https://inference.do-ai.run/v1/systemone', 'https://api.deepseek.com/chat/completions',
+  ]);
+  const decision = JSON.parse(seen[0].body);
+  assert.equal(seen[0].headers.Authorization, 'Bearer mock-jev-key');
+  assert.ok(seen.every(req => req.redirect === 'error' && req.signal instanceof AbortSignal));
+  assert.deepEqual(Object.keys(decision), ['model', 'state', 'questions']);
+  assert.equal(decision.model, 'typesafe-jev-1.13.0');
+  assert.equal(decision.questions.math.type, 'noul');
+  assert.deepEqual(JSON.parse(decision.state), {message: input.message, topic:'hypercube'});
+  assert.doesNotMatch(seen[0].body, /mock-key|weather|history|activity|192\.0\.2/);
 });
 
 test('a clear Jev rejection consumes one admission and never goes to DeepSeek', async (t) => {
   let calls = 0;
   const url = await start(t, {
-    env: { DEEPSEEK_API_KEY: 'mock-key', TYPESAFE_API_KEY: 'mock-jev-key', ASSISTANT_REQUESTS_PER_DAY: '1' },
+    env: { DEEPSEEK_API_KEY: 'mock-key', DIGITALOCEAN_INFERENCE_KEY: 'mock-jev-key', ASSISTANT_REQUESTS_PER_DAY: '1' },
     contextFor: realContextFor,
     fetch: async (endpoint) => {
       calls += 1;
-      assert.equal(endpoint, 'https://openrouter.ai/api/v1/systemone');
+      assert.equal(endpoint, 'https://inference.do-ai.run/v1/systemone');
       return jevScore(0.2);
     },
   });
   assert.deepEqual(await (await post(url)).json(), assistantScopeReply('es'));
   assert.equal((await post(url)).status, 429);
   assert.equal(calls, 1);
+});
+
+test('keeps the plot callback separate from visitor-facing button names in a follow-up', async (t) => {
+  const url = await start(t, {
+    contextFor: realContextFor,
+    fetch: async () => completion({scope:'math',answer:'¡Claro! Tocá «ver_plano» para ubicar el 97 en el plano.',sources:['home'],action:'ver_plano'}),
+  });
+  const response = await post(url, {...input, message:'¿Y cómo lo veo en el plano?', activity:pageActivity});
+  const reply = await response.json();
+  assert.equal(reply.action,'ver_plano');
+  assert.match(reply.answer, /Ver en la página/);
+  assert.doesNotMatch(reply.answer,/ver_plano/);
 });
 
 test('falls back once to DeepSeek on an uncertain, malformed, or timed-out Jev response', async (t) => {
@@ -239,10 +270,10 @@ test('falls back once to DeepSeek on an uncertain, malformed, or timed-out Jev r
     ({ signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true })),
   ];
   const url = await start(t, {
-    env: { DEEPSEEK_API_KEY: 'mock-key', TYPESAFE_API_KEY: 'mock-jev-key', ASSISTANT_JEV_TIMEOUT_MS: '20' },
+    env: { DEEPSEEK_API_KEY: 'mock-key', DIGITALOCEAN_INFERENCE_KEY: 'mock-jev-key', ASSISTANT_JEV_TIMEOUT_MS: '20' },
     contextFor: realContextFor,
     fetch: async (endpoint, options) => {
-      if (endpoint.includes('openrouter.ai')) return gatewayResults[jev++](options);
+      if (endpoint === 'https://inference.do-ai.run/v1/systemone') return gatewayResults[jev++](options);
       deepseek += 1;
       return completion({ scope: 'math', answer: 'El 7 es primo.', sources: ['number'] });
     },
@@ -257,7 +288,7 @@ test('falls back once to DeepSeek on an uncertain, malformed, or timed-out Jev r
 test('does not invoke Jev when DeepSeek is unavailable', async (t) => {
   let calls = 0;
   const url = await start(t, {
-    env: { TYPESAFE_API_KEY: 'mock-jev-key' },
+    env: { DIGITALOCEAN_INFERENCE_KEY: 'mock-jev-key' },
     fetch: async () => { calls += 1; return jevScore(0.8); },
   });
   assert.deepEqual(await (await fetch(url)).json(), { available: false });

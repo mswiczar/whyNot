@@ -26,7 +26,7 @@
 .wn-math-actions { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.4rem; }
 .wn-math-actions button { font-size:.83rem; }
 .wn-math-actions strong { color: #ffdb88; }
-.wn-math-options,.wn-math-face,.wn-math-marks { display:grid; gap:.35rem; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.wn-math-options,.wn-math-face { display:grid; gap:.35rem; grid-template-columns:repeat(3,minmax(0,1fr)); }
 .wn-math-options button { color:#ffe6a1; padding-inline:.2rem; }
 .wn-math-face { grid-template-columns:repeat(4,minmax(0,1fr)); font-variant-numeric:tabular-nums; }
 .wn-math-face span { text-align:center; padding:.35rem 0; background:#18324b; border-radius:.35rem; }
@@ -37,11 +37,54 @@
 .wn-math input[type=range] { width:100%; min-height:40px; accent-color:#ffdb88; }
 .wn-math summary { cursor:pointer; color:#a1d9ff; padding-block:.55rem; }
 .wn-math details .wn-math-face { margin-bottom:.3rem; }
-.wn-math-marks { grid-template-columns:repeat(8,1fr); place-items:center; }
-.wn-math-marks i { width:.85rem;height:.85rem;border:1px solid #9daeca;border-radius:50%; }
-.wn-math-marks .good { background:#ffd981; border-color: #ffd981; }
 @media (max-width:360px) {
   .wn-math { padding:.55rem; }
   .wn-math-options button { font-size:.8rem; }
   .wn-math-actions button { padding-inline:.45rem; }
 }
+.wn-math-face.solved span { background:#0c4038; color:#aff9d8; }
+.wn-math-face .miss { background:#5a2839; color:#ffe3eb; text-decoration:line-through; }
+.wn-cube-card { min-width:0; }
+.wn-cube-tabs { display:flex; gap:.35rem; }
+.wn-cube-tabs button { flex:1; padding:.35rem .25rem; font-size:.8rem; }
+.wn-cube-tabs button[aria-pressed=true] { color:#ffdb88; background:#2a2520; border-color:#ac8852; }
+.wn-cube-chart {
+  position:relative;
+  height:190px;
+  max-width:345px;
+  margin:.6rem auto;
+  background:radial-gradient(ellipse,#183552,transparent 70%);
+}
+.wn-cube-chart svg { position:absolute; inset:0; width:100%; height:100%; stroke:#77a8c5; stroke-width:1.4; }
+.wn-cube-chart button, .wn-cube-chart button:hover {
+  position:absolute;
+  width:44px;
+  height:44px;
+  transform:translate(-50%,-50%);
+  padding:0;
+  border:0;
+  background:transparent;
+  border-radius:50%;
+}
+.wn-cube-chart button::before {
+  content:'';
+  width:14px;
+  height:14px;
+  background:#ffdb88;
+  border:2px solid #ffdb88;
+  border-radius:50%;
+  box-shadow:0 0 13px #ffdb8859;
+}
+.wn-cube-chart button.is-composite::before { background:#0c182c; border-color:#ff9f9a; box-shadow:none; }
+.wn-cube-chart button:is([aria-pressed=true],:hover)::after {
+  content:'';
+  position:absolute;
+  width:28px;
+  height:28px;
+  border:1.5px solid #f5fcff;
+  border-radius:50%;
+}
+.wn-cube-number { display:grid; text-align:center; font-variant-numeric:tabular-nums; gap:.15rem; }
+.wn-cube-number strong { font-size:clamp(.98rem,4.3vw,1.2rem); }
+.wn-cube-number span, .wn-math .wn-cube-help { font-size:.84rem; color:#b1c8df; }
+.wn-math .wn-cube-help { margin:.6rem auto 0; text-align:center; text-wrap:balance; }

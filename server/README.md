@@ -1,10 +1,12 @@
 # Asistente de whyNot
 
-Usa Node.js 22, el contexto de `assistant-content.mjs` y el filtro de `assistant-scope.mjs`. Nginx reenvía `GET` y `POST` de `/api/assistant` y `POST` de `/api/research-ideas` al proceso en `127.0.0.1:8787`.
+Usa Node.js 22, el contexto de `assistant-content.mjs` y el filtro de `assistant-scope.mjs`. Nginx reenvía `GET` y `POST` de `/api/assistant` y `POST` de `/api/research-ideas` al proceso en `127.0.0.1:18787`.
 
 ## Puesta en marcha
 
 Definí `DEEPSEEK_API_KEY` en el entorno privado del servicio. Si el proceso arranca sin esa variable, `GET /api/assistant` devuelve `{"available":false}` y el sitio puede usar la guía local.
+
+Para activar el filtro de TypeSafe usá `DIGITALOCEAN_INFERENCE_KEY`, una clave de acceso a modelos de DigitalOcean con permiso para Jev. El clasificador usa [System One de DigitalOcean](https://docs.digitalocean.com/products/inference/how-to/use-system-one-api/) con el modelo `typesafe-jev-1.13.0`. Cada clave se envía únicamente al servicio que la emitió. Las credenciales anteriores del clasificador se ignoran.
 
 Para arrancar con un archivo de entorno privado que ya exista fuera de la raíz pública, con permisos de lectura para el usuario del servicio:
 
@@ -18,8 +20,8 @@ Si el gestor del servicio carga el entorno, ejecutá `node server/assistant.mjs`
 | --- | --- | --- |
 | `DEEPSEEK_API_KEY` | Vacía | Habilita las respuestas de DeepSeek. |
 | `DEEPSEEK_MODEL` | `deepseek-flash` | Modelo de DeepSeek. |
-| `TYPESAFE_API_KEY` | Vacía | Clave de **OpenRouter** para la clasificación opcional con Jev. |
-| `ASSISTANT_PORT` | `8787` | Puerto local del proceso. |
+| `DIGITALOCEAN_INFERENCE_KEY` | Vacía | Clave de acceso a modelos de **DigitalOcean Serverless Inference** para TypeSafe Jev. |
+| `ASSISTANT_PORT` | `18787` | Puerto local del proceso. |
 | `ASSISTANT_TRUST_PROXY` | `0` | Usá `1` cuando el proxy local sobreescriba `X-Real-IP` con la IP del cliente. |
 | `ASSISTANT_TIMEOUT_MS` | `25000` | Espera máxima de una llamada a DeepSeek. |
 | `ASSISTANT_JEV_TIMEOUT_MS` | `2500` | Espera máxima de la clasificación con Jev, configurable hasta 5.000 ms. |
@@ -38,7 +40,7 @@ El proceso reserva el cupo diario antes de llamar a DeepSeek o guardar una idea.
 
 El filtro en español e inglés reconoce preguntas de números, matemáticas recreativas, juegos y controles propios de whyNot. Ante otro tema ofrece volver a jugar con números. Esta respuesta local se devuelve antes de reservar cupo y antes de contactar proveedores. El filtro usa expresiones breves y vocabulario del sitio, por lo que puede pedir reformular preguntas legítimas con términos poco frecuentes. Una cifra aislada dentro de otra consulta no basta para admitirla.
 
-Con ambas claves, `GET /api/assistant` también devuelve `jev: true`. Jev recibe solo la pregunta actual y el tema de la página por `https://openrouter.ai/api/v1/systemone`, con un máximo de 8 KiB de respuesta. Un puntaje válido de 0 a 0,2 indica rechazo claro y termina la consulta. En caso de puntaje más alto, respuesta inválida o demora, DeepSeek aplica su propio filtro mientras prepara la respuesta. Cada turno admitido consume una reserva total y puede hacer hasta una solicitud a cada proveedor. El historial y el estado de los juegos solo se usan en la llamada directa a DeepSeek, con un filtro de alcance adicional. Una negativa del modelo o una respuesta fuera de tema se reemplaza por la misma redirección local.
+Con ambas claves, `GET /api/assistant` también devuelve `jev: true`. Jev recibe solo la pregunta actual y el tema de la página por `https://inference.do-ai.run/v1/systemone`, con un máximo de 8 KiB de respuesta. Un puntaje válido de 0 a 0,2 indica rechazo claro y termina la consulta. En caso de puntaje más alto, respuesta inválida o demora, DeepSeek aplica su propio filtro mientras prepara la respuesta. Cada turno admitido consume una reserva total y puede hacer hasta una solicitud a cada proveedor. El historial y el estado de los juegos solo se usan en la llamada directa a DeepSeek, con un filtro de alcance adicional. Una negativa del modelo o una respuesta fuera de tema se reemplaza por la misma redirección local.
 
 ## Conversación
 
@@ -63,7 +65,9 @@ sudo install -m 0644 server/assistant.mjs server/assistant-state.mjs /opt/whynot
 sudo install -m 0644 server/whynot-assistant.service /etc/systemd/system/
 ```
 
-Guardá `DEEPSEEK_API_KEY` y, para usar Jev, la clave de OpenRouter en `TYPESAFE_API_KEY` dentro de `/etc/whynot/assistant.env`. Usá permisos `0600` y propietario `root`. La unidad crea `/var/lib/whynot` con permisos `0700` y permite confiar en `X-Real-IP` sobreescrito por Nginx. Levantá el servicio después de configurar el proxy.
+Guardá `DEEPSEEK_API_KEY` y, para usar Jev, la clave de inferencia de DigitalOcean en `DIGITALOCEAN_INFERENCE_KEY` dentro de `/etc/whynot/assistant.env`. Usá permisos `0600` y propietario `root`. La unidad crea `/var/lib/whynot` con permisos `0700` y permite confiar en `X-Real-IP` sobreescrito por Nginx. Levantá el servicio después de configurar el proxy.
+
+Si ya configuraste esas variables, conservá el archivo. Tras actualizar el código de un servicio en ejecución, usá `sudo systemctl restart whynot-assistant.service`. El estado público confirma la presencia de las variables. Una prueba de inferencia es necesaria para comprobar que los proveedores aceptan las credenciales.
 
 ```bash
 sudo systemctl daemon-reload
@@ -76,4 +80,4 @@ sudo systemctl enable --now whynot-assistant.service
 node --test server/assistant.test.mjs
 ```
 
-Las pruebas hacen peticiones HTTP al servidor local e inyectan respuestas simuladas de OpenRouter y DeepSeek.
+Las pruebas hacen peticiones HTTP al servidor local e inyectan respuestas simuladas de DigitalOcean y DeepSeek.

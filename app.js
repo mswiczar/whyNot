@@ -11,9 +11,9 @@ import {
   terminalFamily,
   toExactBigInt,
   toGematria
-} from "./gematria.js?v=2.6.0";
-import { HarmonicEngine } from "./audio.js?v=2.6.0";
-import { Planetarium4D } from "./planetarium.js?v=2.6.0";
+} from "./gematria.js?v=2.7.0";
+import { HarmonicEngine } from "./audio.js?v=2.7.0";
+import { Planetarium4D } from "./planetarium.js?v=2.7.0";
 
 function normalizeExactVal(raw) {
   const b = toExactBigInt(raw);
@@ -60,7 +60,7 @@ class WhyNotApp {
     this.db.init();
     const elapsed = (performance.now() - t0).toFixed(0);
 
-    const resp = await fetch("./data/discoveries.json?v=2.6.0");
+    const resp = await fetch("./data/discoveries.json?v=2.7.0");
     this.discoveries = await resp.json();
 
     for (const entries of Object.values(this.discoveries.lexicon)) {

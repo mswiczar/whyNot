@@ -223,6 +223,19 @@ function withoutPunctuation(clause) {
   return clause.replace(/[¿¡?!,;:()“”"«»]/gu, ' ').replace(/\s+/gu, ' ').trim();
 }
 
+// A short question can refer to the drawing without naming it. Match a whole
+// utterance, so extra requests still go through the usual topic checks.
+export function asksAboutView(message) {
+  const s=withoutPunctuation(clean(message).replace(/[.\\]+$/u,''))
+    .replace(/^(?:hola |por favor |please )/,'').replace(/ (?:por favor|please)$/,'');
+  const es=s.replace(/^(?:y |pero |entonces )/,'')
+    .replace(/^(?:pregunto |quiero (?:preguntar|saber|entender) |(?:me )?(?:podes |puedes )?(?:explicame|explicar|explicas|decime|decir) )/,'');
+  const en=s.replace(/^(?:and |but |so )/,'').replace(/^(?:(?:can|could) you )?(?:explain |tell me )/,'');
+  return /^(?:por ?que )?(?:(?:esto|eso|la figura|esta figura|el cubo|el dibujo|la recta|la constelacion|este punto) )?(?:se ve[n]?|se muestra[n]?|se dibuja[n]?|aparece[n]?|queda[n]?) (?:asi|de (?:esta|esa) (?:forma|manera))(?: (?:esto|eso|la figura|esta figura|el cubo|la recta|el dibujo|este punto|los puntos))?$/.test(es)
+    || /^(?:por ?que (?:tiene|tienen) (?:esta|esa) forma|por ?que (?:es|son) asi|que forma tiene|como se forma (?:esta|esa) figura)$/.test(es)
+    || /^(?:why (?:does (?:it|this|that|the (?:shape|figure|cube|plot)|this (?:point|figure))|do (?:they|the (?:dots|points))) look (?:like (?:this|that)|(?:this|that) way)|why (?:is (?:it|this|that)|are they) (?:shaped |drawn )?like (?:this|that)|why this shape)$/.test(en);
+}
+
 function hasAllowedVocabulary(clause, extra) {
   const words = clause.match(wordPattern) ?? [];
   return words.every((word) => math.has(word) || navigation.has(word) || support.has(word) || extra?.has(word)
@@ -313,6 +326,7 @@ function matchesPage(clause, topic) {
 export function isAssistantQuestionInScope(message, { topic } = {}) {
   const text = guardedText(message);
   if (!text) return false;
+  if (topics.has(topic) && asksAboutView(text)) return true;
   if (arithmetic.test(text)) return true;
   if (topic==='observatory' && cardQuestions.has(withoutPunctuation(text))) return true;
   const clauses = clausesOf(text);

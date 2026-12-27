@@ -4,10 +4,10 @@ import { isIP } from 'node:net';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { contextFor as siteContextFor, suggestions, localReply } from '../assistant-content.mjs';
+import { contextFor as siteContextFor, suggestions, localReply, viewReply } from '../assistant-content.mjs';
 import { guides, asksForCommonProperty } from '../constellation-guide.mjs';
 import {
-  assistantScopeReply, isAssistantAnswerInScope, isAssistantContextInScope, isAssistantQuestionInScope,
+  assistantScopeReply, isAssistantAnswerInScope, isAssistantContextInScope, isAssistantQuestionInScope, asksAboutView,
 } from '../assistant-scope.mjs';
 import { createAssistantState } from './assistant-state.mjs';
 
@@ -463,6 +463,9 @@ export function createAssistantServer({
     if (response.destroyed) return;
     if (!isAssistantQuestionInScope(input.message, { topic: input.topic })) {
       return sendJson(response, 200, assistantScopeReply(input.lang));
+    }
+    if (asksAboutView(input.message)) {
+      return sendJson(response, 200, viewReply(input.lang,input.topic,input.featureId,input.activity));
     }
     if (input.featureId && asksForCommonProperty(input.message)) {
       return sendJson(response, 200, guideReply(guides[input.featureId][input.lang]));

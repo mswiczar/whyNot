@@ -65,7 +65,7 @@ function floorHelp(dialog, en, format) {
     : ` El filtro «${name}» muestra ${shown} de los ${primes} primos.`);
 }
 
-function descriptionFor(dialog, app, en) {
+export function descriptionFor(dialog, app, en) {
   const { format } = new Intl.NumberFormat(en ? 'en-US' : 'es-AR');
   if (dialog.id === 'researchModal') return researchHelp(dialog, app, en, format);
   if (dialog.id === 'vertical22Modal') return floorHelp(dialog, en, format);

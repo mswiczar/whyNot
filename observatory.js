@@ -1,6 +1,8 @@
 import { guides, asksForCommonProperty } from './constellation-guide.mjs';
 import { installObservatoryPanel } from './observatory-panel.js';
-import { installLabHelp } from './lab-help.js';
+import { installLabHelp, descriptionFor } from './lab-help.js';
+import { asksAboutView } from './assistant-scope.mjs';
+import { viewReply } from './assistant-content.mjs';
 import { installResearchLanguage } from './demo-research-en.js';
 import { englishFactors } from './demo-catalog-en.js';
 import { demoCopy } from './demo-copy.js';
@@ -234,6 +236,28 @@ export function installObservatory(app) {
       gap:hasRig()?app.activeSequence.find(item=>!item.isPrime):undefined};
   }
   function helpReply(message,lang) {
+    if(asksAboutView(message)){
+      const t=tr(lang);
+      const lab=document.querySelector('dialog[open]:has(.lab-help)');
+      if(lab)return {answer:descriptionFor(lab,app,lang==='en'),sources:[],local:true};
+      const f=current();
+      const node=hasRig() && app.activeSequence[app.seqCursor];
+      const picked=node && box.dataset.picked==='true';
+      const figure=f && app.planetarium.rigView==='figure';
+      const reply=viewReply(lang,'observatory',f?.id,body.dataset.assistantState);
+      if(figure && f.layout==='magic_square_3x3'){
+        reply.answer=t('Ves un cuadrado mágico de 3 × 3 en perspectiva. Parece inclinado por el ángulo de la cámara. Los nueve círculos son primos. Las tres filas y tres columnas doradas suman lo mismo que cada diagonal rosa.',
+          'This is a 3 × 3 magic square in perspective. The camera angle makes it look tilted. All nine circles are primes. Each gold row and column has the same sum as each pink diagonal.');
+        if(picked)reply.answer+=' '+t('Elegiste ','You picked ')+BigInt(node.number).toLocaleString(lang==='en'?'en-US':'es-AR')+'. '+pointRelation(lang);
+        else reply.answer+=' '+information(lang).distinctive;
+      }else if(!f && node && !app.guidedActive){
+        reply.answer=t('En el centro de la vista seleccionaste una familia de números. Los círculos son primos y los contornos rojos señalan compuestos.','The selected group shows a family of numbers. Circles mark primes and red outlines mark composites.')+' '+pointInfo(lang,true)+'. '+pointRelation(lang);
+      }else if(picked)reply.answer+=' '+pointInfo(lang,true)+'. '+pointRelation(lang);
+      if(f && app.planetarium.activePrimes?.length===0){
+        reply.answer+=' '+t('El filtro dejó el fondo sin puntos. La constelación elegida se muestra aparte.','The filter left the background empty. The selected constellation is displayed separately.');
+      }
+      return reply;
+    }
     const copy=demoCopy[lang];
     const promptIndex=copy.stepPrompts.slice(0,3).flat().indexOf(message);
     const id=keyTopic(message) || ['line','prime','axes','axes','sheets','sheets'][promptIndex];

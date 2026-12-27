@@ -265,6 +265,23 @@ async function run() {
         if(q==='demo=1')assert(await get('#guidedCard').isVisible());
       }
       console.log('Observatorio y accesos directos originales');
+      await visit('./?feat=magic_square_3x3_strict_9of9_b10&lang=en');
+      await click('[data-topology="2"]');
+      await click('[data-filter="2"]');
+      await get('.holo-label').filter({hasText:'1,985,003,863'}).click();
+      assert.match(await get('#statusCounter').textContent(),/No background primes/);
+      const requests=api.length;
+      await click('.wn-observation-ask');
+      await ask('por que se ve asi');
+      const response=get('.wn-assistant-log [data-role=assistant]').last();
+      await response.getByText(/cuadrado mágico/).waitFor();
+      assert.match(await response.innerText(),/1\.985\.003\.863 \+ 401\.585\.403\.463 \+ 801\.185\.803\.063 = 1\.204\.756\.210\.389/);
+      assert.equal(await response.locator('.wn-assistant-listen').getAttribute('aria-label'),'Escuchar');
+      await ask('Why does it look like this?');
+      await response.getByText(/magic square/).waitFor();
+      assert.equal(await response.locator('.wn-assistant-listen').getAttribute('aria-label'),'Listen');
+      assert.equal(api.length,requests);
+      await close();
       await visit('./?feat=broken_cube_47&lang=es');
       await click('#wn-observatory-toggle');
       const feature = get('#wn-observatory-feature');

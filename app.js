@@ -16,7 +16,7 @@ import {
 } from "./gematria.js?v=3.0.0";
 import { pick, english, grouped, count as displayCount, workerStatus, axisLabel, letterName } from "./demo-language.js";
 import { HarmonicEngine } from "./audio.js?v=3.0.0";
-import { Planetarium4D } from "./planetarium.js?v=3.3.2";
+import { Planetarium4D } from "./planetarium.js?v=3.3.3";
 
 function normalizeExactVal(raw) {
   const b = toExactBigInt(raw);
@@ -64,7 +64,7 @@ class WhyNotApp {
     this.db.init();
     const elapsed = (performance.now() - t0).toFixed(0);
 
-    const resp = await fetch("./data/discoveries.json?v=3.3.2");
+    const resp = await fetch("./data/discoveries.json?v=3.3.3");
     this.discoveries = await resp.json();
     this.displayCatalog = this.discoveries;
 
@@ -218,9 +218,9 @@ class WhyNotApp {
 
     if (digits <= 6) {
       const count = this.planetarium.rebuildLocalScale(digits, this.activeFilter);
-      this.badge(`${count.toLocaleString("es-ES")} primos`,`${count.toLocaleString("en-US")} primes`);
-      this.status(`Mostrando el 100% de los ${count.toLocaleString("es-ES")} primos reales hasta ${digits} cifras (cero azar)`,
-        `Showing all ${count.toLocaleString("en-US")} matching primes up to ${digits} digits`);
+      this.badge(`Fondo · ${count.toLocaleString("es-ES")} primos`,`Background · ${count.toLocaleString("en-US")} primes`);
+      this.status(count ? `Fondo con ${count.toLocaleString("es-ES")} primos de hasta ${digits} cifras` : 'Ningún primo del fondo pasa el filtro. Las constelaciones se muestran aparte.',
+        count ? `Background with ${count.toLocaleString("en-US")} primes up to ${digits} digits` : 'No background primes match. Constellations are shown separately.');
       this.updateAxesFormulaText();
     } else {
       // Filtros locales (Puentes ת / Solitarios preindexados) se resetean a Todos al leer stream de 7..9 cifras

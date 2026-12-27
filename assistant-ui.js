@@ -1,6 +1,6 @@
 import { addSceneCard } from './scene-question.js';
-import { directAction, localReply, replyLanguage, sceneActions, sourceFor, suggestions } from './assistant-content.mjs';
-import { isAssistantQuestionInScope, assistantScopeReply } from './assistant-scope.mjs';
+import { directAction, localReply, replyLanguage, sceneActions, sourceFor, suggestions, viewReply } from './assistant-content.mjs';
+import { isAssistantQuestionInScope, assistantScopeReply, asksAboutView } from './assistant-scope.mjs';
 import { mountGame, renderVisual } from './assistant-games.js';
 
 const MESSAGE_LIMIT = 600;
@@ -420,12 +420,13 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
     if (active) active.synthesis.cancel();
   }
 
-  function setListenLabel(control, speaking) {
+  function setListenLabel(control, speaking, lang = control?.closest('[lang]')?.lang || session.responseLang) {
     if (!control) return;
-    const label = speaking ? session.copy.stopVoice : session.copy.listen;
+    const copy = COPY[lang] || session.copy;
+    const label = speaking ? copy.stopVoice : copy.listen;
     control.dataset.speaking = String(speaking);
     control.title = label;
-    control.querySelector('span').textContent = label;
+    control.setAttribute('aria-label', label);
   }
 
   function startReading(text, control, lang = control?.closest('[lang]')?.lang || session.responseLang) {
@@ -451,7 +452,7 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
       const timer = window.setTimeout(() => {
         if (speech?.utterance !== utterance) return;
         stopReading();
-        notice.textContent = session.copy.voiceFailed;
+        notice.textContent = COPY[lang].voiceFailed;
       }, 7000);
       speech = { utterance, control, synthesis, timer };
       setListenLabel(control, true);
@@ -464,14 +465,14 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
       utterance.onerror = () => {
         if (speech?.utterance !== utterance) return;
         finishReading();
-        notice.textContent = session.copy.voiceFailed;
+        notice.textContent = COPY[lang].voiceFailed;
       };
       window.dispatchEvent(new Event('whynot:assistant-speak'));
       synthesis.cancel();
       synthesis.speak(utterance);
     } catch {
       finishReading();
-      notice.textContent = session.copy.voiceFailed;
+      notice.textContent = COPY[lang].voiceFailed;
     }
   }
 
@@ -563,8 +564,8 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
     row.append(heading, body);
     if (role === 'assistant') {
       const listen = button('listen');
-      listen.innerHTML = `${icon('voice')}${icon('stop')}<span class="wn-assistant-sr-only"></span>`;
-      setListenLabel(listen, false);
+      listen.innerHTML = icon('voice') + icon('stop');
+      setListenLabel(listen, false, lang);
       listen.addEventListener('click', () => startReading(content, listen));
       const notice = create('p', 'voice-feedback');
       notice.setAttribute('role', 'status');
@@ -880,7 +881,8 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
     const accept = current && session.redirected && /^(s[ií]|dale|bueno|ok|yes|sure|let.s go)[.!]?$/i.test(message);
     const inScope = isAssistantQuestionInScope(message, { topic });
     const requested = current && context?.kind !== 'lab' && scene?.requestedAction(message);
-    const help = current && inScope && scene?.helpReply?.(message, lang);
+    const help = inScope && (current && scene?.helpReply?.(message,lang)
+      || (asksAboutView(message) && viewReply(lang,topic,featureId,page)));
     attempt.help = Boolean(help);
     const direct = accept ? directAction(lang, topic, 'jugamos con un cuarteto')
       : !inScope ? assistantScopeReply(lang)

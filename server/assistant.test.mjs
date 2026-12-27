@@ -296,6 +296,22 @@ test('a built-in English question keeps its explanation if the remote filter dec
   assert.doesNotMatch(reply.answer,/Shall we try/);
 });
 
+test('a question about the active drawing works without a provider and stays bounded',async t=>{
+  const url=await start(t,{env:{},contextFor:realContextFor});
+  const q={topic:'observatory',featureId:'magic_square_3x3_strict_9of9_b10',history:[],
+    activity:'vista=figure · digits=5 · time=off · n=1985003863 · prime'};
+  for(const message of ['por que se ve asi','¿Por qué se ve así?', 'quiero preguntar por que se ve asi', 'y por qué se ve así']){
+    const reply=await (await post(url,{...q,lang:'es',message})).json();
+    assert.equal(reply.local,true);
+    assert.match(reply.answer,/cuadrado mágico/);
+    assert.match(reply.answer,/1\.204\.756\.210\.389/);
+  }
+  const en=await (await post(url,{...q,lang:'en',message:'Why does it look like this?'})).json();
+  assert.match(en.answer,/magic square/);
+  const unrelated=await (await post(url,{...q,lang:'es',message:'por que se ve asi y dame una receta de pizza'})).json();
+  assert.deepEqual(unrelated,assistantScopeReply('es'));
+});
+
 test('a comparison uses the verified guide in either language without calling a provider', async (t) => {
   let calls=0;
   const url=await start(t,{

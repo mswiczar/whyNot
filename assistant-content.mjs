@@ -137,6 +137,41 @@ function explain(lang, key, action) {
   return {answer:knowledge[key][lang === 'en' ? 1 : 0], sources:linked[key] || [key], action};
 }
 
+// Read only known view identifiers, never echo arbitrary client-supplied activity.
+export function viewReply(lang,topic,featureId,activity='') {
+  const t=(es,en)=>lang==='en'?en:es;
+  const reply=answer=>({answer,sources:[],local:true});
+  const guide=topic==='observatory' && Object.hasOwn(guides,featureId) && guides[featureId][lang];
+  const mode=activity.match(/\bvista=(line|recta|plano|cube|digits|nine|columns|figure)\b/)?.[1];
+  const digits=Number(activity.match(/\bdigits=([3-9])\b/)?.[1]);
+  if(topic!=='observatory' && topic!=='home')return reply(knowledge[topic][lang==='en'?1:0]);
+  if(mode==='plano')return reply(knowledge.home[lang==='en'?1:0]);
+  if(mode==='line'||mode==='recta')return reply(t(
+    'En la recta, cada número se coloca según su valor. Por eso hay huecos distintos entre los primos. Del 79 al 83 hay 4 unidades y del 83 al 89 hay 6. El segundo espacio es una vez y media el primero.',
+    'On the number line, position follows value. Primes leave uneven gaps. From 79 to 83 the gap is 4, and from 83 to 89 it is 6. The second gap is one and a half times the first.'));
+  if(mode==='nine')return reply(t(
+    'Cada hoja agrupa números que llegan al mismo dígito al sumar sus cifras. El 97 cae en la hoja 7 porque 9 + 7 = 16 y 1 + 6 = 7. Las hojas 3, 6 y 9 quedan casi vacías porque solo el 3 es primo entre los múltiplos de 3.',
+    'Each sheet groups numbers with the same repeated digit sum. 97 lands on sheet 7 because 9 + 7 = 16 and 1 + 6 = 7. Sheets 3, 6 and 9 are nearly empty because 3 itself is the only prime multiple of 3.'));
+  if(mode==='columns')return reply(knowledge.floor[lang==='en'?1:0]);
+  if(mode==='digits'||mode==='cube'){
+    if(mode==='digits'||digits===3)return reply(t('Cada eje toma una de las tres últimas cifras. El 97 se lee como 097 y queda en (7, 9, 0). Si dos números terminan igual, sus puntos se superponen.',
+      'The three axes use the last three digits. Read 97 as 097 to place it at (7, 9, 0). Matching endings overlap.'));
+    return reply(digits>6?t('Cada eje toma un bloque de tres cifras. Por eso los millones, miles y unidades forman un cubo.','Each axis uses a three-digit block. The millions, thousands and units form a cube.'):
+      t('Los últimos tres dígitos ubican cada punto en un eje y los miles en otro. La altura cuenta cuántos primos se forman con las mismas cifras. Por eso aparecen pisos de puntos a la misma altura.',
+        'The last three digits set one coordinate and the thousands set another. Height counts how many primes share the same digits. Families of equal size form layers.'));
+  }
+  if(guide){
+    if(featureId.startsWith('magic_square_'))return reply(t(
+      'Ves un cuadrado mágico de 3 × 3 en perspectiva. Parece inclinado por el ángulo de la cámara. Los nueve círculos son primos. Las líneas doradas unen filas y columnas y las rosas trazan las diagonales. Las ocho sumas coinciden.',
+      'This is a 3 × 3 magic square in perspective. It looks tilted because of the camera angle. All nine circles are primes. Gold lines trace the rows and columns, and pink lines mark the diagonals. All eight sums match.')+' '+guide.distinctive);
+    if(featureId.startsWith('broken_cube_'))return reply(t(
+      'Hay tres decisiones independientes y cada una tiene dos opciones. Por eso aparecen 2 × 2 × 2 = 8 esquinas. Cada arista cambia una decisión. La caja roja muestra dónde falla la primalidad.',
+      'Three independent choices have two options each. That gives 2 × 2 × 2 = 8 corners. Each edge changes one choice. The red box marks the composite corner.')+' '+guide.meaning);
+    return reply(guide.meaning+' '+guide.distinctive);
+  }
+  return reply(knowledge.home[lang==='en'?1:0]);
+}
+
 export function directAction(lang, topic, message) {
   const s = normalize(message);
   const say = (action, es, en) => ({answer:lang === 'en' ? en : es, sources:[], action});

@@ -14,7 +14,7 @@
 - **Publicación · Hipercubos de primos de dimensión arbitraria:** [Español](https://whynot.moshito.work/dimension-arbitraria/) · [English](https://whynot.moshito.work/dimension-arbitraria/en/)
 - **Publicación · Cuadrados mágicos `3×3` de nueve primos con las mismas letras:** [Español](https://whynot.moshito.work/cuadrado-magico/) · [English](https://whynot.moshito.work/cuadrado-magico/en/)
 
-## Portada, observatorio y asistente · v3.3.3
+## Portada, observatorio y asistente · v3.3.4
 
 La portada en español e inglés invita a seguir el 97 desde la recta hasta una cuadrícula de decenas y unidades. **Escuchar y jugar** inicia un recorrido narrado. **Abrir el observatorio** lleva al [explorador de seis pasos en español](https://whynot.moshito.work/?demo=1&lang=es) o [en inglés](https://whynot.moshito.work/?demo=1&lang=en). El selector **ES / EN** cambia el idioma de la guía, el oráculo, los filtros y los paneles del laboratorio sin perder el paso ni la selección.
 
@@ -26,13 +26,13 @@ Los cinco pasos de la visita del 97 incluyen pistas y la figura del cubo con sie
 
 En el [observatorio](https://whynot.moshito.work/?demo=1&lang=es), escribí en el campo **Preguntá por la recta…** o tocá el 97 y elegí **Preguntar por este punto**. En escritorio, la conversación queda junto a la escena. En celular aparece debajo. **Cómo leerlo** explica los símbolos, las 22 letras, el piso de un número y la diferencia entre un conteo exacto y una muestra visual.
 
-Con **Jugar** podés contestar tocando una de tres opciones o escribiendo A, B o C. Hay pistas y un reto por figura. Los aciertos se guardan en el navegador cuando el almacenamiento local está disponible. El progreso se comparte entre español e inglés. El juego y las respuestas de la leyenda funcionan sin consumir consultas de IA.
+Con **Jugar** podés contestar tocando una de tres opciones o escribiendo A, B o C. Hay pistas y un reto por figura. Los aciertos se guardan en el navegador cuando el almacenamiento local está disponible. El progreso se comparte entre español e inglés. Los botones del juego y la leyenda funcionan sin gastar consultas. Toda respuesta escrita pasa por inferencia. Al enviar una pregunta escrita, DeepSeek recibe el contexto de la escena y los últimos mensajes. Si se corta la conexión, podés volver a conectarte desde el chat.
 
 **Constelaciones** permite elegir entre 27 figuras. Cada ficha explica qué tiene de particular y propone una pregunta abierta y un reto. Al tocar un punto, se detiene el movimiento y aparece una nota sobre el número. Usá **Preguntar por este punto** para conversar en español o inglés. El asistente conserva la selección y puede cambiar de representación, mostrar un compuesto o señalar el siguiente punto. Las ayudas también están en los paneles de hallazgos, pisos y cantidades por cifras.
 
 Las vistas **Figura**, **Cifras**, **9 hojas** y **Recta** redistribuyen los mismos puntos. En Cifras se usan las tres últimas cifras. En 9 hojas el ángulo indica la raíz digital y el radio sigue el orden de los valores. Una proyección puede superponer números. El catálogo muestra una selección de ocho miembros de la familia de 4.333 primos que reordenan 12345679. El censo y las fichas bilingües se verifican con `node --test tests/constelaciones.test.mjs`.
 
-La guía local funciona con archivos estáticos. Para el chat por inferencia y el buzón privado, consultá la [configuración del asistente](server/README.md). TypeSafe Jev usa DigitalOcean Serverless Inference y DeepSeek responde por su API directa. Las claves se guardan fuera de la raíz pública. Los comandos de la interfaz emplean acciones predefinidas y nunca ejecutan código generado.
+Las figuras, las leyendas y las opciones de juego funcionan con archivos estáticos. Para el chat por inferencia y el buzón privado, consultá la [configuración del asistente](server/README.md). TypeSafe Jev usa DigitalOcean Serverless Inference y DeepSeek responde por su API directa. Las claves se guardan fuera de la raíz pública. Los comandos de la interfaz emplean acciones predefinidas y nunca ejecutan código generado.
 
 ## Investigación de hipercubos de primos
 
@@ -61,7 +61,7 @@ Para una revisión independiente, empezá por el [prompt para Claude](investigac
 
 ## Cómo ejecutarlo localmente
 
-Para usar también las rutas del asistente y el buzón, ejecutá `npm run dev` con Node.js 22 y abrí [la vista local](http://127.0.0.1:8470/). Sin credenciales solo se activa la guía local. `npm test` prueba el servidor con respuestas simuladas, el contexto, los enlaces y la aritmética de los juegos. En un entorno que tenga `playwright-core` y su navegador instalados, `node tools/probar-portada.cjs` comprueba el sitio local con los proveedores y la voz simulados. La variable `WHYNOT_WEBKIT=1` selecciona WebKit.
+Para usar también las rutas del asistente y el buzón, ejecutá `npm run dev` con Node.js 22 y abrí [la vista local](http://127.0.0.1:8470/). Sin credenciales se puede explorar y jugar, pero el chat necesita conexión a DeepSeek. `npm test` prueba el servidor con respuestas simuladas, el contexto, los enlaces y la aritmética de los juegos. En un entorno que tenga `playwright-core` y su navegador instalados, `node tools/probar-portada.cjs` comprueba el sitio local con los proveedores y la voz simulados. La variable `WHYNOT_WEBKIT=1` selecciona WebKit.
 
 No requiere compilación (incluye Three.js en `vendor/` para funcionar directo o en GitHub Pages):
 

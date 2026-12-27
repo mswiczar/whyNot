@@ -14,7 +14,7 @@ function button(parent, text, click) {
   return btn;
 }
 const language = lang => (es, en) => lang === 'en' ? en : es;
-const clean = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+
 const isPrime = n => {
   if (!Number.isInteger(n) || n < 2) return false;
   for (let i=2; i*i<=n; i++) if (n%i === 0) return false;
@@ -166,11 +166,10 @@ function moveHome(number, unfolded) {
   return target;
 }
 
-function readNumber(message, previousActivity) {
-  const value = message.match(/\b\d+\b/)?.[0];
-  if (value && Number(value) > 99) return null;
-  const state = document.body.dataset.assistantState || previousActivity || '';
-  return Number(value ?? state.match(/\bn=(\d{1,2})\b/)?.[1] ?? 97);
+function plotNumber(value,previousActivity) {
+  if (value!=null) return Number.isInteger(value) && value>=0 && value<=99 ? value : null;
+  const state=document.body.dataset.assistantState||previousActivity||'';
+  return Number(state.match(/\bn=(\d{1,2})\b/)?.[1] ?? 97);
 }
 
 export function question(id, round, lang, first=97) {
@@ -204,9 +203,9 @@ export function question(id, round, lang, first=97) {
     why:front[3]+' + '+shift+' = '+answer+t('. Las ocho esquinas son primas.','. All eight corners are prime.')};
 }
 
-export function mountGame(host,{lang,id,message='',onActivity,onSpeak,autoRead,onAsk}) {
+export function mountGame(host,{lang,id,number,onActivity,onSpeak,autoRead,onAsk}) {
   const t = language(lang);
-  const first = readNumber(message,'') ?? 97;
+  const first = plotNumber(number,'') ?? 97;
   let round=0, solved=false, q, answers, feedback, spoken, attempts, activeButtons, tiles;
   host.classList.add('wn-math');
   const say = text => { spoken=text; if(autoRead()) onSpeak(text); };
@@ -281,17 +280,7 @@ export function mountGame(host,{lang,id,message='',onActivity,onSpeak,autoRead,o
     say(text);
   }
   begin();
-  return {tryAnswer(text){
-    const s=clean(text).replace(/[.!?]+$/,'');
-    if (/^(otra|otro|otro reto|siguiente|next|next round|another)$/.test(s)) {round++;begin();return true;}
-    if (/^(pista|una pista|dame una pista|hint|give me a hint|a hint)$/.test(s)) {hint();return true;}
-    if(solved) return false;
-    const item=s.match(/^(?:(?:la|el|es|opcion|the|answer|option|i think|creo que es)\s+)*([abc]|\d+)$/);
-    if(!item) return false;
-    const i=/^[abc]$/.test(item[1])?'abc'.indexOf(item[1]):answers.indexOf(Number(item[1]));
-    if(i<0){feedback.textContent=t('Elegí A, B o C.','Choose A, B or C.');return true;}
-    choose(i);return true;
-  }};
+  return {choose};
 }
 
 export function describeAxes() {
@@ -340,8 +329,7 @@ function research(host,t) {
   });
 }
 
-function exploreCeilings(host, t, message, onActivity) {
-  const width = Number(message.match(/\b(\d+)\s*(?:letras|letters)\b/i)?.[1]);
+function exploreCeilings(host, t, width, onActivity) {
   const label = $('label',host);
   const count = $('strong',label);
   const input = $('input',label);
@@ -370,14 +358,14 @@ function exploreCeilings(host, t, message, onActivity) {
   return show();
 }
 
-export function renderVisual(host,{lang,id,message,previousActivity,onViewPage,onActivity}) {
+export function renderVisual(host,{lang,id,number,letters,enabled,previousActivity,onViewPage,onActivity}) {
   host.classList.add('wn-math');
   const t=language(lang);
   let target=null;
   let summary='';
   if(id==='proponer'){research(host,t);return '';}
   if(id==='ver_recta'||id==='ver_plano'){
-    const n=readNumber(message,previousActivity);
+    const n=plotNumber(number,previousActivity);
     if(n===null){$('p',host,t('El gráfico admite números del 0 al 99.','This plot shows numbers from 0 to 99.'));return '';}
     const grid=id==='ver_plano';
     target=moveHome(n,grid);
@@ -388,14 +376,13 @@ export function renderVisual(host,{lang,id,message,previousActivity,onViewPage,o
   }else if(axes.includes(id)){
     const controls=document.querySelector('.axis-toggles');
     if(!controls)return '';
-    const s=clean(message);
+
     for(const a of 'abcd'){
       if(id!=='ejes_cero' && id!=='eje_'+a)continue;
       const btn=document.getElementById('toggleAxis'+a.toUpperCase());
       const was=btn.getAttribute('aria-pressed')==='true';
-      const off=/apaga|desactiva|turn off|switch off|\boff\b/.test(s);
-      const on=/activa|encend|turn on|switch on|\bon\b/.test(s);
-      if(id==='ejes_cero' || off ? was : (on ? !was : true)) btn.click();
+      const desired=id==='ejes_cero'?false:enabled;
+      if (typeof desired!=='boolean'||desired!==was)btn.click();
     }
     summary=describeAxes();
     $('strong',host,summary);
@@ -410,7 +397,7 @@ export function renderVisual(host,{lang,id,message,previousActivity,onViewPage,o
     const ref=sourceFor(lang,key);
     $('strong',host,id==='mostrar_cuartetos'?t('¿Cuántos cuartetos caben?', 'How many quartets fit?'):ref.title);
     if(id==='mostrar_cuartetos'){
-      summary=exploreCeilings(host,t,message,onActivity);
+      summary=exploreCeilings(host,t,letters,onActivity);
       const details=$('details',host);
       $('summary',details,t('Ejemplo real con tres letras','Actual example with three letters'));
       for(const b of [20,140,260,470])face(details,[1,3,7,9].map(r=>'+'+(b+r)));

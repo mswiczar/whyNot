@@ -636,6 +636,19 @@
   margin: 0;
 }
 
+.wn-assistant-feedback:is([data-state="error"], :has(.wn-assistant-recovery:not([hidden]))) {
+  margin-block-start: 0.65rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #816b4d;
+  border-radius: 0.75rem;
+  background: #2a211d;
+}
+
+.wn-assistant-feedback:is([data-state="error"], :has(.wn-assistant-recovery:not([hidden]))) p {
+  margin: 0;
+  color: #ffe1b3;
+}
+
 .wn-assistant-feedback[data-state="pending"] .wn-assistant-typing {
   display: inline-flex;
   flex: none;
@@ -984,7 +997,7 @@
 }
 
 .wn-assistant-dialog.wn-docked.wn-assistant-compact .wn-assistant-header {
-  padding-block: 0;
+  padding-block: 0.2rem 0;
 }
 
 .wn-assistant-dialog.wn-docked.wn-assistant-compact .wn-assistant-mark {
@@ -999,7 +1012,7 @@
   min-height: 22px;
 }
 
-.wn-assistant-dialog.wn-docked.wn-assistant-compact:has(.wn-assistant-form textarea:focus) .wn-assistant-connection:not([open]) {
+.wn-assistant-dialog.wn-docked.wn-assistant-compact:has(.wn-assistant-form textarea:focus) .wn-assistant-connection:not([open]):has([data-mode="remote"]) {
   display: none;
 }
 
@@ -1016,7 +1029,7 @@
 }
 
 .wn-assistant-dialog.wn-docked.wn-assistant-compact .wn-assistant-form textarea {
-  max-height: 2.75rem;
+  max-height: clamp(2.75rem, calc(var(--wn-viewport-height, 100dvh) - 20rem), 4.25rem);
 }
 
 @media not all and (min-width: 1100px) and (min-height: 620px) {
@@ -1046,3 +1059,99 @@
 .wn-scene-quiz button[data-correct=false] { opacity:.65; }
 .wn-scene-quiz p { margin:0; font-size:.9rem; color:var(--wn-assistant-gold); }
 .wn-scene-quiz p:empty { display:none; }
+
+/* Share the title and connection rows with the window controls. */
+.wn-docked:not(.wn-assistant-compact) .wn-assistant-header:not(:has(.wn-assistant-connection[open])) > .wn-assistant-window-actions {
+  grid-area: 1 / 2 / 3 / 3;
+}
+.wn-docked .wn-assistant-connection:not([open]) {
+  grid-column: 1;
+}
+.wn-assistant-dialog .wn-assistant-header > .wn-assistant-retry {
+  grid-column: 1 / -1;
+  margin-block: 0.15rem 0.35rem;
+  border-color: #83bce4;
+  background: #203b56;
+  color: #e7f4ff;
+  text-align: center;
+}
+.wn-assistant-dialog .wn-assistant-header > .wn-assistant-retry:hover {
+  background: #2c4d6c;
+}
+.wn-docked:not(.wn-assistant-compact) .wn-assistant-header:has(.wn-assistant-connection:not([open]) + .wn-assistant-retry:not([hidden])) > .wn-assistant-window-actions {
+  grid-area: 1 / 2 / 2 / 3;
+  justify-self: end;
+}
+.wn-docked .wn-assistant-connection:not([open]) + .wn-assistant-retry {
+  grid-area: 2 / 2 / 3 / 3;
+}
+.wn-docked.wn-assistant-compact .wn-assistant-window-actions {
+  justify-self: end;
+}
+.wn-docked.wn-assistant-compact .wn-assistant-header > .wn-assistant-retry {
+  min-height: 36px;
+}
+.wn-docked .wn-assistant-compose {
+  border-color: #6798c3;
+  border-radius: 0.92rem;
+  background: #0c192b;
+}
+.wn-docked .wn-assistant-compose:focus-within {
+  border-color: #80d3ff;
+  box-shadow: 0 0 0 3px #78ceff20;
+}
+.wn-docked .wn-assistant-form textarea {
+  padding-inline: 0.65rem;
+  caret-color: var(--wn-assistant-cyan);
+  scrollbar-width: thin;
+  scrollbar-color: #546884 transparent;
+}
+@media (forced-colors: none) {
+  .wn-docked .wn-assistant-form textarea:focus-visible {
+    outline: none;
+  }
+}
+.wn-docked .wn-assistant-log {
+  gap: 0.65rem;
+}
+.wn-docked .wn-assistant-log > .wn-assistant-message[data-role="assistant"] {
+  width: 100%;
+  padding: 0 0.1rem 0.35rem;
+  border: 0;
+  background: transparent;
+}
+.wn-docked .wn-assistant-message[data-role="assistant"] .wn-assistant-message-text {
+  line-height: 1.5;
+}
+.wn-docked .wn-assistant-message[data-role="user"] {
+  max-width: 92%;
+  padding: 0.5rem 0.8rem;
+  border-radius: 0.9rem 0.9rem 0.25rem 0.9rem;
+}
+.wn-docked .wn-assistant-message[data-role="user"] .wn-assistant-message-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.wn-docked .wn-assistant-message[data-role="user"] .wn-assistant-message-text {
+  margin: 0;
+}
+.wn-assistant-dialog.wn-docked .wn-assistant-welcome {
+  padding: 0.55rem 0.75rem;
+  background: #101e33;
+}
+.wn-docked .wn-assistant-welcome::after {
+  display: none;
+}
+.wn-docked .wn-assistant-header .wn-assistant-mode[data-mode="remote"] {
+  color: #8de5c6;
+}
+.wn-docked .wn-assistant-header .wn-assistant-mode[data-mode="remote"]::before {
+  background: currentColor;
+}
+.wn-assistant-header .wn-assistant-mode[data-mode="local"] {
+  color: #ffe1b3;
+}

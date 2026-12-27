@@ -1,7 +1,3 @@
-export function asksForCommonProperty(message) {
-  return /^(?:¿?qué tienen en común estos números|what do these numbers have in common)[?!.]?$/iu.test(message.trim());
-}
-
 export const guides = {
   vertical_floor3_70primes: {
     es: {

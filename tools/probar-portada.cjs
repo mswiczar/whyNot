@@ -6,6 +6,15 @@ assert(['127.0.0.1','localhost'].includes(new URL(root).hostname));
 const out = process.env.WHYNOT_SCREENSHOTS;
 const engine = process.env.WHYNOT_WEBKIT ? webkit : chromium;
 const pages = ['hipercubo','dimension-arbitraria','cuadrado-magico'];
+const tesseract = 'hypercube_4d_uniform12_123831797179';
+const tesseractReplies = new Map([
+  ['contame que significa', 'Es un cubo de cuatro dimensiones con 16 vértices primos de doce cifras.'],
+  ['que significa', 'Cada vértice representa un número distinto formado con las mismas letras.'],
+  ['explicame mas', 'Desde el número inicial podés tomar o saltear cada uno de los cuatro pasos.'],
+]);
+const magicSquare = 'magic_square_3x3_strict_9of9_b10';
+const pizza = 'dame una receta de pizza';
+const answer = (lang, text, fields={}) => ({lang,answer:text,sources:[],...fields});
 
 async function run() {
   const browser = await engine.launch({headless:true, timeout:30000, executablePath:process.env.WHYNOT_BROWSER || undefined,
@@ -16,6 +25,29 @@ async function run() {
     const errors = [];
     const api = [], ideas = [];
     let remote = false;
+    const replies = new Map([
+      ['Mostrame el 37 en la recta', answer('es','Busquemos el 37 en la recta.',{action:'ver_recta',number:37})],
+      ['Ahora separá sus cifras', answer('es','Separemos las decenas y las unidades.',{action:'ver_plano',number:37})],
+      ['Mostrame el 25/32', answer('es','Acá tenés el 25/32.',{action:'mostrar_25'})],
+      ['¿Cuántos cuartetos hay con 7 letras?', answer('es','Probá cambiar la cantidad de letras.',{action:'mostrar_cuartetos',letters:7})],
+      ['Quiero jugar con un cuarteto', answer('es','Probemos con un cuarteto.',{action:'cuarteto'})],
+      ['Quiero proponer una investigación', answer('es','Escribí tu pregunta.',{action:'proponer'})],
+      ['¿Qué tiempo hace hoy en Madrid?', answer('es','Puedo ayudarte con los hallazgos matemáticos de whyNot.',{declined:true})],
+      ['¿Qué significa desaplanar?', answer('es','Compará la recta con el plano.',{action:'ver_plano',number:97})],
+      ['What does unfolding mean?', answer('en','Read the tens and ones on the grid.')],
+      ['¿Por qué el 97 es primo?', answer('es','El 97 solo es divisible por 1 y por 97.')],
+      ['Activá el eje A', answer('es','Mirá el vértice después de activar el eje A.',{action:'eje_a',enabled:true})],
+      ['Apagá el eje A', answer('es','Volvemos al vértice con el eje A apagado.',{action:'eje_a',enabled:false})],
+      ['Turn on axis A', answer('en','Look at the vertex after enabling axis A.',{action:'eje_a',enabled:true})],
+      ['Turn off axis A', answer('en','Look at the vertex after disabling axis A.',{action:'eje_a',enabled:false})],
+      ['Why are there circles?', answer('en','Each tiny dot in the background is a prime number.')],
+      ['Why are there 22 columns?', answer('en','The 22 Hebrew letters each have a column.')],
+      ['por que se ve asi', answer('es','El cuadrado mágico se inclina en esta proyección. Una fila muestra 1.985.003.863 + 401.585.403.463 + 801.185.803.063 = 1.204.756.210.389.')],
+      ['Why does it look like this?', answer('en','The projection tilts the magic square while preserving each row sum.')],
+      ['Why is this point composite?', answer('en','This point represents 713,131, which equals 47 × 15,173.',{action:'scene_point'})],
+      [pizza, answer('es','Puedo ayudarte con los números de esta pantalla.',{declined:true})],
+      ...Array.from(tesseractReplies,([question,text])=>[question,answer('es',text)]),
+    ]);
     page.on('pageerror',err=>errors.push(err.message));
     await page.route('**/*', async route=>{
       const request=route.request(), url=new URL(request.url());
@@ -26,9 +58,14 @@ async function run() {
       }
       if(url.pathname!=='/api/assistant')return route.continue();
       if(request.method()==='GET')return route.fulfill({json:{available:remote,jev:remote}});
+      if(request.method()!=='POST')return route.fulfill({status:405,json:{error:'method_not_allowed'}});
       const body=request.postDataJSON();
       api.push(body);
-      return route.fulfill({json:{answer:body.lang==='en'?'Read the tens and ones on the grid.':'Probá las decenas y las unidades.',action:body.topic==='observatory'?'scene_point':'ver_plano',sources:['number']}});
+      if(!remote)return route.fulfill({status:503,json:{error:'unavailable'}});
+      const reply=replies.get(body.message);
+      if(reply)return route.fulfill({json:reply});
+      errors.push('Consulta sin respuesta simulada: '+body.message);
+      return route.fulfill({status:500,json:{error:'mock_missing'}});
     });
     // Simulaciones de la síntesis y el reconocimiento de voz.
     await page.addInitScript(()=>{
@@ -73,6 +110,16 @@ async function run() {
       await open();
       await get('.wn-assistant-research').waitFor();
       assert(await page.evaluate(()=>{const d=document.querySelector('dialog[open]');return d.scrollWidth<=d.clientWidth+1;}));
+      if(w===375){
+        const offlineQuestion='What does unfolding mean?';
+        const beforeOffline=api.length;
+        await ask(offlineQuestion);
+        await get('.wn-assistant-feedback[data-state=error]').waitFor();
+        assert.equal(api.length,beforeOffline+1);
+        assert.equal(api.at(-1).message,offlineQuestion);
+        assert.equal(await get('#whynot-assistant-message').inputValue(),offlineQuestion);
+        assert.equal(await get('.wn-assistant-log [data-role=assistant]').count(),0);
+      }
       await close();
     }
     console.log('Portada ES/EN y chat sin desborde en seis anchos');
@@ -98,15 +145,24 @@ async function run() {
     await get('#tourMount [data-assistant="juego"]').waitFor();
     await click('[data-story-close]');
     await open();
+    await get('.wn-assistant-mode[data-mode=local]').waitFor();
+    const reconnect=get('.wn-assistant-header > .wn-assistant-retry');
+    await reconnect.waitFor();
+    assert.match(await reconnect.innerText(),/reconectar/i);
+    remote=true;
+    await reconnect.click();
+    await get('.wn-assistant-mode[data-mode=remote]').waitFor();
     await screen('bienvenida-chat');
     await click('.wn-assistant-minimize');
     await click('[data-assistant=resume]');
     await click('.wn-assistant-mic');
     await page.waitForFunction(()=>document.getElementById('whynot-assistant-message').value.includes('37'));
-    assert.equal(api.length,0);
     await click('.wn-assistant-send');
+    await get('.wn-assistant-log .wn-assistant-visual canvas').first().waitFor();
     assert.match(await state(),/n=37, vista=recta/);
+    assert.equal(api.at(-1).message,'Mostrame el 37 en la recta');
     await ask('Ahora separá sus cifras');
+    await get('.wn-assistant-log .wn-assistant-visual canvas').nth(1).waitFor();
     assert.match(await state(),/n=37, vista=plano/);
     await screen('conversacion');
     await get('.wn-assistant-visual button').last().click();
@@ -132,6 +188,7 @@ async function run() {
     await screen('cubo-chat');
     await ask('¿Cuántos cuartetos hay con 7 letras?');
     const slider=get('.wn-math input[type=range]');
+    await slider.waitFor();
     assert.equal(await slider.inputValue(),'7');
     assert.deepEqual(await get('.wn-math-maxima strong').allTextContents(),['18','13','14','19']);
     await slider.fill('5');
@@ -139,19 +196,39 @@ async function run() {
     await screen('cuartetos');
     await ask('Quiero jugar con un cuarteto');
     await get('.wn-math-options').waitFor();
+    const quartetOption=await get('.wn-math-options button').getByText(/^[ABC] · 11$/).innerText();
+    const choice=quartetOption[0].toLowerCase();
+    replies.set('11',answer('es','Probemos esa opción.',{action:'answer_'+choice}));
+    const beforeGameAnswer=api.length;
     await ask('11');
-    assert.match(await msg(),/Acertaste/);
+    await get('.wn-assistant-game').getByText(/Acertaste/).waitFor();
+    assert.equal(api.length,beforeGameAnswer+1);
+    assert.equal(api.at(-1).message,'11');
+    assert.match(api.at(-1).activity,/cuarteto/);
     await checkFrame();
     await screen('reto');
     for(const game of ['recta','cubo']){
+      const beforeLocalGame=api.length;
       await click('[data-view=play]');await click('[data-game='+game+']');
-      await ask(game==='recta'?'37':'109');
+      let solution=109;
+      if(game==='recta'){
+        const clue=await get('.wn-assistant-game canvas').getAttribute('aria-label');
+        const digits=clue.match(/(\d) decenas y (\d) unidades/);
+        assert(digits,clue);
+        solution=Number(digits[1]+digits[2]);
+      }
+      await get('.wn-assistant-game .wn-math-options button').getByText(new RegExp('^[ABC] · '+solution+'$')).click();
       assert.match(await get('.wn-assistant-game').innerText(),/Acertaste/);
+      assert.equal(api.length,beforeLocalGame);
     }
-    await click('.wn-assistant-reset');await click('.wn-assistant-research');
+    await click('.wn-assistant-reset');
+    const beforeResearch=api.length;
+    await click('.wn-assistant-research');
     assert.equal(ideas.length,0);
     const idea=get('.wn-math textarea');
     await idea.fill('¿Hay un cuadrado mágico con más de nueve primos?');
+    assert.equal(api.length,beforeResearch+1);
+    assert.equal(api.at(-1).message,'Quiero proponer una investigación');
     await click('.wn-math button[type=submit]');
     await get('.wn-math').getByText(/Gracias/).waitFor();
     assert.equal(ideas.length,1);
@@ -160,28 +237,28 @@ async function run() {
     await get('.wn-math textarea').waitFor();
     assert.equal(ideas.length,1);
     await close();
-    assert.equal(api.length,0);
     console.log('Recorrido, voz simulada, callbacks, tres juegos y buzón');
-    remote=true;
     await open();
     assert.match(await get('.wn-assistant-connection').innerText(),/DigitalOcean/);
-    await ask('¿Qué tiempo hace hoy en Madrid?');
-    assert.equal(api.length,0);
-    assert.match(await msg(),/Este espacio es para jugar con números/);
+    const weatherQuestion='¿Qué tiempo hace hoy en Madrid?';
+    const firstHomeRequest=api.length;
+    await ask(weatherQuestion);
+    await get('.wn-assistant-log').getByText(replies.get(weatherQuestion).answer,{exact:true}).waitFor();
+    assert.equal(api.length,firstHomeRequest+1);
+    assert.equal(api.at(-1).message,weatherQuestion);
     await ask('¿Qué significa desaplanar?');
     await get('.wn-assistant-visual canvas').last().waitFor();
-    assert.equal(api.length,1);
-    assert(!JSON.stringify(api).includes('Madrid'));
-    assert.match(api[0].activity,/home/);
+    assert.equal(api.length,firstHomeRequest+2);
+    assert(!JSON.stringify(api.at(-1).history).includes('Madrid'));
+    assert.match(api.at(-1).activity,/home/);
     await ask('What does unfolding mean?');
     await get('.wn-assistant-log').getByText('Read the tens and ones on the grid.').waitFor();
-    assert.equal(api.at(-1).lang,'en');
+    assert.equal(api.at(-1).lang,'es');
     assert.equal(await get('.wn-assistant-log .wn-assistant-message').last().getAttribute('lang'),'en');
     await ask('¿Por qué el 97 es primo?');
-    await get('.wn-assistant-log .wn-assistant-visual').nth(2).waitFor();
+    await get('.wn-assistant-log').getByText('El 97 solo es divisible por 1 y por 97.').waitFor();
     assert.equal(api.at(-1).lang,'es');
     await close();
-    remote=false;
     for(const article of pages)for(const lang of ['es','en']){
       await visit('./'+article+'/'+(lang==='es'?'':'en/'));
       await fits();
@@ -191,14 +268,14 @@ async function run() {
       await open();
       if(article==='hipercubo'){
         await ask(lang==='es'?'Activá el eje A':'Turn on axis A');
-        assert.equal(await get('#toggleAxisA').getAttribute('aria-pressed'),'true');
+        await get('#toggleAxisA[aria-pressed=true]').waitFor();
         assert.equal((await get('#readoutNumber').textContent()).replace(/\D/g,''),'829251193');
         await ask(lang==='es'?'Apagá el eje A':'Turn off axis A');
-        assert.equal(await get('#toggleAxisA').getAttribute('aria-pressed'),'false');
+        await get('#toggleAxisA[aria-pressed=false]').waitFor();
       }
       await close();
     }
-    console.log('Respuesta de IA simulada, límite temático, seis publicaciones y controles A');
+    console.log('Reconexión y respuesta simuladas, seis publicaciones y controles del eje A');
     if(engine===chromium){
       for (const width of [375,1440]) {
         await page.setViewportSize({width,height:width===375?812:900});
@@ -211,13 +288,17 @@ async function run() {
         assert.equal(await page.evaluate(()=>document.querySelector('#whynot-assistant').matches(':modal')),false);
         assert.equal(await page.evaluate(()=>document.activeElement.id),'whynot-assistant-message');
         await get('.wn-assistant-log').getByText(/tiny dot/).waitFor();
+        assert.equal(api.at(-1).message,'Why are there circles?');
         await close();
         await click('.wn-map-key summary');
         await get('.wn-key-topics button').getByText('22 letters',{exact:true}).click();
         assert.equal(await get('.wn-key-letters span').count(),22);
         assert.equal(await get('.wn-key-letters .used').count(),2);
+        const beforeSuggestion=api.length;
         await click('.wn-key-ask');
         await get('.wn-assistant-log').getByText(/The 22 Hebrew letters/).waitFor();
+        assert.equal(api.length,beforeSuggestion+1);
+        assert.equal(api.at(-1).message,'Why are there 22 columns?');
         await close();
         assert.match(await get('#statusCounter').textContent(),/primes/);
         assert.match(await get('#btnGuideNext').innerText(),/Unfold/);
@@ -265,7 +346,7 @@ async function run() {
         if(q==='demo=1')assert(await get('#guidedCard').isVisible());
       }
       console.log('Observatorio y accesos directos originales');
-      await visit('./?feat=magic_square_3x3_strict_9of9_b10&lang=en');
+      await visit('./?feat='+magicSquare+'&lang=en');
       await click('[data-topology="2"]');
       await click('[data-filter="2"]');
       await get('.holo-label').filter({hasText:'1,985,003,863'}).click();
@@ -275,12 +356,15 @@ async function run() {
       await ask('por que se ve asi');
       const response=get('.wn-assistant-log [data-role=assistant]').last();
       await response.getByText(/cuadrado mágico/).waitFor();
+      assert.equal(api.length,requests+1);
+      assert.equal(api.at(-1).featureId,magicSquare);
+      assert.equal(api.at(-1).scene.activeNumber,'1985003863');
       assert.match(await response.innerText(),/1\.985\.003\.863 \+ 401\.585\.403\.463 \+ 801\.185\.803\.063 = 1\.204\.756\.210\.389/);
       assert.equal(await response.locator('.wn-assistant-listen').getAttribute('aria-label'),'Escuchar');
       await ask('Why does it look like this?');
       await response.getByText(/magic square/).waitFor();
       assert.equal(await response.locator('.wn-assistant-listen').getAttribute('aria-label'),'Listen');
-      assert.equal(api.length,requests);
+      assert.equal(api.length,requests+2);
       await close();
       await visit('./?feat=broken_cube_47&lang=es');
       await click('#wn-observatory-toggle');
@@ -300,6 +384,7 @@ async function run() {
         assert.equal(await get('.holo-label').count(),8);
         assert.match(await state(),new RegExp('vista='+view));
       }
+      const beforeLocalQuiz=api.length;
       await click('[data-assistant="constelacion"]');
       await get('.wn-scene-quiz').waitFor();
       assert.equal(await get('.wn-scene-quiz button').count(),3);
@@ -307,6 +392,7 @@ async function run() {
       await get('.wn-scene-next-challenge').click();
       await get('.wn-scene-quiz').nth(1).waitFor();
       assert.notEqual(await get('body').getAttribute('data-feature-id'),'broken_cube_47');
+      assert.equal(api.length,beforeLocalQuiz);
       await close();
       await visit('./?feat=broken_cube_47&lang=es');
       await click('.wn-inline-views [data-view="nine"]');
@@ -323,17 +409,20 @@ async function run() {
       assert.match(await get('.wn-observation').innerText(),/713\.131/);
       assert.match(await state(),/n=713131/);
       await screen('punto-elegido');
-      remote=true;
       await click('.wn-observation-ask');
       assert.equal(await page.evaluate(()=>document.activeElement.id),'whynot-assistant-message');
       await get('.wn-assistant-mode[data-mode=remote]').waitFor();
       assert.match(await msg(),/713\.131/);
       await ask('Why is this point composite?');
-      await get('.wn-assistant-log').getByText(/Read the tens/).waitFor();
+      const pointReply=get('.wn-assistant-log').getByText(/equals 47 × 15,173/);
+      await pointReply.waitFor();
+      assert.equal(await pointReply.locator('..').getAttribute('lang'),'en');
       assert.equal(api.at(-1).featureId,'broken_cube_47');
-      assert.equal(api.at(-1).lang,'en');
+      assert.equal(api.at(-1).lang,'es');
       assert.match(api.at(-1).activity,/713131/);
-      // The mock returns scene_point, so the second opening must follow the new selection.
+      assert.equal(api.at(-1).scene.activeNumber,'713131');
+      assert.equal(api.at(-1).scene.focus,'point');
+      // El mock devuelve scene_point. Al reabrir, el chat debe mostrar la nueva selección.
       const afterPoint = (await state()).match(/n=(\d+)/)[1];
       assert.notEqual(afterPoint, '713131');
       await close();
@@ -344,6 +433,52 @@ async function run() {
       await screen('observatorio-chat-en');
       await close();
       console.log('27 constelaciones, cuatro vistas, consulta de vértice y estado bilingüe');
+      await visit('./?feat='+tesseract+'&lang=en');
+      await get('.feat-card.is-active[data-id="'+tesseract+'"]').waitFor({state:'attached'});
+      assert.equal(await get('html').getAttribute('lang'),'en');
+      await get('#wn-ask-input').waitFor();
+      await click('.wn-observatory-quick-ask');
+      await get('#whynot-assistant.wn-docked[open]').waitFor();
+      await get('.wn-assistant-mode[data-mode=remote]').waitFor();
+      const modeLabel=get('#whynot-assistant-mode-label');
+      assert(await modeLabel.isVisible());
+      assert.match(await modeLabel.innerText(),/DeepSeek/);
+      const composer=get('#whynot-assistant-message');
+      assert(await composer.isVisible());
+      const assertSingleComposer=async()=>{
+        assert(!(await get('#wn-ask-input').isVisible()));
+        assert(await composer.evaluate(el=>document.activeElement===el));
+      };
+      await assertSingleComposer();
+      const firstRequest=api.length;
+      const history=[];
+      for(const [question,answer] of tesseractReplies){
+        await ask(question);
+        const row=get('.wn-assistant-log [data-role=assistant]').filter({has:page.getByText(answer,{exact:true})});
+        await row.waitFor();
+        assert.equal(api.length,firstRequest+history.length/2+1,question);
+        const sent=api.at(-1);
+        assert.equal(sent.message,question);
+        assert.equal(sent.lang,'en');
+        assert.equal(sent.topic,'observatory');
+        assert.equal(sent.featureId,tesseract);
+        assert.match(sent.activity,/vista=/);
+        assert.equal(sent.scene.layout,'hypercube_4d');
+        assert.equal(sent.scene.points,16);
+        assert.equal(sent.scene.primes,16);
+        assert.deepEqual(sent.history,history);
+        assert.equal(await row.getAttribute('lang'),'es');
+        assert.equal(await row.locator('.wn-assistant-speaker').innerText(),'DeepSeek');
+        await assertSingleComposer();
+        history.push({role:'user',content:question},{role:'assistant',content:answer});
+      }
+      await ask(pizza);
+      await get('.wn-assistant-log').getByText(replies.get(pizza).answer,{exact:true}).waitFor();
+      assert.deepEqual(api.slice(firstRequest).map(request=>request.message),[...tesseractReplies.keys(),pizza]);
+      assert.deepEqual(api.at(-1).history,history);
+      await close();
+      await get('#wn-ask-input').waitFor();
+      console.log('Teseracto en inglés, tres seguimientos en español y rechazo de la receta por API simulada');
     }
     assert.deepEqual(errors,[]);
     console.log('OK');

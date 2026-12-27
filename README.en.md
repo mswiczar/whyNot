@@ -14,7 +14,7 @@
 - **Prime hypercubes in arbitrary dimensions** · [English](https://whynot.moshito.work/dimension-arbitraria/en/) · [Español](https://whynot.moshito.work/dimension-arbitraria/)
 - **3×3 magic squares of nine primes sharing the same letters** · [English](https://whynot.moshito.work/cuadrado-magico/en/) · [Español](https://whynot.moshito.work/cuadrado-magico/)
 
-## Home page, observatory and assistant · v3.3.3
+## Home page, observatory and assistant · v3.3.4
 
 The bilingual home page follows 97 from the number line to a grid of tens and ones. Choose **Listen and play** for a narrated introduction. **Open the observatory** starts a six-step tour in [English](https://whynot.moshito.work/?demo=1&lang=en) or [Spanish](https://whynot.moshito.work/?demo=1&lang=es). Use **ES / EN** to switch the language of the guide, number and word explorer, filters and lab panels without losing your place or your selection.
 
@@ -26,13 +26,13 @@ The five-step introduction to 97 includes hints and the cube with seven prime co
 
 In the [observatory](https://whynot.moshito.work/?demo=1&lang=en), type in **Ask about this line…** or tap 97 and choose **Ask about this point**. The conversation appears beside the scene on a desktop and below it on a phone. **How to read it** explains the symbols, the 22 Hebrew letters, the floor of a number and how exact counts differ from a visual sample.
 
-Choose **Play** to answer by tapping an option or typing A, B or C. Each figure has a challenge and a hint. Progress is saved in the browser when local storage is available and shared between English and Spanish. The challenges and the symbol guide work without AI requests.
+Choose **Play** to answer by tapping an option or typing A, B or C. Each figure has a challenge and a hint. Progress is saved in the browser when local storage is available and shared between English and Spanish. The game buttons and symbol guide require no AI requests. All typed answers go through inference. When you send a question, DeepSeek receives the current scene and recent conversation. If the connection drops, you can reconnect in the chat.
 
 **Constellations** offers 27 figures. Each card explains what makes the figure unusual, asks an open question and offers a challenge. Tap a point to pause the motion and see a note about that number. Choose **Ask about this point** to discuss it in English or Spanish. The assistant remembers your selection and can switch views, highlight a composite number or move to the next point. Help is also available in the discoveries, letter floors and digit counts panels.
 
 **Figure**, **Digits**, **9 sheets** and **Number line** rearrange the same points. Digits uses the last three digits as coordinates. On the nine sheets, the angle shows the digital root and the radius follows the rank of each number by value. Different numbers can overlap in a projection. The catalog shows eight members of the family of 4,333 primes formed by rearranging 12345679. Run `node --test tests/constelaciones.test.mjs` to check the census and bilingual cards.
 
-The local guide works from static files. For AI chat and the private inbox for research ideas, see [assistant setup](server/README.md). TypeSafe Jev runs through DigitalOcean Serverless Inference, and DeepSeek answers through its direct API. Keys stay outside the public web directory. The interface uses predefined actions and never executes generated code.
+The figures, symbol key and game buttons work from static files. For AI chat and the private inbox for research ideas, see [assistant setup](server/README.md). TypeSafe Jev runs through DigitalOcean Serverless Inference, and DeepSeek answers through its direct API. Keys stay outside the public web directory. The interface uses predefined actions and never executes generated code.
 
 ## Research on prime hypercubes
 
@@ -61,7 +61,7 @@ For an independent review, start a new conversation with the [prompt for Claude]
 
 ## Run locally
 
-To include the assistant and inbox endpoints, run `npm run dev` with Node.js 22 and open the [local site](http://127.0.0.1:8470/?lang=en). Without credentials, only the local guide is available.
+To include the assistant and inbox endpoints, run `npm run dev` with Node.js 22 and open the [local site](http://127.0.0.1:8470/?lang=en). The explorer and game buttons work without credentials. Chat requires DeepSeek.
 
 Run `npm test` to check the server with simulated responses, context, links and game arithmetic. With `playwright-core` and its browser installed, run `node tools/probar-portada.cjs` against the local site with simulated providers and speech. Set `WHYNOT_WEBKIT=1` to select WebKit.
 

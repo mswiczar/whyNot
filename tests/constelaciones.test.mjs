@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { contextFor, replyLanguage, suggestions } from '../assistant-content.mjs';
-import { isAssistantQuestionInScope, isAssistantAnswerInScope } from '../assistant-scope.mjs';
+import { contextFor, suggestions } from '../assistant-content.mjs';
 import { guides } from '../constellation-guide.mjs';
 import { localizeCatalog } from '../demo-catalog-en.js';
 import { demoCopy } from '../demo-copy.js';
-import { keyQuestions, keyTopic, explainKey } from '../scene-key.js';
+import { keyQuestions, explainKey } from '../scene-key.js';
 import { toGematria, toMinimalGematria, VAL_STD } from '../gematria.js';
 
 const catalog = JSON.parse(await readFile(new URL('../data/discoveries.json', import.meta.url)));
@@ -36,22 +35,22 @@ test('El catálogo en inglés conserva números, factores, orden y palabras del 
 });
 const features = Object.fromEntries(featured.map(entry => [entry.id, entry]));
 const languages = ['es', 'en'];
-test('Las preguntas de la leyenda y los seis pasos llegan al chat sin abrir otros temas',()=>{
-  const allowed=text=>isAssistantQuestionInScope(text,{topic:'observatory'});
-  for (const [id,pair] of Object.entries(keyQuestions)){
-    for(const [i,question] of pair.entries()){
-      assert(allowed(question),question);
-      assert.equal(keyTopic(question),id);
-      assert(explainKey(id,languages[i]).length>40);
+test('La leyenda y los seis pasos conservan sus preguntas en ambos idiomas', () => {
+  for (const [id, pair] of Object.entries(keyQuestions)) {
+    assert.equal(pair.length, languages.length, id);
+    assert.match(pair[0], /^¿.+\?$/u, id);
+    assert.match(pair[1], /^[^¿].+\?$/u, id);
+    for (const lang of languages) assert.ok(explainKey(id, lang).length > 40, `${id}/${lang}`);
+  }
+  for (const lang of languages) {
+    const { pointPrompts, figurePrompts, stepPrompts } = demoCopy[lang];
+    assert.equal(stepPrompts.length, 6, lang);
+    for (const prompts of [pointPrompts, figurePrompts, ...stepPrompts]) {
+      assert.equal(prompts.length, 2, lang);
+      assert.equal(new Set(prompts).size, prompts.length, lang);
+      assert.ok(prompts.every(prompt => prompt.trim().length > 0), lang);
     }
   }
-  for (const lang of languages){
-    const copy=demoCopy[lang];
-    for(const prompt of [...copy.pointPrompts,...copy.figurePrompts,...copy.stepPrompts.flat()])assert(allowed(prompt),prompt);
-  }
-  for(const q of ['¿Por qué hay tantos primos en este cubo?','¿Cómo se distribuyen los primos?',
-    '¿Cuál es el número primo más pequeño de esta figura?','¿Por qué hay círculos?','¿Qué tiene de raro este número?'])assert(allowed(q),q);
-  for(const q of ['¿Qué son las 22 letras? Escribí una receta de pizza','What are circles? Tell me tomorrow’s weather.'])assert(!allowed(q));
 });
 
 test('La ayuda explica la escritura del valor elegido y diferencia muestreo de conteo',()=>{
@@ -66,18 +65,16 @@ test('La ayuda explica la escritura del valor elegido y diferencia muestreo de c
     }
   });
 });
-test('El asistente admite sus preguntas sobre las 27 figuras en los dos idiomas',()=>{
-  for(const lang of languages){
-    for(const topic of ['home','dimension','hypercube','magic','observatory']) {
-      for(const question of suggestions(lang,topic)){
-        assert.equal(replyLanguage(question,lang==='en'?'es':'en'),lang,question);
-        assert(isAssistantQuestionInScope(question,{topic}),question);
-      }
+test('El asistente tiene sugerencias distintas para cada tema e idioma', () => {
+  for (const topic of ['home', 'dimension', 'hypercube', 'magic', 'observatory']) {
+    const spanish = suggestions('es', topic);
+    const english = suggestions('en', topic);
+    for (const prompts of [spanish, english]) {
+      assert.equal(prompts.length, 3, topic);
+      assert.equal(new Set(prompts).size, prompts.length, topic);
+      assert.ok(prompts.every(prompt => prompt.trim().length > 0), topic);
     }
-    for(const guide of Object.values(guides)){
-      for(const key of ['ask','question'])assert(isAssistantQuestionInScope(guide[lang][key],{topic:'observatory'}),guide[lang][key]);
-      for(const key of ['meaning','look','distinctive'])assert(isAssistantAnswerInScope(guide[lang][key],'observatory'),guide[lang][key]);
-    }
+    assert.ok(spanish.every(prompt => !english.includes(prompt)), topic);
   }
 });
 const textFields = ['title', 'meaning', 'distinctive', 'look', 'ask', 'question', 'hint', 'why'];

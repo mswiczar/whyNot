@@ -1,6 +1,5 @@
 import { addSceneCard } from './scene-question.js';
-import { directAction, localReply, replyLanguage, sceneActions, sourceFor, suggestions, viewReply } from './assistant-content.mjs';
-import { isAssistantQuestionInScope, assistantScopeReply, asksAboutView } from './assistant-scope.mjs';
+import { sourceFor, suggestions } from './assistant-content.mjs';
 import { mountGame, renderVisual } from './assistant-games.js';
 
 const MESSAGE_LIMIT = 600;
@@ -25,12 +24,14 @@ const COPY = {
     reset: 'Reiniciar',
     resetFeedback: 'Conversación reiniciada.',
     connection: {
-      checking: ['Comprobando la conexión…', 'Si DeepSeek no está disponible, podés seguir con la guía local.'],
+      checking: ['Comprobando la conexión…', 'Las preguntas escritas se envían a DeepSeek.'],
       remote: ['DeepSeek directo', 'Las consultas a DeepSeek incluyen tu mensaje, el historial reciente y el contexto del reto o de la página.'],
       jev: ['Jev vía DigitalOcean + DeepSeek', 'Jev vía DigitalOcean recibe tu mensaje y la sección para clasificar la consulta. DeepSeek recibe tu mensaje, el historial reciente y el contexto del reto o la página para responder.'],
-      local: ['Guía local', 'Las respuestas de la guía se preparan en este dispositivo.'],
+      local: ['Sin conexión con DeepSeek', 'Conservamos tu pregunta. Reconectá para continuar.'],
     },
-    localName: 'Guía local',
+    localName: 'whyNot',
+    reconnect: 'Reconectar con DeepSeek',
+    followUp: 'Hacé otra pregunta…',
     intro: '¿Qué querés explorar?',
     greeting: 'Preguntame por las matemáticas de whyNot o pedime un reto para jugar acá mismo.',
     suggestions: 'Ideas para empezar',
@@ -48,11 +49,9 @@ const COPY = {
     queued: 'Pregunta en espera de conexión…',
     pending: 'DeepSeek está preparando la respuesta…',
     failed: 'DeepSeek no pudo responder ahora.',
-    busy: 'DeepSeek está ocupado. Podés reintentar o usar la guía local.',
+    busy: 'DeepSeek está ocupado. Volvé a intentar en un momento.',
     limited: 'Se alcanzó el límite de consultas a DeepSeek.',
     retry: 'Reintentar',
-    useLocal: 'Responder con la guía local',
-    localFailed: 'La guía local no pudo responder. Podés probar con otra pregunta.',
     listen: 'Escuchar',
     stopVoice: 'Detener lectura',
     readAll: 'Leer respuestas',
@@ -75,12 +74,14 @@ const COPY = {
     reset: 'Restart',
     resetFeedback: 'Conversation restarted.',
     connection: {
-      checking: ['Checking the connection…', 'If DeepSeek is unavailable, you can keep going with the local guide.'],
+      checking: ['Checking the connection…', 'Written questions are sent to DeepSeek.'],
       remote: ['Direct to DeepSeek', 'Queries to DeepSeek include your message, recent chat history and context from the challenge or page.'],
       jev: ['Jev via DigitalOcean + DeepSeek', 'Jev via DigitalOcean receives your message and page topic to classify the query. DeepSeek receives your message, recent chat history and context from the challenge or page to reply.'],
-      local: ['Local guide', 'The guide prepares replies on this device.'],
+      local: ['DeepSeek unavailable', 'Your question is still here. Reconnect to continue.'],
     },
-    localName: 'Local guide',
+    localName: 'whyNot',
+    reconnect: 'Reconnect to DeepSeek',
+    followUp: 'Ask a follow-up…',
     intro: 'What do you want to explore?',
     greeting: 'Ask me about the math behind whyNot or pick a challenge to play right here.',
     suggestions: 'Ideas to get started',
@@ -98,11 +99,9 @@ const COPY = {
     queued: 'Question waiting for a connection…',
     pending: 'DeepSeek is preparing a reply…',
     failed: 'DeepSeek could not reply right now.',
-    busy: 'DeepSeek is busy. You can retry or use the local guide.',
+    busy: 'DeepSeek is busy. Please try again in a moment.',
     limited: 'The DeepSeek request limit has been reached.',
     retry: 'Retry',
-    useLocal: 'Answer with the local guide',
-    localFailed: 'The local guide could not reply. Try another question.',
     listen: 'Listen',
     stopVoice: 'Stop reading',
     readAll: 'Read replies',
@@ -246,6 +245,15 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
   const connectionDetails = dialog.querySelector('.wn-assistant-connection');
   const mode = dialog.querySelector('.wn-assistant-mode');
   const modeLabel = mode.querySelector('span');
+  const reconnect=button('retry');
+  reconnect.hidden=true;
+  connectionDetails.after(reconnect);
+  reconnect.addEventListener('click',()=>{
+    if(!session || session.lookup || session.request)return;
+    session.mode='checking';
+    showMode();
+    void checkAvailability(session);
+  });
   const dataFlow = dialog.querySelector('.wn-assistant-data-flow');
   const ask = dialog.querySelector('[data-view="ask"]');
   const play = dialog.querySelector('[data-view="play"]');
@@ -363,7 +371,10 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
     mode.dataset.mode = session.mode;
     const key = session.mode === 'remote' && session.jev ? 'jev' : session.mode;
     const [label, description] = session.copy.connection[key];
-    modeLabel.textContent = label;
+    modeLabel.textContent = scene && session.mode==='remote'
+      ? (session.lang==='en'?'Chat with DeepSeek':'Chat con DeepSeek') : label;
+    reconnect.hidden=session.mode!=='local';
+    reconnect.textContent=session.copy.reconnect;
     dataFlow.textContent = description;
     updateComposer();
   }
@@ -375,7 +386,9 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
     intro.hidden = playing || hasMessages();
     chooser.hidden = !playing;
     input.placeholder = session.gameId || session.sceneQuiz ? session.copy.playPlaceholder
+      : scene && hasMessages() ? COPY[session.responseLang].followUp
       : session.context?.placeholder || session.copy.placeholder;
+    if(scene)send.querySelector('span').textContent=COPY[session.responseLang].send;
   }
 
   function hasMessages() {
@@ -577,9 +590,9 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
     return row;
   }
 
-  function startGame(id, { message = '', focus = true, lang = session.lang } = {}) {
+  function startGame(id, { number, focus = true, lang = session.lang } = {}) {
     if (!GAME_IDS.includes(id)) return;
-    if (session.gameId !== id || message || game.lang !== lang) {
+    if (session.gameId !== id || number != null || game.lang !== lang) {
       const active = session;
       const host = create('div', 'game-content');
       let initializing = true;
@@ -596,7 +609,7 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
       active.gameControls = mountGame(host, {
         lang,
         id,
-        message,
+        number,
         onActivity(activity) {
           if (session === active && host.parentNode === game && typeof activity === 'string') {
             active.activity = limitText(activity, MESSAGE_LIMIT);
@@ -660,9 +673,17 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
     let answer = reply?.answer;
     if (typeof answer !== 'string' || !answer.trim()) throw new Error('invalid_response');
     stopReading();
-    const lang = attempt.payload?.lang || session.lang;
+    const lang = ['es','en'].includes(reply.lang) ? reply.lang : attempt.payload?.lang || session.lang;
+    if (attempt.row && reply.lang) {
+      attempt.row.lang=lang;
+      attempt.row.querySelector('.wn-assistant-speaker').textContent=COPY[lang].user;
+    }
     const currentContext = attempt.context === session.context;
     if (currentContext) session.responseLang = lang;
+    const choice=['answer_a','answer_b','answer_c'].indexOf(reply.action);
+    if(currentContext && choice!==-1){
+      (session.sceneQuiz || session.gameControls)?.choose?.(choice);
+    }
     const result = scene && currentContext && session.context?.kind !== 'lab' && reply.action
       && runSceneAction(() => scene.run(reply.action, lang, reply.options));
     if(result){
@@ -672,7 +693,7 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
       session.activity='';
       const part=result.quiz ? result.quiz.look+' '+result.quiz.question : result.text;
       const title=result.title ? result.title+'. ' : '';
-      answer = name==='DeepSeek' && !result.quiz ? answer+'\n\n'+part : title+part;
+      if(name!=='DeepSeek')answer=title+part;
     }
     const row = addMessage('assistant', answer, name === 'DeepSeek' ? name : COPY[lang].localName, log, lang);
     if (!currentContext) {
@@ -705,7 +726,7 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
       updateView();
     } else if (GAME_IDS.includes(reply.action)) {
       session.sceneQuiz=null;
-      startGame(reply.action, { message: attempt.message, focus: false, lang });
+      startGame(reply.action, { number: reply.number, focus: false, lang });
     } else if (VISUAL_IDS.includes(reply.action)) {
       const visual = create('div', 'visual');
       visual.lang = lang;
@@ -713,16 +734,14 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
       const activity = renderVisual(visual, {
         id: reply.action,
         lang,
-        message: attempt.message,
+        number: reply.number, letters: reply.letters, enabled: reply.enabled,
         previousActivity: session.activity,
         onViewPage: viewPage,
         onActivity: text => { if (session && visual.isConnected) session.activity = limitText(text, MESSAGE_LIMIT); },
       });
       if (typeof activity === 'string' && activity) session.activity = limitText(activity, MESSAGE_LIMIT);
     }
-    // Never forward an unrelated question on the next turn.
-    session.redirected = !attempt.help && Boolean(reply.local && !reply.action && !reply.sources?.length);
-    if (!session.redirected) session.history.push(
+    if (!reply.declined && name==='DeepSeek') session.history.push(
       { role: 'user', content: limitText(attempt.message, HISTORY_MESSAGE_LIMIT) },
       { role: 'assistant', content: limitText(answer, HISTORY_MESSAGE_LIMIT) },
     );
@@ -747,40 +766,23 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
       { answer: text, action, options }, COPY[lang].localName);
   }
 
-  function answerLocally(attempt) {
-    try {
-      const current = attempt.context === session.context;
-      const reply = attempt.context && (!current || attempt.context.kind === 'lab')
-        ? { answer: attempt.context.description }
-        : scene?.current()
-        ? {answer:attempt.message,action:'scene_explain'}
-        : localReply(attempt.payload.lang, topic, attempt.message, session.lastSource);
-      finishReply(attempt, reply, session.copy.localName);
-    } catch {
-      showFeedback(session.copy.localFailed);
-      toBottom();
-    }
-  }
-
   function showFailure(attempt, error) {
-    const copy = session.copy;
-    const failure = error === 'rate_limited' ? copy.limited
-      : error === 'upstream_busy' ? copy.busy : copy.failed;
-    showFeedback(failure);
-    if (error !== 'unavailable') {
-      const retry = button('retry', copy.retry);
-      retry.addEventListener('click', () => askDeepSeek(attempt));
-      recovery.append(retry);
-    }
-    const local = button('retry', copy.useLocal);
-    local.addEventListener('click', () => {
-      session.mode = 'local';
+    const copy=session.copy;
+    if(error==='unavailable'){
+      session.mode='local';
       showMode();
-      input.focus({ preventScroll: true });
-      answerLocally(attempt);
+    }
+    if(!input.value)input.value=attempt.message;
+    showFeedback(error==='rate_limited'?copy.limited:error==='upstream_busy'?copy.busy:copy.failed,'error');
+    const retry=button('retry',copy.retry);
+    retry.addEventListener('click',()=>{
+      if (session.request) return;
+      if (input.value===attempt.message) input.value='';
+      void askDeepSeek(attempt);
     });
-    recovery.append(local);
-    recovery.hidden = false;
+    recovery.append(retry);
+    recovery.hidden=false;
+    updateComposer();
     toBottom();
   }
 
@@ -805,7 +807,9 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
       const reply = await response.json();
       if (session !== active || (attempt.context !== active.context && active.minimized)) return;
       if (!response.ok) throw new Error(reply?.error || 'request_failed');
-      finishReply(attempt, reply, reply.local ? session.copy.localName : 'DeepSeek');
+      active.mode='remote';
+      showMode();
+      finishReply(attempt, reply, 'DeepSeek');
     } catch (error) {
       if (session === active && (attempt.context === active.context || !active.minimized)) {
         showFailure(attempt, error.message);
@@ -827,7 +831,8 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
     const context = session.context;
     const lab = context?.kind === 'lab';
     const page = limitText((lab ? context.description : document.body.dataset.assistantState?.trim()) || '', lab ? 450 : 260);
-    const turn = { message, gameQuestion, context, page, featureId: lab ? null : scene?.current()?.id };
+    const turn = { message, context, page, featureId: lab ? null : scene?.current()?.id,
+      snapshot: scene?.snapshot(session.lang), gameContext:session.activity };
     stopReading();
     stopDictation();
     if (intro.contains(document.activeElement)) input.focus({ preventScroll: true });
@@ -850,47 +855,25 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
     updateComposer();
   }
 
-  function sendMessage({ message, gameQuestion, context, page, featureId }) {
-    const current = context === session.context;
-    const lang = replyLanguage(message, current ? session.responseLang : context?.lang || session.lang);
-    if (current) session.responseLang = lang;
-    const row = addMessage('user', message, COPY[lang].user, log, lang);
-    if (!current) {
-      row.setAttribute('data-previous-context', '');
-      updateView();
+  function sendMessage({ message, context, page, featureId, snapshot, gameContext }) {
+    const current=context===session.context;
+    const lang=session.lang;
+    const row=addMessage('user',message,COPY[lang].user,log,lang);
+    if (!current)row.setAttribute('data-previous-context','');
+    if (session.view!=='ask')showView('ask');
+    const payload={message,lang,topic,history:current?session.history.slice():[]};
+    if(featureId)payload.featureId=featureId;
+    if(snapshot){
+      payload.scene={...snapshot};
+      if(current && session.lastPoint && snapshot.activeNumber!==session.lastPoint){
+        payload.scene.previousNumber=session.lastPoint;
+      }
+      if(current && snapshot.activeNumber)session.lastPoint=snapshot.activeNumber;
     }
-    if (current && !gameQuestion && session.sceneQuiz?.tryAnswer(message)) {
-      showFeedback();
-      log.append(session.sceneQuiz.row);
-      toBottom();
-      return;
-    }
-    if (current && !gameQuestion && session.gameControls?.tryAnswer?.(message)) {
-      showFeedback();
-      log.append(game);
-      toBottom();
-      return;
-    }
-    if (session.view !== 'ask') showView('ask');
-    const payload = { message, lang, topic, history: current ? session.history : [] };
-    if (featureId) payload.featureId = featureId;
-    const gameContext = limitText(current ? session.activity : '', MESSAGE_LIMIT - (page ? page.length + 1 : 0));
-    const activity = [gameContext, page].filter(Boolean).join('\n');
-    if (activity) payload.activity = activity;
-    const attempt = { message, payload, context, row };
-    const accept = current && session.redirected && /^(s[ií]|dale|bueno|ok|yes|sure|let.s go)[.!]?$/i.test(message);
-    const inScope = isAssistantQuestionInScope(message, { topic });
-    const requested = current && context?.kind !== 'lab' && scene?.requestedAction(message);
-    const help = inScope && (current && scene?.helpReply?.(message,lang)
-      || (asksAboutView(message) && viewReply(lang,topic,featureId,page)));
-    attempt.help = Boolean(help);
-    const direct = accept ? directAction(lang, topic, 'jugamos con un cuarteto')
-      : !inScope ? assistantScopeReply(lang)
-      : help || (requested && (sceneActions.includes(requested) || VISUAL_IDS.includes(requested)) ? { answer: message, action: requested }
-        : directAction(lang, topic, message, current ? session.lastSource : null));
-    if (direct) finishReply(attempt, direct, session.copy.localName);
-    else if (session.mode === 'remote') void askDeepSeek(attempt);
-    else answerLocally(attempt);
+    const gameText=limitText(gameContext||'',MESSAGE_LIMIT-(page?page.length+1:0));
+    const activity=[gameText,page].filter(Boolean).join('\n');
+    if(activity)payload.activity=activity;
+    void askDeepSeek({message,payload,context,row});
   }
 
   async function checkAvailability(active) {
@@ -1030,8 +1013,8 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
     if (!keepConversation) {
       stopReading();
       Object.assign(session, {
-        history: [], activity: '', gameId: null, gameControls: null, sceneQuiz: null,
-        lastSource: null, redirected: false, view: 'ask',
+        activity: '', gameId: null, gameControls: null, sceneQuiz: null,
+        lastSource: null, view: 'ask',
       });
       const pending = dialog.open && session.attempt?.row;
       log.replaceChildren(...(intro.parentElement === log ? [intro] : []));
@@ -1173,7 +1156,7 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
     } else if (target === 'idea') {
       showView('ask');
       const message = session.copy.researchPrompt;
-      finishReply({ message, context: session.context }, directAction(session.lang, topic, message), session.copy.localName);
+      finishReply({ message, context: session.context }, {answer:message,action:'proponer'}, session.copy.localName);
       log.querySelector('.wn-assistant-visual:last-child textarea')?.focus({preventScroll:true});
       return;
     }

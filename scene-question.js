@@ -35,16 +35,6 @@ function updateProgress(meter) {
   meter.querySelector('progress').value = solvedIds.size;
 }
 
-function plain(text) {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-    .replace(/[.,!?¡¿]/g, '').replace(/\s+/g, ' ').trim();
-}
-
-function plainChoice(text) {
-  return plain(text).replaceAll('×', '*').replaceAll('÷', '/').replaceAll('−', '-')
-    .replace(/\s*([+*\/-])\s*/g, '$1');
-}
-
 // Controles para explorar la selección real sin perder el hilo.
 export function addSceneCard(row, result, { lang, show, action, setQuiz, onActivity, read }) {
   const t = (es, en) => lang === 'en' ? en : es;
@@ -80,7 +70,6 @@ export function addSceneCard(row, result, { lang, show, action, setQuiz, onActiv
     let solved = false;
     const options = quiz.choices.map((text, index) =>
       button(box, `${letters[index]} · ${text}`, () => choose(index)));
-    const answers = quiz.choices.map(plainChoice);
     const feedback = document.createElement('p');
     feedback.className = 'wn-scene-feedback';
     feedback.setAttribute('role', 'status');
@@ -131,18 +120,7 @@ export function addSceneCard(row, result, { lang, show, action, setQuiz, onActiv
       next.scrollIntoView({block:'nearest'});
     }
 
-    setQuiz({ row, tryAnswer(message) {
-      const answer = plain(message);
-      if (/^(?:hint|pista|a hint|una pista|dame una pista|give me a hint)$/.test(answer)) {
-        if (!solved) giveHint();
-        return true;
-      }
-      const option = answer.match(/^(?:(?:opcion|respuesta|option|answer) )?([abc])$/);
-      const index = option ? letters.toLowerCase().indexOf(option[1]) : answers.indexOf(plainChoice(message));
-      if (index === -1) return false;
-      choose(index);
-      return true;
-    } });
+    setQuiz({row,choose});
     onActivity(quiz.question + ' ' + quiz.choices.join(', '));
   } else {
     if (result.target) button(group, t('Ver en el observatorio', 'See in observatory'), () => show(result));

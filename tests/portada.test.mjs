@@ -2,8 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { question, cubeSections } from '../assistant-games.js';
-import { ceilings, finalPrimes, contextFor, directAction, localReply, sourceFor } from '../assistant-content.mjs';
-import { isAssistantQuestionInScope } from '../assistant-scope.mjs';
+import { ceilings, finalPrimes, contextFor, sourceFor } from '../assistant-content.mjs';
 
 const catalog = JSON.parse(await readFile(new URL('../data/discoveries.json', import.meta.url)));
 test('Los cubos del chat conservan cada vértice, su clasificación y los pasos exactos', () => {
@@ -29,7 +28,6 @@ test('La herramienta de cuartetos muestra los máximos del censo',async()=>{
   const rows=table.trim().split('\n').slice(2).map(row=>row.split(','));
   assert.deepEqual(ceilings,rows.map(row=>Number(row[2])));
   assert.deepEqual(finalPrimes,rows.map(row=>Number(row[5])));
-  assert.equal(directAction('es','home','¿Cuántos cuartetos hay con 7 letras?').action,'mostrar_cuartetos');
 });
 const isPrime = n => {
   for (let i = 2; i*i <= n; ++i) if (n%i === 0) return false;
@@ -63,7 +61,6 @@ test('Cada referencia abre un resultado del catálogo o un archivo real',async()
   for (const lang of ['es','en']) for (const topic of ['home','dimension','magic','hypercube']) {
     const ctx=contextFor(lang,topic);
     assert(Buffer.byteLength(ctx.text)<12000);
-    assert.equal(ctx.actions.includes('eje_a'),topic==='hypercube');
     for(const id of ctx.sources) {
       const url = new URL('../'+sourceFor(lang,id).href,import.meta.url);
       const feature=url.searchParams.get('feat');
@@ -75,24 +72,19 @@ test('Cada referencia abre un resultado del catálogo o un archivo real',async()
   assert.equal(sourceFor('es','unknown'),null);
 });
 
-test('Consultas y acciones naturales ES/EN pasan el filtro',()=>{
-  const cases = [
-    ['Mostrame el 37 en la recta','ver_recta'], ['Ahora separá sus cifras','ver_plano'],
-    ['Activá el eje A','eje_a'], ['Turn off axis A','eje_a'],
-    ['Quiero un cuarteto','cuarteto'], ['Dame un reto de cubos','cubo'],
-    ['Show 37 on the grid','ver_plano'], ['Mostrame el 16/16','mostrar_16'],
-    ['Mostrame el 25/32','mostrar_25'], ['Show the 26/32','mostrar_26'],
-    ['Quiero proponer una investigación','proponer'],['I want to suggest research','proponer']
-  ];
-  for(const [s,action] of cases){
-    const topic = action==='eje_a'?'hypercube':'home';
-    assert(isAssistantQuestionInScope(s,{topic}),s);
-    assert.equal(directAction('es',topic,s)?.action,action,s);
+test('El contexto ofrece las acciones públicas de cada página en ambos idiomas', () => {
+  const common = ['recta', 'cuarteto', 'cubo', 'ver_recta', 'ver_plano', 'ver_cubo',
+    'mostrar_16', 'mostrar_25', 'mostrar_26', 'mostrar_cuartetos', 'proponer'];
+  const axes = ['eje_a', 'eje_b', 'eje_c', 'eje_d', 'ejes_cero'];
+  const scene = ['scene_explain', 'scene_distinct', 'scene_selected', 'scene_figure', 'scene_quiz',
+    'scene_point', 'scene_gap', 'scene_next', 'scene_prev', 'scene_line', 'scene_cube', 'scene_nine',
+    'scene_columns', 'scene_pause', 'scene_play'];
+  for (const lang of ['es', 'en']) {
+    for (const topic of ['home', 'dimension', 'magic', 'hypercube', 'observatory']) {
+      const { actions } = contextFor(lang, topic);
+      for (const action of common) assert.ok(actions.includes(action), `${topic}/${lang}/${action}`);
+      for (const action of axes) assert.equal(actions.includes(action), topic === 'hypercube', `${topic}/${lang}/${action}`);
+      for (const action of scene) assert.equal(actions.includes(action), topic === 'observatory', `${topic}/${lang}/${action}`);
+    }
   }
-  for(const s of ['Where can I find the 16 primes?', '¿Qué hicimos con la IA?', '¿Por qué el 13 rompe la progresión de los cuartetos?', 'Tengo curiosidad por los números primos', '¿Qué efecto tienen los saltos entre los cuatro cuartetos?', 'What rule can I use to solve this challenge?']) {
-    assert(isAssistantQuestionInScope(s,{topic:'home'}),s);
-    assert.equal(directAction('es','home',s),null,s);
-  }
-  assert.match(localReply('es','home','¿Qué significa desaplanar?').answer,/recta/);
-  assert.match(localReply('en','home','What did AI help with?').answer,/AI/);
 });

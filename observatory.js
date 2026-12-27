@@ -1,15 +1,12 @@
-import { guides, asksForCommonProperty } from './constellation-guide.mjs';
+import { guides } from './constellation-guide.mjs';
 import { installObservatoryPanel } from './observatory-panel.js';
-import { installLabHelp, descriptionFor } from './lab-help.js';
-import { asksAboutView } from './assistant-scope.mjs';
-import { viewReply } from './assistant-content.mjs';
+import { installLabHelp } from './lab-help.js';
 import { installResearchLanguage } from './demo-research-en.js';
 import { englishFactors } from './demo-catalog-en.js';
 import { demoCopy } from './demo-copy.js';
-import { keyTopic, explainKey, installKey } from './scene-key.js';
+import { installKey } from './scene-key.js';
 
 export let scene;
-const clean = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[¿?¡!.,;:]/g,' ').replace(/\s+/g,' ').trim();
 const tr = lang => (es,en) => lang === 'en' ? en : es;
 const views = ['line','cube','nine','columns'];
 const exampleIds = {
@@ -17,37 +14,6 @@ const exampleIds = {
   mostrar_26:'penteract_5d_26_32', mostrar_cuartetos:'sixteen_primes_3letters',
   ver_cubo:'broken_cube_47'
 };
-
-function requestedAction(message) {
-  if(asksForCommonProperty(message))return 'scene_explain';
-  const s = clean(message);
-  if(/^(?:no |do not |do not$)/.test(s))return null;
-  if(/que tiene de (raro|distinto|especial)|llama la atencion|what.*(unusual|different|special|stand out)|what stands out|que tienen en comun/.test(s))return 'scene_distinct';
-  if(/^(?:why |por que )/.test(s))return null;
-  if(/(?:este (?:punto|numero|vertice|cuadradito)|this (?:point|number|vertex|dot)|marcado|selected point)/.test(s))return 'scene_selected';
-  if(/(?:ver|mostrar|show|volver|return|back).*(?:figura original|a la figura|original shape|the figure)/.test(s))return 'scene_figure';
-  if(/(?:por cifras|by digits|por sus cifras|digit view|como cifras)/.test(s))return 'scene_cube';
-  if (/^(no |don't |do not |why |por que )/.test(s)) return null;
-  if (/preguntame|(?:haceme|hazme|dame|ask me|give me).*(?:pregunta|reto|question|challenge)|desafiame|quiz me|challenge me|^ask me$/.test(s)) return 'scene_quiz';
-  if (/^(?:que significa|que estoy viendo|que veo|que representa|explicame|explica|que es|como leo|what does|what am i|what is|what do i|explain|help me understand).*(?:constelacion|constellation|figura|dibujo|drawing|shape|looking at|vista|this|todo|esto|viendo|pantalla|screen|aqui|aca)/.test(s)) return 'scene_explain';
-  if (/^(?:otra constelacion|siguiente constelacion|next constellation|another constellation|cambia de constelacion)$/.test(s)) return 'scene_next';
-  if (/(?:anterior constelacion|constelacion anterior|previous constellation)/.test(s)) return 'scene_prev';
-  if (s==='mostrame otro'||/(?:siguiente punto|otro punto|next point|another point|next vertex|otro vertice|siguiente vertice|otro numero|next number)/.test(s)) return 'scene_point';
-  if (/compuesto|composite|hueco|missing|faltan|falla/.test(s) && /donde|where|mostra|show|marca|senala|highlight|ver |find/.test(s)) return 'scene_gap';
-  if (/^pausa|^pause|^detene|^stop|^congela/.test(s)) return 'scene_pause';
-  if (/^reanuda|^resume|^continua el tiempo|^play time/.test(s)) return 'scene_play';
-  if (/^(?:mostra|cambia|llevame|lleva|ver |ir a|vamos|abr[ií]|volv|desaplana|aplana|show|take me|switch|go |return|open|unfold|flatten|put|move)/.test(s)) {
-    if (/desaplana|unfold|cubo de cifras|digit cube/.test(s)) return 'scene_cube';
-    if (/hojas|sheets/.test(s)) return 'scene_nine';
-    if (/column|piso|floor/.test(s)) return 'scene_columns';
-    if (/recta|number line|flatten/.test(s) && !/\d/.test(s)) return 'scene_line';
-    if (/25\s*(?:\/|de|of)\s*32/.test(s)) return 'mostrar_25';
-    if (/26\s*(?:\/|de|of)\s*32/.test(s)) return 'mostrar_26';
-    if (/16\s*(?:\/|de|of)\s*16/.test(s)) return 'mostrar_16';
-    if (/otra constelacion|siguiente constelacion|next constellation|another constellation/.test(s))return 'scene_next';
-  }
-  return null;
-}
 
 export function installObservatory(app) {
   const body=document.body;
@@ -235,36 +201,31 @@ export function installObservatory(app) {
       activeView:current()?app.planetarium.rigView:view(),
       gap:hasRig()?app.activeSequence.find(item=>!item.isPrime):undefined};
   }
-  function helpReply(message,lang) {
-    if(asksAboutView(message)){
-      const t=tr(lang);
-      const lab=document.querySelector('dialog[open]:has(.lab-help)');
-      if(lab)return {answer:descriptionFor(lab,app,lang==='en'),sources:[],local:true};
-      const f=current();
-      const node=hasRig() && app.activeSequence[app.seqCursor];
-      const picked=node && box.dataset.picked==='true';
-      const figure=f && app.planetarium.rigView==='figure';
-      const reply=viewReply(lang,'observatory',f?.id,body.dataset.assistantState);
-      if(figure && f.layout==='magic_square_3x3'){
-        reply.answer=t('Ves un cuadrado mágico de 3 × 3 en perspectiva. Parece inclinado por el ángulo de la cámara. Los nueve círculos son primos. Las tres filas y tres columnas doradas suman lo mismo que cada diagonal rosa.',
-          'This is a 3 × 3 magic square in perspective. The camera angle makes it look tilted. All nine circles are primes. Each gold row and column has the same sum as each pink diagonal.');
-        if(picked)reply.answer+=' '+t('Elegiste ','You picked ')+BigInt(node.number).toLocaleString(lang==='en'?'en-US':'es-AR')+'. '+pointRelation(lang);
-        else reply.answer+=' '+information(lang).distinctive;
-      }else if(!f && node && !app.guidedActive){
-        reply.answer=t('En el centro de la vista seleccionaste una familia de números. Los círculos son primos y los contornos rojos señalan compuestos.','The selected group shows a family of numbers. Circles mark primes and red outlines mark composites.')+' '+pointInfo(lang,true)+'. '+pointRelation(lang);
-      }else if(picked)reply.answer+=' '+pointInfo(lang,true)+'. '+pointRelation(lang);
-      if(f && app.planetarium.activePrimes?.length===0){
-        reply.answer+=' '+t('El filtro dejó el fondo sin puntos. La constelación elegida se muestra aparte.','The filter left the background empty. The selected constellation is displayed separately.');
-      }
-      return reply;
-    }
-    const copy=demoCopy[lang];
-    const promptIndex=copy.stepPrompts.slice(0,3).flat().indexOf(message);
-    const id=keyTopic(message) || ['line','prime','axes','axes','sheets','sheets'][promptIndex];
-    if(!id)return null;
-    const values=keyState();
-    if(document.body.dataset.labContext)values.number=97;
-    return {answer:explainKey(id,lang,values),sources:[],local:true};
+  function snapshot(lang) {
+    const f=current();
+    const lab=document.querySelector('dialog[open]:has(.lab-help)');
+    if(lab)return {focus:'lab',panel:lab.id,visibleCaption:body.dataset.labContext};
+    const n=hasRig()?app.activeSequence[app.seqCursor]:null;
+    const picked=Boolean(n && box.dataset.picked==='true');
+    const number=n && String(n.number);
+    const state={
+      view:f?app.planetarium.rigView:view(),
+      focus:picked?'point':f?'figure':'view',
+      layout:f?.layout||undefined, selected:picked,
+      representation:view(), unfoldPercent:Math.round(app.planetarium.unflattenTarget*100),
+      backgroundDigits:app.activeDigits, backgroundCount:app.planetarium.activePrimes?.length,
+      backgroundFilter:['all','solitary','bridges'][app.activeFilter],
+      guidedStep:app.guidedActive?app.guidedIdx+1:undefined,
+      stepTitle:app.guidedActive?app.guidedSteps[app.guidedIdx][lang].title:undefined,
+      moving:app.timePlaying, activeNumber:number||undefined,
+      points:n?app.activeSequence.length:undefined,
+      primes:n?app.activeSequence.filter(p=>p.isPrime).length:undefined,
+      isPrime:n?.isPrime, selectedLetters:n?.gematria,
+      color:n?(!n.isPrime?'red wireframe':n.isBridge?'pink':({'1':'gold','2':'rose','3':'blue','5':'yellow','7':'violet','9':'green'})[number.at(-1)]):undefined,
+      pointDetails:n?pointRelation(lang).slice(0,360):undefined,
+      visibleCaption:context(lang).description.slice(0,420)
+    };
+    return state;
   }
   function context(lang){
     const copy=demoCopy[lang], info=information(lang);
@@ -277,7 +238,7 @@ export function installObservatory(app) {
     if(point){
       const n=BigInt(node.number).toLocaleString(lang==='en'?'en-US':'es-AR');
       return {key,title:(lang==='en'?'Point ':'Punto ')+n,description:pointInfo(lang,true)+'. '+pointRelation(lang),
-        prompts:copy.pointPrompts,placeholder:copy.pointPlaceholder(n)};
+        prompts:feature?.layout==='magic_square_3x3' ? (lang==='en'?['Why does this square look tilted?', 'Why do the sums match?']:['¿Por qué se ve inclinado?', '¿Por qué todas las filas suman lo mismo?']) : copy.pointPrompts,placeholder:copy.pointPlaceholder(n)};
     }
     if(guided){
       const details=app.guidedSteps[step][lang];
@@ -285,7 +246,8 @@ export function installObservatory(app) {
     }
     const columns=mode==='columns'||feature?.layout==='vertical_22_floor';
     return {key,title:info.title,description:info.meaning,
-      prompts:columns?(lang==='en'?['Why are there 22 columns?','What is a floor?']:['¿Por qué hay 22 columnas?','¿Qué es un piso?']):
+      prompts:feature?.layout==='hypercube_4d'?(lang==='en'?['What does this shape mean?','Why are there 16 corners?']:['Contame qué significa', '¿Por qué hay 16 esquinas?']):
+        columns?(lang==='en'?['Why are there 22 columns?','What is a floor?']:['¿Por qué hay 22 columnas?','¿Qué es un piso?']):
         feature?copy.figurePrompts:copy.stepPrompts[Math.max(0,views.indexOf(mode))],
       placeholder:columns?(lang==='en'?'Ask about the 22 letters…':'Preguntá por las 22 letras…'):copy.figurePlaceholder};
   }
@@ -420,7 +382,7 @@ export function installObservatory(app) {
   document.getElementById('btnPlayTime').addEventListener('click',timeline);
   window.addEventListener('whynot:select',e=>select(e.detail?.id));
   window.addEventListener('whynot:assistant-open',timeline);
-  scene={run,information,requestedAction,current,context,helpReply};
+  scene={run,information,current,context,snapshot};
   sync();
   installObservatoryPanel(app);
   mapKey=installKey(document.getElementById('hudGrid'),keyState);

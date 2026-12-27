@@ -860,3 +860,34 @@ body:has(.wn-assistant-launcher[data-assistant="resume"]:not([hidden])) .wn-obse
   body[data-article=observatory] .holo-label {padding:.22rem .34rem;max-width:calc(100vw - 1rem)}
   body[data-article=observatory] .holo-label .num{font-size:.65rem}
 }
+
+/* Opening the side conversation moves writing to a single composer. */
+.wn-observatory-hud:has(> .wn-docked[open]) :is(#wn-ask-form, .wn-observation-ask) {
+  display: none;
+}
+.wn-observatory-hud:has(> .wn-docked[open]) .wn-observatory-head {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width:1100px) and (min-height:620px) {
+  .wn-observatory-hud:has(> .wn-docked[open]) .wn-observation:not(:has(.wn-back-tour:not([hidden]))) {
+    display: none;
+  }
+  .wn-observatory-ask {
+    width:min(100%,48rem);
+    border-color:#6798c3;
+    border-radius:.9rem;
+    padding:.25rem;
+    background:#0b1729;
+  }
+  .wn-observatory-ask label {
+    position:static;
+    align-self:center;
+    inline-size:auto;
+    block-size:auto;
+    clip-path:none;
+    color:#a2dcff;
+    font-weight:650;
+    border-inline-end:1px solid #415678;
+    padding-inline:.7rem;
+  }
+}

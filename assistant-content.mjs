@@ -1,5 +1,5 @@
 import { guides } from './constellation-guide.mjs';
-// Material público compartido por la guía local y el servidor de DeepSeek.
+// Referencias públicas compartidas entre la página y el asistente.
 // Los enlaces se resuelven aquí. El proveedor solo puede elegir identificadores.
 const feature = id => './?feat=' + id;
 const refs = {
@@ -39,21 +39,6 @@ const topics = {
 
 export function suggestions(lang, topic) {
   return (topics[topic] || topics.home).filter((_, i) => i % 2 === Number(lang === 'en'));
-}
-
-// Keep the page language for the controls. Short replies such as "97" or a
-// letter in a game inherit the previous question's language.
-export function replyLanguage(message, fallback = 'es') {
-  const s = normalize(message);
-  if (/\b(?:in english|en ingles)\b/.test(s)) return 'en';
-  if (/\b(?:in spanish|en espanol)\b/.test(s)) return 'es';
-  if (/[¿¡ñáéíóú]/i.test(message) || /\b(?:cuanto|cuantos|cuanta|cuantas|suma|fila|haceme|figura|constelacion|preguntame|diferente|ayuda|desafio|hola|ayudame|explicamelo|gracias)\b/.test(s)) return 'es';
-  if (/\b(?:sum|row|quartets|tens|ones|help|hello|challenge|thanks|unflatten|unfolding|play|axis|constellation|figure|ask|meaning|quiz|different)\b/.test(s)) return 'en';
-  const words = s.match(/[a-z]+/g) || [];
-  const english = /^(?:what|why|how|where|which|is|are|can|could|does|show|plot|unfold|unfolding|the|this|that|it|my|your|i|on|with|and|please|explain|tell|give|play|number|numbers|prime|primes|square|hypercube|cube|quartet|quartets|grid|line|hint|yes|another|next|help|hello|axis|turn|switch|dimension|meaning|thanks)$/;
-  const spanish = /^(?:que|por|como|donde|cual|es|son|hay|puedo|puede|podes|mostra|mostrame|desaplana|desaplanar|el|la|este|esto|ese|eso|del|las|los|en|con|y|favor|explica|explicame|decime|dame|quiero|jugamos|juguemos|jugar|numero|numeros|primo|primos|cuadrado|hipercubo|cubo|cuarteto|cuartetos|plano|recta|pista|si|dale|otro|otra|ayuda|hola|eje|activa|gracias)$/;
-  const score = words.reduce((n,w)=>n+Number(english.test(w))-Number(spanish.test(w)),0);
-  return score > 0 ? 'en' : score < 0 ? 'es' : fallback;
 }
 
 const knowledge = {
@@ -96,124 +81,14 @@ const knowledge = {
 };
 
 export const actions = ['recta','cuarteto','cubo','ver_recta','ver_plano','ver_cubo',
-  'mostrar_16','mostrar_25','mostrar_26','mostrar_cuartetos','proponer'];
+  'mostrar_16','mostrar_25','mostrar_26','mostrar_cuartetos','proponer','answer_a','answer_b','answer_c'];
 export const axes = ['eje_a','eje_b','eje_c','eje_d','ejes_cero'];
 export const sceneActions = ['scene_explain','scene_distinct','scene_selected','scene_figure','scene_quiz','scene_point','scene_gap','scene_next','scene_prev',
   'scene_line','scene_cube','scene_nine','scene_columns','scene_pause','scene_play'];
 const linked = {observatory:['demo'],ai:['hypercube','dimension'], play:['home'], prime:['number'], hypercube:['hypercube','tesseract']};
-const normalize = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿?¡!.,;:]+/g,' ').replace(/\s+/g,' ').trim();
-
 // L de 2 a 15, con repetición y tav adicional.
 export const ceilings = [3,6,9,11,13,14,16,18,19,22,22,23,25,27];
 export const finalPrimes = [7,13,13,19,19,19,19,19,23,23,29,31,37,29];
-
-function match(s, topic) {
-  if (topic === 'magic' && /\b(?:column|columna|row|fila|sum|suma|centro|center)\b/.test(s)) return 'magic';
-  if (/\b(?:demostracion|proof|demuestra|prove)\b/.test(s)) return topic;
-  if (/\b(?:axis|eje|switch|interruptor)\s*[abcd]\b/.test(s)) return 'hypercube';
-  if (/^quiero ver el 16$|enlace.*\b16\b|link.*\b16\b|\b(los|the) 16$/.test(s)) return 'hypercube';
-  if (/^quiero ver el 25$|25\s*(\/|de|of|out of)\s*32|penteracto compacto/.test(s)) return 'twentyfive';
-  if (/^quiero ver el 26$|26\s*(\/|de|of|out of)\s*32|5d|cinco ejes|five axes/.test(s)) return 'twentysix';
-  if (/simetria|symmetr|franjas|binomi|rotacion|rotation/.test(s)) return 'symmetry';
-  if (/techo|rompe|obstru|modular|limite|limit|ceiling|por que 19/.test(s)) return 'limits';
-  if (/cuartet|quartet|simultane/.test(s)) return 'clusters';
-  if (/16\s*\/\s*16|16 prim|16 vert|hipercubo|hypercube|teseracto|tesseract|4d/.test(s)) return 'hypercube';
-  if (/magic|cuadrado|square|fila|diagonal|row sum/.test(s)) return 'magic';
-  if (/dimension|teorema|theorem|erdos|infinito|infinite/.test(s)) return 'dimension';
-  if (/7\s*\/\s*8|cubo|cube|713131/.test(s)) return 'cube';
-  if (/guimel|gimel|299|predict|predec/.test(s)) return 'guimel';
-  if (/22|column|piso|floor|tav|1201/.test(s)) return 'floor';
-  if (/guematr|gematr|hebr|letras|letters|hojas|sheets|alef|bet|97/.test(s)) return 'number';
-  if (/\b(ia|ai)\b|lograron|achieve|inteligencia|moises|autor/.test(s)) return 'ai';
-  if (/observato|toca|click|\bdemo\b|como uso|how do i use/.test(s)) return 'demo';
-  if (/recrea|jug|play|juego/.test(s)) return 'play';
-  if (/que es un (numero )?primo|numeros primos|what is a prime|prime numbers/.test(s)) return 'prime';
-  if (/recta|line|plano|aplan|unfold|unflatten|grid|de que se trata|whynot|que es esto|what is this|website|gold dot|punto dorado/.test(s)) return 'home';
-  if (/estudio|study|demuestra|explain this|paper|esto|this prove/.test(s)) return topic;
-  return null;
-}
-
-function explain(lang, key, action) {
-  return {answer:knowledge[key][lang === 'en' ? 1 : 0], sources:linked[key] || [key], action};
-}
-
-// Read only known view identifiers, never echo arbitrary client-supplied activity.
-export function viewReply(lang,topic,featureId,activity='') {
-  const t=(es,en)=>lang==='en'?en:es;
-  const reply=answer=>({answer,sources:[],local:true});
-  const guide=topic==='observatory' && Object.hasOwn(guides,featureId) && guides[featureId][lang];
-  const mode=activity.match(/\bvista=(line|recta|plano|cube|digits|nine|columns|figure)\b/)?.[1];
-  const digits=Number(activity.match(/\bdigits=([3-9])\b/)?.[1]);
-  if(topic!=='observatory' && topic!=='home')return reply(knowledge[topic][lang==='en'?1:0]);
-  if(mode==='plano')return reply(knowledge.home[lang==='en'?1:0]);
-  if(mode==='line'||mode==='recta')return reply(t(
-    'En la recta, cada número se coloca según su valor. Por eso hay huecos distintos entre los primos. Del 79 al 83 hay 4 unidades y del 83 al 89 hay 6. El segundo espacio es una vez y media el primero.',
-    'On the number line, position follows value. Primes leave uneven gaps. From 79 to 83 the gap is 4, and from 83 to 89 it is 6. The second gap is one and a half times the first.'));
-  if(mode==='nine')return reply(t(
-    'Cada hoja agrupa números que llegan al mismo dígito al sumar sus cifras. El 97 cae en la hoja 7 porque 9 + 7 = 16 y 1 + 6 = 7. Las hojas 3, 6 y 9 quedan casi vacías porque solo el 3 es primo entre los múltiplos de 3.',
-    'Each sheet groups numbers with the same repeated digit sum. 97 lands on sheet 7 because 9 + 7 = 16 and 1 + 6 = 7. Sheets 3, 6 and 9 are nearly empty because 3 itself is the only prime multiple of 3.'));
-  if(mode==='columns')return reply(knowledge.floor[lang==='en'?1:0]);
-  if(mode==='digits'||mode==='cube'){
-    if(mode==='digits'||digits===3)return reply(t('Cada eje toma una de las tres últimas cifras. El 97 se lee como 097 y queda en (7, 9, 0). Si dos números terminan igual, sus puntos se superponen.',
-      'The three axes use the last three digits. Read 97 as 097 to place it at (7, 9, 0). Matching endings overlap.'));
-    return reply(digits>6?t('Cada eje toma un bloque de tres cifras. Por eso los millones, miles y unidades forman un cubo.','Each axis uses a three-digit block. The millions, thousands and units form a cube.'):
-      t('Los últimos tres dígitos ubican cada punto en un eje y los miles en otro. La altura cuenta cuántos primos se forman con las mismas cifras. Por eso aparecen pisos de puntos a la misma altura.',
-        'The last three digits set one coordinate and the thousands set another. Height counts how many primes share the same digits. Families of equal size form layers.'));
-  }
-  if(guide){
-    if(featureId.startsWith('magic_square_'))return reply(t(
-      'Ves un cuadrado mágico de 3 × 3 en perspectiva. Parece inclinado por el ángulo de la cámara. Los nueve círculos son primos. Las líneas doradas unen filas y columnas y las rosas trazan las diagonales. Las ocho sumas coinciden.',
-      'This is a 3 × 3 magic square in perspective. It looks tilted because of the camera angle. All nine circles are primes. Gold lines trace the rows and columns, and pink lines mark the diagonals. All eight sums match.')+' '+guide.distinctive);
-    if(featureId.startsWith('broken_cube_'))return reply(t(
-      'Hay tres decisiones independientes y cada una tiene dos opciones. Por eso aparecen 2 × 2 × 2 = 8 esquinas. Cada arista cambia una decisión. La caja roja muestra dónde falla la primalidad.',
-      'Three independent choices have two options each. That gives 2 × 2 × 2 = 8 corners. Each edge changes one choice. The red box marks the composite corner.')+' '+guide.meaning);
-    return reply(guide.meaning+' '+guide.distinctive);
-  }
-  return reply(knowledge.home[lang==='en'?1:0]);
-}
-
-export function directAction(lang, topic, message) {
-  const s = normalize(message);
-  const say = (action, es, en) => ({answer:lang === 'en' ? en : es, sources:[], action});
-  if (/^(?:no |do not |don't |don't$|dont |why |por que |how does |como funciona )/.test(s))return null;
-  if (/cuartet|quartet/.test(s) && /cuantos|how many|letras|letters|techo|tablas?|limits?|limites?|ceilings?|rompe|breaks/.test(s) &&
-      !/por que|why|explica|explain/.test(s))
-    return { ...say('mostrar_cuartetos', 'Probá cambiar la cantidad de letras. El primer filtro que rompe la progresión y el último que baja el techo pueden ser distintos.', 'Try changing the number of letters. The first filter to break the pattern can differ from the last one to lower the ceiling.'),sources:['limits'] };
-  if (/(propon|propose|sugerir|dejar|mandar|suggest|submit|leave|share).*(idea|investiga|pregunta|research|question)/.test(s))
-    return say('proponer','Escribí tu pregunta. Podés revisarla antes de enviarla al equipo de whyNot.', 'Write your question. You can review it before sending it to whyNot.');
-  if (topic === 'hypercube') {
-    const axis = s.match(/\b(?:eje|axis|interruptor|switch)\s*([abcd])\b/);
-    if (/^(que|what|how|como|why|por que|no |do not )/.test(s)) return null;
-    if (/reinicia|apaga todos|reset|all off|turn off all axes/.test(s)) return say('ejes_cero','Volvamos al vértice de partida.', 'Let’s return to the starting vertex.');
-    if (axis && /activa|encend|toca|apaga|cambia|mueve|move|toggle|turn |switch|desactiva/.test(s))
-      return say('eje_'+axis[1], 'Mirá el vértice que queda al mover ese eje.', 'Look at the vertex after that move.');
-  }
-  if (/juguemos|jugar|jugamos|dame un reto|desafio|jug[au] |play a|play with|let.?s play|give me a challenge|start a game|quiz me|(?:quiero|dame) un cuarteto/.test(s) && !/como se juega|how .*work/.test(s)) {
-    const id = /cuartet|quartet|cuatro |four /.test(s) ? 'cuarteto' : /cubo|cube|vert/.test(s) ? 'cubo' : 'recta';
-    return say(id, '¡Probemos! Tocá una respuesta o escribila. Si querés una ayuda, pedime una pista.', 'Let’s try it! Tap or type your answer. Ask for a hint whenever you like.');
-  }
-  const verb = /mostra|ponelo|pone |dibuj|marca |ubica|separa|desaplana|^aplana|ver |abr[ií] |show|draw|plot|open |unfold|flatten|split |place /;
-  if (!verb.test(s) || /\b(no|don t|por que|why|significa|mean|what is|que es|how does|funciona)\b/.test(s)) return null;
-  const key = match(s,topic);
-  const view = {twentyfive:'mostrar_25',twentysix:'mostrar_26',hypercube:'mostrar_16',clusters:'mostrar_cuartetos',cube:'ver_cubo'};
-  if (view[key]) return explain(lang,key,view[key]);
-  if (/\b\d{3,}\b|\b\d+\s+\d{3}\b/.test(s)) return null;
-  if (/plano|separa|grilla|desaplana|decenas|grid|split |unfold|tens/.test(s))
-    return say('ver_plano','Separémoslo en decenas y unidades.', 'Let’s split it into tens and ones.');
-  if (/recta|^aplana|line|flatten|\b\d{1,2}\b/.test(s))
-    return say('ver_recta','Busquemos su lugar en la recta.', 'Let’s locate it on the number line.');
-  return null;
-}
-
-export function localReply(lang, topic, message, lastSource) {
-  const direct = directAction(lang,topic,message);
-  if (direct) return direct;
-  const s = normalize(message);
-  const key = match(s, topic) || (/ejemplo|example|mas|more|eso|that/.test(s) && lastSource);
-  if (Object.hasOwn(knowledge, key)) return explain(lang,key);
-  return {answer:lang === 'en' ? 'My local guide covers this page. Try “What is gematria?”, “Show 37 on the grid” or “Let’s play a quartet”.' :
-    'La guía local conoce los ejemplos del sitio. Probá con «¿Qué es la guematría?», «Mostrame el 37 en el plano» o «Juguemos con cuartetos».',sources:[]};
-}
 
 export function contextFor(lang, topic, message, featureId) {
   const inScene = topic === 'observatory';

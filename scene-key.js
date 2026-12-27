@@ -14,32 +14,6 @@ export const keyQuestions = {
   sheets:['¿Por qué hay 9 hojas?', 'Why are there 9 sheets?'],
   line:['¿Qué significa desaplanar?', 'What does unfolding mean?']
 };
-const normalized = s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[¿?¡!,.:;]/g,' ').trim().replace(/\s+/g,' ');
-const questionKeys = new Map(Object.entries(keyQuestions).flatMap(([id,strings])=>strings.map(text=>[normalized(text),id])));
-export function keyTopic(message){
-  const text=normalized(message);
-  if(questionKeys.has(text))return questionKeys.get(text);
-  if(/^(que es cada cosa|que significa todo esto|what does everything mean)$/.test(text))return 'overview';
-  if(/^(por que se mueve|why is it moving)$/.test(text))return 'time';
-  if(/\b(rayas?|rayitas?)\b/.test(text))return 'links';
-  if(/\b(97 y el 79|79 y el 97|97 and 79|79 and 97)\b/.test(text))return 'line';
-  if(/^(?:abr[ií]|ver |cambia|mostra|activa|move |open |show |switch |go |play |dame un reto|ask me)/.test(text))return null;
-  if(/\b(?:aproximaci\w*|aproximad\w*|muestra de primos|muestreo|redondeo|se dibujan todos|estan todos|todos los primos en pantalla|exactos o|approxim\w*|sampling|sampled|every prime shown|are all (?:the )?primes (?:shown|visible)|is (?:this|it) exact)\b/.test(text))return 'samples';
-  if(/\b(?:formas? (?:i|ii|iii|iv|minimas)|forms? (?:i|ii|iii|iv))\b/.test(text))return 'shapes';
-  if(/(?:22 (?:letras|leters|columnas|columns|letters|dimensiones|dimensions)|veintidos|letras hebreas|columnas de letras|hebrew letters|letter columns)/.test(text))return 'columns';
-  if(/^(?:que (?:es|son|significa|indica)|como (?:se )?(?:calcula|leo)|what (?:does|is|are)|how (?:do|is)) .*\b(?:pisos?|floors?)\b/.test(text))return 'floor';
-  if(/\b(?:punto blanco|white (?:dot|ball)|se mueve|tiempo vivo|pulsos?|moving dot|why does it move)\b/.test(text))return 'time';
-  if(/\b(?:cuadraditos?|cuadrad[oa]s? roj[oa]s?|cubo rojo|red (?:square|cube|box)|hueco rojo)\b/.test(text))return 'gap';
-  if(/\b(?:colores|colou?rs?|color|de distintos colores)\b/.test(text))return 'colors';
-  if(/\b(?:circulos?|esferas?|bolitas?|puntitos|circles?|spheres?|bolas|puntitos de luz)\b/.test(text) || /^(?:que (?:son|representan|significan)|what (?:are|do)) .*\b(?:puntos|dots|points)\b/.test(text))return 'dots';
-  if(/\b(?:lineas|aristas|conexiones|edges|connections|lines)\b/.test(text) && !/cuantas|how many/.test(text))return 'links';
-  if(/^(?:que|como|por que|what|why|how) .*(?:desaplanar|aplanamiento|aplanar la recta|unfolding|flattening|distancia en esta vista|distance mean in this view)/.test(text))return 'line';
-  if(/\b(?:9 hojas|nueve hojas|9 sheets|nine sheets|hoja cae el 97|sheet does 97|suma de cifras en esta vista|digit sum mean in this view)\b/.test(text))return 'sheets';
-  if(/^(?:que es un (?:numero )?primo|what is a prime(?: number)?)$/.test(text))return 'prime';
-  if(/(?:las cifras en esta vista|read the digits in this view|altura en esta vista|height mean in this view)/.test(text))return 'axes';
-  return null;
-}
-
 export function explainKey(id,lang,{number=97,layout='',digits=5,activeView='',gap}={}){
   const en=lang==='en';
   const pick=(es,eng)=>en?eng:es;

@@ -20,6 +20,7 @@ const REQUEST_BYTES = 48 * 1024;
 const RESEARCH_REQUEST_BYTES = 4 * 1024;
 const UPSTREAM_REQUEST_BYTES = 24 * 1024;
 const UPSTREAM_BYTES = 64 * 1024;
+const UPSTREAM_STREAM_BYTES = 1024 * 1024;
 const JEV_RESPONSE_BYTES = 8 * 1024;
 const REFERENCE_BYTES = 12_000;
 const BODY_TIMEOUT_MS = 10_000;
@@ -427,14 +428,15 @@ function validateAnswer(reply, context, input) {
   return answer;
 }
 
-function completionBody(model, input, context, jevScore) {
+function completionBody(model, input, context, jevScore, stream = false) {
   const history=input.history.slice();
   const {activity,scene}=input;
-  const system = { role: 'system', content: systemPrompt(input, context) };
+  const system = { role: 'system', content: systemPrompt(input, context) + (stream
+    ? '\nWrite the JSON fields in this order: scope, lang, answer, sources, action, then any other fields. The answer must be one JSON string.' : '') };
   const serialize = () => JSON.stringify({
     model,
     thinking: { type: 'disabled' },
-    stream: false,
+    stream,
     max_tokens: 450,
     response_format: { type: 'json_object' },
     messages: [system, { role: 'user', content: JSON.stringify({
@@ -490,7 +492,49 @@ async function getJevScore(fetchImpl, config, input, disconnect) {
   }
 }
 
-async function getAnswer(fetchImpl, config, body, context, input, timeout, disconnect) {
+function writeFrame(response, data) {
+  if (!response.destroyed) response.write(JSON.stringify(data) + '\n');
+}
+
+// Decode only the answer string, once the model has emitted its scope and language.
+// Truncated escapes are held until complete. The completed object is validated separately.
+function previewAnswer(content, topic) {
+  const prefix = /^\s*\{\s*"scope"\s*:\s*"(?:math|decline)"\s*,\s*"lang"\s*:\s*"(es|en)"\s*,\s*"answer"\s*:\s*"((?:[^"\\\u0000-\u001f]|\\(?:["\\/bfnrt]|u[0-9A-Fa-f]{4}))*)/.exec(content);
+  if (!prefix) return null;
+  const [,lang,literal] = prefix;
+  const text = JSON.parse('"' + literal + '"').replace(/[\uD800-\uDBFF]$/u,'').trimStart();
+  return {type:'text', lang, text:visibleInstructions(text.replace(/\bscene_\w+/gi,lang==='es'?'la guía':'the guide'),lang,topic)};
+}
+
+async function readCompletionStream(upstream, response, input) {
+  const decoder = new TextDecoder();
+  let bytes = 0, pending = '', content = '', visible = '';
+  for await (const chunk of upstream.body) {
+    bytes += chunk.byteLength;
+    if (bytes > UPSTREAM_STREAM_BYTES) throw new Error('Assistant response too large');
+    pending += decoder.decode(chunk,{stream:true});
+    let end;
+    while ((end = pending.indexOf('\n')) >= 0) {
+      const line = pending.slice(0,end);
+      pending = pending.slice(end+1);
+      if (!line.startsWith('data:')) continue;
+      const data = line.slice(5).trim();
+      if (data === '[DONE]') return {choices:[{message:{content}}]};
+      const delta = JSON.parse(data).choices?.[0]?.delta?.content;
+      if (typeof delta !== 'string' || !delta) continue;
+      content += delta;
+      if (content.length > 8000) throw new Error('Assistant response too large');
+      const frame = previewAnswer(content,input.topic);
+      if (frame?.text && frame.text !== visible) {
+        visible = frame.text;
+        writeFrame(response,frame);
+      }
+    }
+  }
+  throw new Error('Incomplete assistant stream');
+}
+
+async function getAnswer(fetchImpl, config, body, context, input, timeout, disconnect, response) {
   const upstream = await fetchImpl(DEEPSEEK_ENDPOINT, {
     method: 'POST',
     redirect: 'error',
@@ -508,7 +552,19 @@ async function getAnswer(fetchImpl, config, body, context, input, timeout, disco
     }
     throw new HttpError(502, 'upstream_error');
   }
-  return validateAnswer(await readUpstreamJson(upstream), context, input);
+  if (!response) return validateAnswer(await readUpstreamJson(upstream), context, input);
+  if (!upstream.headers.get('content-type')?.startsWith('text/event-stream')) {
+    if (upstream.body) void upstream.body.cancel().catch(() => {});
+    throw new HttpError(502,'upstream_error');
+  }
+  response.writeHead(200, {
+    'Content-Type': 'application/x-ndjson; charset=utf-8',
+    'Cache-Control': 'no-store, no-transform',
+    'X-Accel-Buffering': 'no',
+    'X-Content-Type-Options': 'nosniff',
+  });
+  response.flushHeaders();
+  return validateAnswer(await readCompletionStream(upstream,response,input),context,input);
 }
 
 function sendJson(response, status, data, headers = {}) {
@@ -558,6 +614,7 @@ export function createAssistantServer({
       return sendJson(response, 405, { error: 'method_not_allowed' }, { Allow: 'GET, POST' });
     }
     const input = validateRequest(await readJsonRequest(request));
+    const stream = request.headers.accept === 'application/x-ndjson';
     if (response.destroyed) return;
     if (!config.apiKey) {
       return sendJson(response, 503, { error: 'unavailable' });
@@ -573,12 +630,20 @@ export function createAssistantServer({
     try {
       const jevScore=await getJevScore(fetchImpl,config,input,disconnect.signal);
       if (disconnect.signal.aborted) return;
-      const body=completionBody(config.model,input,context,jevScore);
+      const body=completionBody(config.model,input,context,jevScore,stream);
       timeout = AbortSignal.timeout(config.timeoutMs);
-      const answer = await getAnswer(fetchImpl, config, body, context, input, timeout, disconnect.signal);
-      sendJson(response, 200, answer);
+      const answer = await getAnswer(fetchImpl, config, body, context, input, timeout, disconnect.signal, stream ? response : undefined);
+      if (stream) {
+        writeFrame(response,{type:'done',reply:answer});
+        response.end();
+      } else sendJson(response,200,answer);
     } catch (error) {
       if (disconnect.signal.aborted) return;
+      if (response.headersSent) {
+        writeFrame(response,{type:'error',error:timeout?.aborted?'upstream_timeout':'upstream_error'});
+        response.end();
+        return;
+      }
       if (timeout?.aborted) throw new HttpError(504, 'upstream_timeout');
       if (error instanceof HttpError) throw error;
       throw new HttpError(502, 'upstream_error');

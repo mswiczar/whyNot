@@ -786,6 +786,30 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
     toBottom();
   }
 
+  async function readDeepSeekStream(response, onText) {
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let pending = '';
+    try {
+      for (;;) {
+        const {value, done} = await reader.read();
+        if (done) break;
+        pending += decoder.decode(value,{stream:true});
+        let end;
+        while ((end = pending.indexOf('\n')) >= 0) {
+          const frame = JSON.parse(pending.slice(0,end));
+          pending = pending.slice(end+1);
+          if (frame.type === 'text') onText(frame);
+          if (frame.type === 'error') throw new Error(frame.error);
+          if (frame.type === 'done') return frame.reply;
+        }
+      }
+      throw new Error('incomplete_response');
+    } finally {
+      void reader.cancel().catch(() => {});
+    }
+  }
+
   async function askDeepSeek(attempt) {
     const active = session;
     if (active.request) return;
@@ -793,6 +817,7 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
     const timeout = window.setTimeout(() => controller.abort(), 35000);
     active.request = controller;
     active.attempt = attempt;
+    let preview;
     if (recovery.contains(document.activeElement)) input.focus({ preventScroll: true });
     showFeedback(active.copy.pending, 'pending');
     updateComposer();
@@ -800,17 +825,31 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson' },
         body: JSON.stringify(attempt.payload),
         signal: controller.signal,
       });
-      const reply = await response.json();
+      const streaming = response.ok && response.headers.get('content-type')?.startsWith('application/x-ndjson');
+      const reply = streaming ? await readDeepSeekStream(response, ({lang,text}) => {
+        if (session !== active || attempt.context !== active.context) return;
+        const nearBottom = scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 60;
+        if (!preview) {
+          preview = addMessage('assistant',text,'DeepSeek',log,lang);
+          preview.dataset.streaming = 'true';
+          preview.querySelector('.wn-assistant-listen').hidden = true;
+          preview.setAttribute('aria-live','off');
+          showFeedback();
+        } else preview.querySelector('.wn-assistant-message-text').textContent = text;
+        if (nearBottom) toBottom();
+      }) : await response.json();
+      preview?.remove();
       if (session !== active || (attempt.context !== active.context && active.minimized)) return;
       if (!response.ok) throw new Error(reply?.error || 'request_failed');
       active.mode='remote';
       showMode();
       finishReply(attempt, reply, 'DeepSeek');
     } catch (error) {
+      preview?.remove();
       if (session === active && (attempt.context === active.context || !active.minimized)) {
         showFailure(attempt, error.message);
       }
@@ -865,10 +904,13 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
     if(featureId)payload.featureId=featureId;
     if(snapshot){
       payload.scene={...snapshot};
-      if(current && session.lastPoint && snapshot.activeNumber!==session.lastPoint){
+      if(current && session.lastPoint && session.lastPointFeature===featureId && snapshot.activeNumber!==session.lastPoint){
         payload.scene.previousNumber=session.lastPoint;
       }
-      if(current && snapshot.activeNumber)session.lastPoint=snapshot.activeNumber;
+      if(current && snapshot.activeNumber){
+        session.lastPoint=snapshot.activeNumber;
+        session.lastPointFeature=featureId;
+      }
     }
     const gameText=limitText(gameContext||'',MESSAGE_LIMIT-(page?page.length+1:0));
     const activity=[gameText,page].filter(Boolean).join('\n');

@@ -250,7 +250,12 @@ export function installObservatoryPanel(app) {
     if (showScene) setOpen(false);
   });
   select.addEventListener("change", () => {
+    const chat = hud.querySelector(".wn-docked[open]");
     window.dispatchEvent(new CustomEvent("whynot:select", { detail: { id: select.value } }));
+    if (chat) {
+      setOpen(false);
+      chat.querySelector("textarea").focus({ preventScroll: true });
+    }
   });
   for (const button of representationButtons) {
     button.addEventListener("click", () => {

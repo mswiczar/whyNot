@@ -72,6 +72,54 @@ function researchUrl(assistantUrl) {
   return new URL('/api/research-ideas', assistantUrl);
 }
 
+test('streams DeepSeek text before generation ends and validates actions on the final frame', async (t) => {
+  let emit;
+  const canFinish = Promise.withResolvers();
+  const url = await start(t, {
+    fetch: async (_, {body}) => {
+      assert.equal(JSON.parse(body).stream,true);
+      return new Response(new ReadableStream({
+        start(controller) {
+          emit = content => controller.enqueue(new TextEncoder().encode(content));
+          const delta = content => 'data: '+ JSON.stringify({choices:[{delta:{content}}]})+'\n\n';
+          emit(delta('{"scope":"math","lang":"es","answer":"Probá \\u00'));
+          emit(delta('e9'));
+          canFinish.promise.then(() => {
+            emit(delta('ste número.","sources":["cuartetos","secreto"],"action":"cuarteto"}'));
+            emit('data: [DONE]\n\n');
+            controller.close();
+          });
+        },
+      }),{headers:{'content-type':'text/event-stream'}});
+    },
+  });
+  const response = await post(url,input,{Accept:'application/x-ndjson'});
+  assert.match(response.headers.get('content-type'),/ndjson/);
+  assert.equal(response.headers.get('x-accel-buffering'),'no');
+  let transcript = '';
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  try {
+    while (!transcript.includes('Probá é')) {
+      const {value,done} = await reader.read();
+      assert.equal(done,false);
+      transcript += decoder.decode(value,{stream:true});
+    }
+    const frames = transcript.trim().split('\n').map(JSON.parse);
+    assert.equal(frames.at(-1).text,'Probá é');
+    assert.ok(frames.every(frame=>frame.type==='text' && !frame.reply));
+  } finally {
+    canFinish.resolve();
+  }
+  for (;;) {
+    const {value,done} = await reader.read();
+    if (done) break;
+    transcript += decoder.decode(value,{stream:true});
+  }
+  const result = transcript.trim().split('\n').map(JSON.parse).at(-1);
+  assert.deepEqual(result,{type:'done',reply:{answer:'Probá éste número.',lang:'es',sources:['cuartetos'],action:'cuarteto'}});
+});
+
 test('serves availability without attempting a completion and returns 503 without credentials', async (t) => {
   let attempts = 0;
   const url = await start(t, { env: {}, fetch: async () => { attempts += 1; } });

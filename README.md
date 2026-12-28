@@ -14,7 +14,7 @@
 - **Publicación · Hipercubos de primos de dimensión arbitraria:** [Español](https://whynot.moshito.work/dimension-arbitraria/) · [English](https://whynot.moshito.work/dimension-arbitraria/en/)
 - **Publicación · Cuadrados mágicos `3×3` de nueve primos con las mismas letras:** [Español](https://whynot.moshito.work/cuadrado-magico/) · [English](https://whynot.moshito.work/cuadrado-magico/en/)
 
-## Portada, observatorio y asistente · v3.3.10
+## Portada, observatorio y asistente · v3.3.11
 
 La portada en español e inglés invita a seguir el 97 desde la recta hasta una cuadrícula de decenas y unidades. **Escuchar y jugar** inicia un recorrido narrado. **Abrir el observatorio** lleva al [explorador de seis pasos en español](https://whynot.moshito.work/?demo=1&lang=es) o [en inglés](https://whynot.moshito.work/?demo=1&lang=en). El selector **ES / EN** cambia el idioma de la guía, el oráculo, los filtros y los paneles del laboratorio sin perder el paso ni la selección.
 

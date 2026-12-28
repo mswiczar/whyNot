@@ -425,7 +425,7 @@
   .wn-observatory-hud:has(> .wn-assistant-dialog.wn-docked[open]) :is(
     #guidedCard, .wn-observation, .hud-timeline, .wn-observatory-controls,
     .unflatten-control, .topology-controls, .time-controls, .badge-4d, .brand-sub,
-    .wn-observatory-drawer, .wn-observatory-toggle, .wn-observatory-view, .wn-observatory-play, .wn-observatory-ask
+    .wn-observatory-view, .wn-observatory-play, .wn-observatory-ask
   ) {
     display: none;
   }
@@ -448,6 +448,23 @@
 
   .wn-observatory-hud:has(> .wn-assistant-dialog.wn-docked[open]) .wn-observatory-language {
     border: 0;
+  }
+
+  .wn-observatory-hud:has(> .wn-assistant-dialog.wn-docked[open]) .wn-observatory-drawer:not([hidden]) {
+    position: absolute;
+    inset: 3.5rem .5rem auto;
+    display: block;
+    max-block-size: none;
+    padding: .55rem;
+    border: 1px solid #506585;
+    border-radius: .75rem;
+    background: #101c2e;
+    z-index: 20;
+  }
+
+  .wn-observatory-hud:has(> .wn-assistant-dialog.wn-docked[open]) .wn-observatory-drawer > :not(.wn-observatory-select),
+  .wn-observatory-hud:has(> .wn-assistant-dialog.wn-docked[open]) .wn-observatory-representations {
+    display: none;
   }
 }
 

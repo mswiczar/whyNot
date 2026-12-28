@@ -50,14 +50,16 @@ function sceneReference(input) {
     lines.push('Previous point '+prior+'. Signed difference, active minus previous: '+delta+'.');
   }
   if (feature.id === 'broken_cube_47' || feature.id === 'broken_cube_2') {
-    lines.push('This cube uses three independent pairwise exchanges. Split the six decimal digits into two blocks of three. An edge swaps the two hundreds, the two tens, or the two units between blocks. In the displayed Sofit gematria, those swaps exchange a pair of valued symbols between blocks and preserve the inventory. One edge does not replace one letter with a new letter. The swaps define the neighbors and do not explain or guarantee primality.');
+    lines.push('This cube uses three independent pairwise exchanges. Split the six decimal digits into two blocks of three. An edge swaps the two hundreds, the two tens, or the two units between blocks. In the displayed Sofit gematria, those swaps exchange a pair of valued symbols between blocks and preserve the inventory. The swaps define the neighbors and do not explain or guarantee primality.');
+    lines.push('When explaining a move, say “se intercambian dos cifras entre los bloques, una de cada bloque” in Spanish, or “two digits trade places, one from each block” in English. One exchange changes TWO positions. A statement that one digit or one letter changes is mathematically incorrect. On a follow-up about a corner, give one complete before-and-after example from the list below, and name the place and both values.');
     if (index >= 0) {
       const digits = String(values[index]).split('');
       const places = ['hundreds', 'tens', 'units'];
       const exchanges = places.map((place, i) => {
         const exchanged = digits.slice();
         [exchanged[i], exchanged[i + 3]] = [exchanged[i + 3], exchanged[i]];
-        return place + ' (' + digits[i] + ' ↔ ' + digits[i + 3] + ') gives ' + exchanged.join('');
+        return place + ' (' + digits[i] + ' ↔ ' + digits[i + 3] + ') gives ' + exchanged.join('')
+          + ' (' + exchanged.slice(0, 3).join('') + ' | ' + exchanged.slice(3).join('') + ')';
       });
       lines.push('Exact exchanges from ' + digits.slice(0, 3).join('') + ' | ' + digits.slice(3).join('') + ': ' + exchanges.join('; ') + '.');
     }
@@ -347,9 +349,9 @@ function systemPrompt(input, context) {
     'For action, return only an approved ID as a string. Return null if no approved action fits. Do not return code, arguments, or invented IDs.',
     `Approved source IDs: ${JSON.stringify(context.sources)}`,
     `Approved action IDs: ${JSON.stringify(context.actions)}`,
-    sceneReference(input),
     'Reference material:',
     context.text,
+    sceneReference(input),
   ].join('\n');
 }
 

@@ -413,7 +413,8 @@ test('the composite corner supplies each exact exchange and separates it from pr
     scene: { view: 'figure', focus: 'point', activeNumber: '713131' },
   });
   assert.equal(response.status, 200);
-  assert.match(systemPrompt, /713 \| 131: hundreds \(7 ↔ 1\) gives 113731; tens \(1 ↔ 3\) gives 733111; units \(3 ↔ 1\) gives 711133/);
+  assert.match(systemPrompt, /713 \| 131: hundreds \(7 ↔ 1\) gives 113731 \(113 \| 731\); tens \(1 ↔ 3\) gives 733111 \(733 \| 111\); units \(3 ↔ 1\) gives 711133 \(711 \| 133\)/);
+  assert.match(systemPrompt, /One exchange changes TWO positions/);
   assert.match(systemPrompt, /swaps define the neighbors and do not explain or guarantee primality/);
 });
 

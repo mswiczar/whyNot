@@ -831,7 +831,7 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
       });
       const streaming = response.ok && response.headers.get('content-type')?.startsWith('application/x-ndjson');
       const reply = streaming ? await readDeepSeekStream(response, ({lang,text}) => {
-        if (session !== active || attempt.context !== active.context) return;
+        if (session !== active || attempt.superseded || attempt.context !== active.context) return;
         const nearBottom = scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 60;
         if (!preview) {
           preview = addMessage('assistant',text,'DeepSeek',log,lang);
@@ -843,14 +843,14 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
         if (nearBottom) toBottom();
       }) : await response.json();
       preview?.remove();
-      if (session !== active || (attempt.context !== active.context && active.minimized)) return;
+      if (session !== active || attempt.superseded || (attempt.context !== active.context && active.minimized)) return;
       if (!response.ok) throw new Error(reply?.error || 'request_failed');
       active.mode='remote';
       showMode();
       finishReply(attempt, reply, 'DeepSeek');
     } catch (error) {
       preview?.remove();
-      if (session === active && (attempt.context === active.context || !active.minimized)) {
+      if (session === active && !attempt.superseded && (attempt.context === active.context || !active.minimized)) {
         showFailure(attempt, error.message);
       }
     } finally {
@@ -1051,6 +1051,15 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
       Object.assign(session, { lang, responseLang: lang, copy: COPY[lang] });
       renderLabels();
     }
+    const nextFeature = context.kind === 'scene' ? scene.current()?.id : undefined;
+    if (!keepConversation && session.attempt && session.attempt.payload.featureId !== nextFeature) {
+      session.attempt.superseded = true;
+      session.request?.abort();
+      showFeedback();
+    }
+    if (!keepConversation && session.queued && session.queued.featureId !== nextFeature) {
+      session.queued = null;
+    }
     session.context = context;
     if (!keepConversation) {
       stopReading();
@@ -1058,7 +1067,7 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
         activity: '', gameId: null, gameControls: null, sceneQuiz: null,
         lastSource: null, view: 'ask',
       });
-      const pending = dialog.open && session.attempt?.row;
+      const pending = dialog.open && !session.attempt?.superseded && session.attempt?.row;
       log.replaceChildren(...(intro.parentElement === log ? [intro] : []));
       if (pending) {
         pending.setAttribute('data-previous-context', '');

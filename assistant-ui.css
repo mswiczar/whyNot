@@ -1,12 +1,13 @@
 .wn-assistant-dialog,
 .wn-assistant-launcher {
-  --wn-assistant-bg: #0b1120;
-  --wn-assistant-panel: #141e32;
+  --wn-assistant-bg: #0e1023;
+  --wn-assistant-panel: #181d36;
   --wn-assistant-text: #f4f6fb;
   --wn-assistant-muted: #bac6db;
-  --wn-assistant-edge: #34425a;
+  --wn-assistant-edge: #3d4364;
   --wn-assistant-gold: #ffda88;
-  --wn-assistant-cyan: #a2dcff;
+  --wn-assistant-cyan: #b2ddff;
+  --wn-assistant-violet: #cbb8ff;
   --wn-assistant-font: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   color-scheme: dark;
   color: var(--wn-assistant-text);
@@ -96,7 +97,10 @@
   overflow: clip;
   border: 1px solid #41516b;
   border-radius: 1.45rem;
-  background: var(--wn-assistant-bg);
+  background:
+    radial-gradient(ellipse at 100% 8%, #31305892, transparent 52%),
+    radial-gradient(ellipse at 0% 72%, #19324e66, transparent 56%),
+    var(--wn-assistant-bg);
   box-shadow: 0 28px 100px #01030ce0;
 }
 
@@ -119,9 +123,9 @@
   min-height: 0;
   margin: 0;
   pointer-events: auto;
-  border-color: #627795;
+  border-color: #74789e;
   border-radius: 0.92rem;
-  box-shadow: 0 9px 32px #01030caa;
+  box-shadow: 0 9px 32px #01030caa, inset 0 1px #cbb8ff26;
 }
 
 @media (min-width: 1100px) and (min-height: 620px) {
@@ -142,7 +146,9 @@
   align-items: center;
   gap: 0 0.3rem;
   padding: 0.75rem var(--wn-assistant-padding) 0.2rem;
-  background: radial-gradient(ellipse at top left, #1a2942, transparent 80%);
+  background:
+    radial-gradient(ellipse at 12% 0%, #6c51ab3b, transparent 78%),
+    linear-gradient(105deg, #212646, #161a32 60%, #1c1c35);
 }
 
 .wn-assistant-title {
@@ -166,9 +172,9 @@
   place-items: center;
   width: 2.55rem;
   height: 2.55rem;
-  border: 1px solid #786444;
+  border: 1px solid #b19562;
   border-radius: 0.85rem;
-  background: #332818;
+  background: radial-gradient(circle at 50% 15%, #77604a, #392c23 65%);
   color: var(--wn-assistant-gold);
 }
 
@@ -321,7 +327,7 @@
 
 .wn-assistant-dialog .wn-assistant-view[aria-pressed="true"] {
   border-block-end-color: var(--wn-assistant-gold);
-  background: linear-gradient(0deg, #ffda8817, transparent);
+  background: linear-gradient(0deg, #ffda881e, #ffda8802);
   color: var(--wn-assistant-gold);
 }
 
@@ -527,9 +533,9 @@
   align-self: flex-end;
   max-width: 84%;
   padding: 0.65rem 0.9rem;
-  border-color: #486586;
+  border-color: #5c6691;
   border-radius: 1rem 0.45rem 1rem 1rem;
-  background: #203650;
+  background: linear-gradient(125deg, #343458, #23334d);
 }
 
 .wn-assistant-speaker,
@@ -551,6 +557,29 @@
   line-height: 1.58;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.wn-assistant-message[data-streaming="true"] .wn-assistant-message-text::after {
+  content: '';
+  display: inline-block;
+  width: .32em;
+  height: .82em;
+  margin-inline-start: .25em;
+  border-radius: 2px;
+  background: var(--wn-assistant-gold);
+  box-shadow: 0 0 8px #ffda8866;
+  animation: wn-assistant-stream-glow 1s ease-in-out infinite alternate;
+}
+
+@keyframes wn-assistant-stream-glow {
+  from { opacity: .42; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wn-assistant-message[data-streaming="true"] .wn-assistant-message-text::after {
+    animation: none;
+  }
 }
 
 .wn-assistant-message[data-role="user"] .wn-assistant-message-text {
@@ -1000,6 +1029,13 @@
   padding-block: 0.2rem 0;
 }
 
+.wn-assistant-dialog.wn-docked.wn-assistant-compact .wn-assistant-title h2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
 .wn-assistant-dialog.wn-docked.wn-assistant-compact .wn-assistant-mark {
   display: none;
 }
@@ -1092,9 +1128,9 @@
   min-height: 36px;
 }
 .wn-docked .wn-assistant-compose {
-  border-color: #6798c3;
+  border-color: #7598bb;
   border-radius: 0.92rem;
-  background: #0c192b;
+  background: linear-gradient(120deg, #141a32, #13223a);
 }
 .wn-docked .wn-assistant-compose:focus-within {
   border-color: #80d3ff;
@@ -1120,6 +1156,9 @@
   border: 0;
   background: transparent;
 }
+.wn-docked .wn-assistant-log > .wn-assistant-message[data-role="assistant"] .wn-assistant-speaker {
+  color: var(--wn-assistant-violet);
+}
 .wn-docked .wn-assistant-message[data-role="assistant"] .wn-assistant-message-text {
   line-height: 1.5;
 }
@@ -1141,7 +1180,8 @@
 }
 .wn-assistant-dialog.wn-docked .wn-assistant-welcome {
   padding: 0.55rem 0.75rem;
-  background: #101e33;
+  border-color: #53537d;
+  background: linear-gradient(120deg, #262444, #17243b 78%);
 }
 .wn-docked .wn-assistant-welcome::after {
   display: none;

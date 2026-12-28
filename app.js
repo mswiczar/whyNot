@@ -16,7 +16,7 @@ import {
 } from "./gematria.js?v=3.0.0";
 import { pick, english, grouped, count as displayCount, workerStatus, axisLabel, letterName } from "./demo-language.js";
 import { HarmonicEngine } from "./audio.js?v=3.0.0";
-import { Planetarium4D } from "./planetarium.js?v=3.3.11";
+import { Planetarium4D } from "./planetarium.js?v=3.3.12";
 
 function normalizeExactVal(raw) {
   const b = toExactBigInt(raw);
@@ -64,7 +64,7 @@ class WhyNotApp {
     this.db.init();
     const elapsed = (performance.now() - t0).toFixed(0);
 
-    const resp = await fetch("./data/discoveries.json?v=3.3.11");
+    const resp = await fetch("./data/discoveries.json?v=3.3.12");
     this.discoveries = await resp.json();
     this.displayCatalog = this.discoveries;
 
@@ -1562,13 +1562,13 @@ class WhyNotApp {
     const steps = [
       {
         es: {
-          title: "La recta numérica",
-          text: "Esta ampliación muestra los 25 primos entre 0 y 100. Tocá el 97 o el 79 en la recta para preguntar por ese número. ¿Qué cambia al invertir sus cifras?",
+          title: "Un cielo en la recta numérica",
+          text: "Acercate a la recta. Entre 0 y 100 brillan 25 primos. Tocá el 97 o el 79 y seguí el hilo de sus cifras. ¿Qué cambia al darles vuelta?",
           nextLabel: "Desaplanar al Cubo Real →"
         },
         en: {
-          title: "The number line",
-          text: "This close-up shows all 25 primes between 0 and 100. Tap 97 or 79 on the line to ask about that number. What changes when you reverse its digits?",
+          title: "A sky on the number line",
+          text: "Look closer at the line. Between 0 and 100, 25 primes light up. Tap 97 or 79 and follow their digits. What changes when you reverse them?",
           nextLabel: "Unfold into a cube →"
         },
         enter: () => {
@@ -1579,13 +1579,13 @@ class WhyNotApp {
       },
       {
         es: {
-          title: "Las cifras dan coordenadas",
-          text: "En números de 4 a 6 cifras, las últimas tres ubican el punto en el eje X y los miles en Z. Girá el cubo y buscá los puntos más bajos. ¿Qué tienen en común?",
+          title: "Las cifras dibujan un cubo",
+          text: "La recta se abre y los puntos toman sus coordenadas. En números de 4 a 6 cifras, las últimas tres marcan X y el bloque de miles marca Z. Girá el cubo y preguntá qué tienen en común los puntos más bajos.",
           nextLabel: "Ver las 9 hojas →"
         },
         en: {
-          title: "Digits become coordinates",
-          text: "For 4–6 digit numbers, the last three digits place each dot on the X axis and the thousands place it on Z. Rotate the cube and find the lowest dots. What do they have in common?",
+          title: "Digits draw a cube",
+          text: "The line unfolds and the dots find their coordinates. For 4–6 digit numbers, the last three digits give X and the thousands block gives Z. Rotate the cube and ask what the lowest dots have in common.",
           nextLabel: "See all 9 sheets →"
         },
         enter: () => {
@@ -1597,12 +1597,12 @@ class WhyNotApp {
       {
         es: {
           title: "¿Por qué brillan seis hojas?",
-          text: "Sumá las cifras de 97 hasta que te quede una sola. ¿En qué hoja cae? Girá la vista y buscá las hojas con menos puntos.",
+          text: "Girá la vista y mirá cómo se abren las nueve hojas. Para seguir el rastro del 97, sumá sus cifras hasta que quede una sola. ¿En qué hoja cae? Buscá también las hojas con menos puntos.",
           nextLabel: "Explorar el cubo 7/8 →"
         },
         en: {
           title: "Why do six sheets light up?",
-          text: "Add the digits of 97 until you have a single digit. Which sheet does it land on? Rotate the view to find the sheets with the fewest dots.",
+          text: "Rotate the view and watch the nine sheets open around you. To follow 97, add its digits until one digit remains. Which sheet does it land on? Look for the sheets with the fewest dots, too.",
           nextLabel: "Explore the 7/8 cube →"
         },
         enter: () => {
@@ -1613,13 +1613,13 @@ class WhyNotApp {
       },
       {
         es: {
-          title: "Siete esquinas primas",
-          text: "Intercambiar tres pares de letras hebreas da ocho esquinas. Girá el cubo y tocá la esquina roja. ¿Qué tiene de distinto ese número?",
+          title: "El misterio de la esquina roja",
+          text: "Tres pares de letras hebreas pueden intercambiarse, lo que da ocho esquinas. Siete son primas. Girá el cubo, tocá la esquina roja y preguntá qué la hace distinta.",
           nextLabel: "Explorar hasta 9 cifras →"
         },
         en: {
-          title: "Seven prime corners",
-          text: "Swapping three pairs of Hebrew letters gives eight corners. Rotate the cube and tap the red corner. What makes that number different?",
+          title: "The mystery of the red corner",
+          text: "Three pairs of Hebrew letters can trade places, giving eight corners. Seven are prime. Rotate the cube, tap the red corner and ask what makes it different.",
           nextLabel: "Explore up to 9 digits →"
         },
         enter: () => {
@@ -1630,13 +1630,13 @@ class WhyNotApp {
       },
       {
         es: {
-          title: "Doce primos conectados por letras",
-          text: "Tocá el 347.969 y el 547.769. Compará sus cifras y las letras hebreas que los forman. ¿Qué cambia entre los dos números?",
+          title: "Un puente de letras entre doce primos",
+          text: "Seguí el rastro del 347.969 al 547.769. Tocá los dos puntos y compará sus cifras y las letras hebreas que los forman. ¿Qué viajó de un bloque al otro?",
           nextLabel: "Ver cuatro cuartetos de primos →"
         },
         en: {
-          title: "Twelve primes linked by letters",
-          text: "Tap 347,969 and 547,769. Compare their digits and the Hebrew letters that make up each number. What changes between the two numbers?",
+          title: "A bridge of letters between twelve primes",
+          text: "Follow the trail from 347,969 to 547,769. Tap both points and compare their digits and Hebrew letters. What moved from one block to the other?",
           nextLabel: "See four prime quartets →"
         },
         has9DLoader: true,
@@ -1648,13 +1648,13 @@ class WhyNotApp {
       },
       {
         es: {
-          title: "Dieciséis primos en cuatro filas",
-          text: "Tocá el primer punto de cada fila y compará los números. ¿Se repite el mismo salto entre filas? Después, buscá una terminación que aparezca en las cuatro.",
+          title: "Cuatro filas, dieciséis primos",
+          text: "Recorré la figura fila por fila. Tocá el primer punto de cada una y compará los saltos. ¿Dónde cambia el ritmo? Buscá después una terminación que aparezca en las cuatro.",
           nextLabel: "🎛 Abrir Modo Avanzado"
         },
         en: {
-          title: "Sixteen primes in four rows",
-          text: "Tap the first dot in each row and compare the numbers. Is the gap between rows always the same? Then look for a number ending that appears in all four.",
+          title: "Four rows, sixteen primes",
+          text: "Explore the figure one row at a time. Tap the first point in each and compare the gaps. Where does the rhythm change? Then find a final digit that appears in all four rows.",
           nextLabel: "🎛 Open advanced mode"
         },
         hasResearchShortcuts: true,

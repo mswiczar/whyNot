@@ -73,6 +73,77 @@ const FRAGMENT_SHADER = /* glsl */ `
   }
 `;
 
+// A diffuse backdrop has no vertices or points to mistake for catalogue data.
+const SKY_VERTEX_SHADER = /* glsl */ `
+  varying vec2 skyPosition;
+  void main() {
+    skyPosition = position.xy;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`;
+
+const SKY_FRAGMENT_SHADER = /* glsl */ `
+  varying vec2 skyPosition;
+  void main() {
+    vec2 p = skyPosition;
+    float bandDistance = p.y + p.x * 0.64 - 0.12;
+    float veil = exp(-2.4 * bandDistance * bandDistance);
+    vec2 violet = (p - vec2(0.48, 0.34)) * vec2(1.28, 1.55);
+    vec2 blue = (p - vec2(-0.72, -0.58)) * vec2(1.42, 1.15);
+    vec3 color = vec3(0.0017, 0.0020, 0.0057);
+    color += vec3(0.010, 0.006, 0.022) * exp(-dot(violet, violet)) * (0.25 + 0.55 * veil);
+    color += vec3(0.002, 0.010, 0.019) * exp(-dot(blue, blue));
+    gl_FragColor = vec4(color, 1.0);
+    #include <colorspace_fragment>
+  }
+`;
+
+const ORB_VERTEX_SHADER = /* glsl */ `
+  varying vec3 surfaceNormal;
+  void main() {
+    surfaceNormal = normalize(normalMatrix * normal);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const ORB_FRAGMENT_SHADER = /* glsl */ `
+  uniform vec3 familyColor;
+  varying vec3 surfaceNormal;
+  void main() {
+    vec3 normal = normalize(surfaceNormal);
+    float light = max(dot(normal, normalize(vec3(-0.45, 0.65, 0.72))), 0.0);
+    float rim = pow(1.0 - max(normal.z, 0.0), 2.8);
+    float reflection = pow(max(dot(normal, normalize(vec3(-0.36, 0.46, 0.81))), 0.0), 30.0);
+    vec3 color = familyColor * (0.46 + 0.54 * light + 0.35 * rim);
+    color = mix(color, vec3(1.0), reflection * 0.28);
+    gl_FragColor = vec4(color, 1.0);
+    #include <colorspace_fragment>
+  }
+`;
+
+function createSelectionHalo() {
+  const size = 32;
+  const pixels = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const distance = Math.hypot((x + 0.5) / size - 0.5, (y + 0.5) / size - 0.5) * 2;
+      const alpha = Math.max(0, 1 - distance) ** 2;
+      pixels.set([255, 255, 255, Math.round(255 * alpha)], (y * size + x) * 4);
+    }
+  }
+  const map = new THREE.DataTexture(pixels, size, size);
+  map.magFilter = THREE.LinearFilter;
+  map.minFilter = THREE.LinearFilter;
+  map.needsUpdate = true;
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map, color: 0xded8ff, transparent: true, opacity: 0.42,
+    depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+  }));
+  halo.scale.set(4.8, 4.8, 1);
+  halo.visible = false;
+  return halo;
+}
+
 export class Planetarium4D {
   constructor(canvas, labelsContainer, db, onPrimePicked) {
     this.canvas = canvas;
@@ -120,6 +191,8 @@ export class Planetarium4D {
     this.scene.add(this.rigGroup);
     this.rigNodes = [];
     this.timeOrb = null;
+    this.selectionHalo = createSelectionHalo();
+    this.scene.add(this.selectionHalo);
     this.camAnim = null;
     this.pointFraming = null;
     this.projectedPoint = new THREE.Vector3();
@@ -140,6 +213,14 @@ export class Planetarium4D {
   }
 
   buildBaseMaterial() {
+    const sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+      vertexShader: SKY_VERTEX_SHADER, fragmentShader: SKY_FRAGMENT_SHADER,
+      depthTest: false, depthWrite: false, fog: false,
+    }));
+    sky.frustumCulled = false;
+    sky.renderOrder = -10;
+    this.scene.add(sky);
+
     this.material = new THREE.ShaderMaterial({
       vertexShader: VERTEX_SHADER,
       fragmentShader: FRAGMENT_SHADER,
@@ -426,6 +507,7 @@ export class Planetarium4D {
     this.labelsContainer.innerHTML = "";
     this.rigNodes = [];
     this.compactLabels = false;
+    this.selectionHalo.visible = false;
 
     if (!spec || (!spec.primes?.length && !spec.vertices5d?.length && !spec.anchorNumber)) return;
 
@@ -638,7 +720,10 @@ export class Planetarium4D {
       let mesh;
       if (item.isPrime) {
         const baseCol = item.isBridge ? BRIDGE_COLOR : (FAMILY_COLORS[item.terminal] || FAMILY_COLORS["א"]);
-        mesh = new THREE.Mesh(sphereGeo, new THREE.MeshBasicMaterial({ color: baseCol }));
+        mesh = new THREE.Mesh(sphereGeo, new THREE.ShaderMaterial({
+          vertexShader: ORB_VERTEX_SHADER, fragmentShader: ORB_FRAGMENT_SHADER,
+          uniforms: { familyColor: { value: baseCol } },
+        }));
       } else {
         mesh = new THREE.LineSegments(
           new THREE.EdgesGeometry(brokenGeo),
@@ -801,8 +886,8 @@ export class Planetarium4D {
     addLines(brokenPoints, 0xf43f5e, 0.45);
 
     this.timeOrb = new THREE.Mesh(
-      new THREE.SphereGeometry(0.95, 24, 24),
-      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.92 })
+      new THREE.SphereGeometry(0.66, 24, 24),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.88 })
     );
     this.timeOrb.position.copy(this.rigNodes[0].pos);
     this.rigGroup.add(this.timeOrb);
@@ -919,6 +1004,8 @@ export class Planetarium4D {
       node.mesh.scale.setScalar(active ? 1.85 : partner ? 1.45 : 1.0);
     });
     if (this.timeOrb) this.timeOrb.position.copy(this.rigNodes[idx].pos);
+    this.selectionHalo.position.copy(this.rigNodes[idx].pos);
+    this.selectionHalo.visible = true;
     return this.rigNodes[idx].data;
   }
 
@@ -943,6 +1030,7 @@ export class Planetarium4D {
       this.rigGroup.remove(this.rigGroup.children[0]);
     }
     this.rigNodes = [];
+    this.selectionHalo.visible = false;
     const dist = this.unflattenTarget < 0.2 ? 165 : 210;
     this.flyTo(new THREE.Vector3(0, 0, 0), new THREE.Vector3(38, 52, dist));
   }
@@ -1068,7 +1156,10 @@ export class Planetarium4D {
         node.mesh.position.copy(node.pos);
       });
       const active=this.rigNodes[this.activeRigIdx];
-      if(active && this.timeOrb)this.timeOrb.position.copy(active.pos);
+      if(active && this.timeOrb) {
+        this.timeOrb.position.copy(active.pos);
+        this.selectionHalo.position.copy(active.pos);
+      }
       if(t===1){
         if(this.rigView==='figure')for(const edge of motion.edges)edge.visible=true;
         this.rigMotion=null;

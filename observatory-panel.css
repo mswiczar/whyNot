@@ -1,16 +1,18 @@
 .wn-observatory-panel {
-  --wn-observatory-bg: #10192c;
+  --wn-observatory-bg: #14182e;
   --wn-observatory-fg: #eef3fb;
   --wn-observatory-muted: #bdcadf;
-  --wn-observatory-edge: #3a4a66;
+  --wn-observatory-edge: #484e70;
   --wn-observatory-gold: #ffda88;
   --wn-observatory-blue: #a2dcff;
   flex: 1 0 100%;
   min-inline-size: 0;
   color: var(--wn-observatory-fg);
-  background: linear-gradient(110deg, #1b253c, var(--wn-observatory-bg) 74%);
+  background:
+    radial-gradient(ellipse at 0% 0%, #5b46a347, transparent 68%),
+    linear-gradient(110deg, #262a48, var(--wn-observatory-bg) 76%);
   border: 1px solid var(--wn-observatory-edge);
-  border-radius: 10px;
+  border-radius: .85rem;
   font-size: 0.88rem;
   line-height: 1.45;
 }
@@ -72,8 +74,9 @@
 }
 
 .wn-observatory-panel .wn-observatory-toggle[aria-expanded="true"] {
-  color: var(--wn-observatory-blue);
-  background: #202f4a;
+  border-color: #9f8ac4;
+  color: #eee6ff;
+  background: linear-gradient(135deg, #42345d, #273452);
 }
 
 .wn-observatory-chevron {
@@ -96,9 +99,9 @@
 }
 
 .wn-observatory-panel .wn-observatory-play {
-  border-color: var(--wn-observatory-edge);
-  background: #1b2c45;
-  color: var(--wn-observatory-blue);
+  border-color: #62628b;
+  background: linear-gradient(135deg, #322d51, #1b2c45);
+  color: #e2d8ff;
 }
 
 .wn-observatory-ask {
@@ -110,7 +113,7 @@
   padding: 0.18rem;
   border: 1px solid #587293;
   border-radius: 9px;
-  background: #0a1324;
+  background: #11182c;
 }
 
 .wn-observatory-ask:focus-within {
@@ -157,7 +160,7 @@
   padding-inline: 0.7rem;
   border-color: var(--wn-observatory-gold);
   color: #261c09;
-  background: var(--wn-observatory-gold);
+  background: linear-gradient(145deg, #ffe9ae, #efc779);
   font-weight: 760;
 }
 
@@ -203,6 +206,7 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
   border-block-start: 1px solid var(--wn-observatory-edge);
+  background: radial-gradient(ellipse at 78% 0%, #4c427530, transparent 62%);
 }
 
 .wn-observatory-select {
@@ -223,7 +227,7 @@
   inline-size: 100%;
   min-inline-size: 0;
   padding: 0.35rem 0.5rem;
-  background: #0b1325;
+  background: #16192f;
   border-color: var(--wn-observatory-edge);
   text-overflow: ellipsis;
 }
@@ -306,7 +310,7 @@
   padding: 0.48rem 0.62rem;
   border-inline-start: 2px solid #846c43;
   border-radius: 0 7px 7px 0;
-  background: #203049;
+  background: linear-gradient(110deg, #38304f, #203049);
   color: var(--wn-observatory-fg);
 }
 
@@ -435,6 +439,11 @@
     padding: 0.16rem 0.45rem;
   }
 
+  .wn-observatory-hud:has(> .wn-assistant-dialog.wn-docked[open]) .hud-topbar:has(.wn-observatory-drawer:not([hidden])) {
+    position: relative;
+    z-index: 21;
+  }
+
   .wn-observatory-hud:has(> .wn-assistant-dialog.wn-docked[open]) .wn-observatory-panel {
     flex: none;
     border: 0;
@@ -456,9 +465,10 @@
     display: block;
     max-block-size: none;
     padding: .55rem;
-    border: 1px solid #506585;
+    border: 1px solid #77749e;
     border-radius: .75rem;
-    background: #101c2e;
+    background: linear-gradient(135deg,#24223f,#151e32 74%);
+    box-shadow: 0 10px 25px #070814a6, inset 0 1px #ccb7ff28;
     z-index: 20;
   }
 
@@ -767,10 +777,12 @@ body:has(.wn-assistant-launcher[data-assistant="resume"]:not([hidden])) .wn-obse
   padding: 0.68rem 0.85rem;
   border: 1px solid #666044;
   border-radius: 13px;
-  background: linear-gradient(125deg, #17263df9, #0b1427fa);
+  background:
+    radial-gradient(ellipse at 10% 0%, #50377055, transparent 80%),
+    linear-gradient(125deg, #1d2540fa, #11182efa);
   color: #f8f3e7;
   font: 400 0.9rem/1.42 system-ui, sans-serif;
-  box-shadow: 0 8px 24px #01051178;
+  box-shadow: 0 8px 24px #01051178, inset 0 1px #ffda881c;
   overflow-wrap: anywhere;
 }
 

@@ -16,7 +16,7 @@ import {
 } from "./gematria.js?v=3.0.0";
 import { pick, english, grouped, count as displayCount, workerStatus, axisLabel, letterName } from "./demo-language.js";
 import { HarmonicEngine } from "./audio.js?v=3.0.0";
-import { Planetarium4D } from "./planetarium.js?v=3.3.14";
+import { Planetarium4D } from "./planetarium.js?v=3.3.15";
 
 function normalizeExactVal(raw) {
   const b = toExactBigInt(raw);
@@ -64,7 +64,7 @@ class WhyNotApp {
     this.db.init();
     const elapsed = (performance.now() - t0).toFixed(0);
 
-    const resp = await fetch("./data/discoveries.json?v=3.3.14");
+    const resp = await fetch("./data/discoveries.json?v=3.3.15");
     this.discoveries = await resp.json();
     this.displayCatalog = this.discoveries;
 

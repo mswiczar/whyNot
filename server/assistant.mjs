@@ -29,6 +29,15 @@ const DAY_MS = 1_440 * MINUTE_MS;
 const { featured } = JSON.parse(readFileSync(new URL('../data/discoveries.json', import.meta.url),'utf8'));
 const scenes = new Map(featured.map(entry=>[entry.id,entry]));
 const sceneNotes = { ...cubeNotes, ...figureNotes };
+const tenLetterCube = 'hypercube_4d_823251199';
+const verifiedTesseract = new Map(scenes.get(tenLetterCube).primes.map(value => {
+  const limit = Math.floor(Math.sqrt(value));
+  let prime = value >= 2 && (value === 2 || value % 2 !== 0);
+  for (let divisor = 3; prime && divisor <= limit; divisor += 2) {
+    if (value % divisor === 0) prime = false;
+  }
+  return [String(value), { limit,prime }];
+}));
 
 // Only catalog values enter the reference. The current number is an index
 // into the selected figure, never free-form text supplied to the system role.
@@ -52,6 +61,12 @@ function sceneReference(input) {
     lines.push('Use this previous figure only if the visitor asks for a comparison. Previous figure: '
       + title + '. Its catalog has ' + total + ' points, ' + primeCount + ' prime and '
       + (total - primeCount) + ' composite. These counts belong to the previous figure only.');
+    if (recorded?.length === 32) {
+      const firstHalf = recorded.slice(0,16).filter(vertex => vertex.isPrime).length;
+      lines.push('In that penteract, the fifth switch divides the catalog into two groups of 16. It is off in the first group with '
+        + firstHalf + ' primes, and on in the second with ' + (primeCount - firstHalf)
+        + ' primes. When comparing, give the prime and composite counts separately for both figures.');
+    }
   }
   const values=feature.vertices5d?.map(v=>v.val) || [...feature.primes,...(feature.missing||[]).map(v=>v.number)];
   const active=input.scene?.activeNumber ?? state.match(/\bn=(\d+)\b/)?.[1];
@@ -88,8 +103,17 @@ function sceneReference(input) {
     const steps=[1,2,4,8].map(i=>BigInt(values[i])-BigInt(values[0]));
     if(index>=0)lines.push('Changing one switch at this vertex reaches '+[1,2,4,8].map(bit=>values[index^bit]).join(', ')+'.');
     lines.push('This 4D cube is drawn as two nested cubes with matching corners joined. Four binary choices produce 16 prime vertices. Start '+values[0]+', step sizes '+steps.join(', ')+'. Use the selected card, not the other hypercube example on the research page.');
-    if (feature.id === 'hypercube_4d_823251199') {
-      lines.push('Current figure: 16 vertices, 16 prime, 0 composite. The four switches generate the numbers. Primality was checked separately for every vertex by exact trial division up to its integer square root. Preserving the Hebrew letters and arranging the vertices as a cube does not imply primality.');
+    if (feature.id === tenLetterCube) {
+      const count = [...verifiedTesseract.values()].filter(result => result.prime).length;
+      lines.push('Current figure: 16 vertices, ' + count + ' prime, ' + (16-count) + ' composite. The four switches generate the numbers. The app checks primality separately for each vertex by exact trial division up to its integer square root. Preserving the Hebrew letters and arranging the vertices as a cube does not imply primality.');
+      if (index >= 0) {
+        const value = BigInt(values[index]);
+        const neighbor = BigInt(values[index^1]);
+        const checked = verifiedTesseract.get(String(value));
+        if (checked?.prime) lines.push('For the active number ' + value + ', no divisor from 2 through '
+          + checked.limit + ' (the integer square-root bound) divides it. Flipping the first switch takes '
+          + value + ' to ' + neighbor + ' with signed difference ' + (neighbor-value) + '.');
+      }
     }
   }
   if(feature.layout==='magic_square_3x3'){

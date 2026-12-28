@@ -542,8 +542,11 @@ test('compares the previous penteract with the selected 16/16 without mixing the
   });
   assert.equal(response.status,200);
   assert.match(prompt,/32 points, 26 prime and 6 composite/);
+  assert.match(prompt,/off in the first group with 15 primes, and on in the second with 11 primes/);
   assert.match(prompt,/Current figure: 16 vertices, 16 prime, 0 composite/);
   assert.match(prompt,/exact trial division up to its integer square root/);
+  assert.match(prompt,/823251199, no divisor from 2 through 28692/);
+  assert.match(prompt,/823251199 to 829251193 with signed difference 5999994/);
 });
 
 test('the previous vertex supplies a signed exact difference from the same catalog',async t=>{

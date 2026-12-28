@@ -904,6 +904,9 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
     if(featureId)payload.featureId=featureId;
     if(snapshot){
       payload.scene={...snapshot};
+      if (current && session.previousFeatureId && session.previousFeatureId !== featureId) {
+        payload.scene.previousFeatureId = session.previousFeatureId;
+      }
       if(current && session.lastPoint && session.lastPointFeature===featureId && snapshot.activeNumber!==session.lastPoint){
         payload.scene.previousNumber=session.lastPoint;
       }
@@ -973,7 +976,7 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
     if (!scene) return null;
     const context = scene.context?.(lang) || scene.information(lang);
     return {
-      ...context, kind: 'scene', lang,
+      ...context, kind: 'scene', lang, featureId: scene.current()?.id,
       key: `scene:${lang}:${context.key ?? context.title}`,
       description: context.description || context.meaning || COPY[lang].greeting,
     };
@@ -1051,7 +1054,10 @@ export function installAssistant({ topic = 'home', scene = null, base = new URL(
       Object.assign(session, { lang, responseLang: lang, copy: COPY[lang] });
       renderLabels();
     }
-    const nextFeature = context.kind === 'scene' ? scene.current()?.id : undefined;
+    const nextFeature = context.featureId;
+    if (nextFeature && session.context?.featureId && nextFeature !== session.context.featureId) {
+      session.previousFeatureId = session.context.featureId;
+    }
     if (!keepConversation && session.attempt && session.attempt.payload.featureId !== nextFeature) {
       session.attempt.superseded = true;
       session.request?.abort();

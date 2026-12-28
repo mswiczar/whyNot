@@ -43,6 +43,16 @@ function sceneReference(input) {
   ];
   if(view)lines.push('Current representation: '+view+'.');
   if(!feature)return lines.join('\n');
+  const previousFeature = scenes.get(input.scene?.previousFeatureId);
+  if (previousFeature && previousFeature !== feature) {
+    const title = guides[previousFeature.id][input.lang].title;
+    const recorded = previousFeature.vertices5d;
+    const primeCount = recorded ? recorded.filter(vertex => vertex.isPrime).length : previousFeature.primes.length;
+    const total = recorded?.length ?? primeCount + (previousFeature.missing?.length ?? 0);
+    lines.push('Use this previous figure only if the visitor asks for a comparison. Previous figure: '
+      + title + '. Its catalog has ' + total + ' points, ' + primeCount + ' prime and '
+      + (total - primeCount) + ' composite. These counts belong to the previous figure only.');
+  }
   const values=feature.vertices5d?.map(v=>v.val) || [...feature.primes,...(feature.missing||[]).map(v=>v.number)];
   const active=input.scene?.activeNumber ?? state.match(/\bn=(\d+)\b/)?.[1];
   const index=values.findIndex(n=>String(n)===active);
@@ -78,6 +88,9 @@ function sceneReference(input) {
     const steps=[1,2,4,8].map(i=>BigInt(values[i])-BigInt(values[0]));
     if(index>=0)lines.push('Changing one switch at this vertex reaches '+[1,2,4,8].map(bit=>values[index^bit]).join(', ')+'.');
     lines.push('This 4D cube is drawn as two nested cubes with matching corners joined. Four binary choices produce 16 prime vertices. Start '+values[0]+', step sizes '+steps.join(', ')+'. Use the selected card, not the other hypercube example on the research page.');
+    if (feature.id === 'hypercube_4d_823251199') {
+      lines.push('Current figure: 16 vertices, 16 prime, 0 composite. The four switches generate the numbers. Primality was checked separately for every vertex by exact trial division up to its integer square root. Preserving the Hebrew letters and arranging the vertices as a cube does not imply primality.');
+    }
   }
   if(feature.layout==='magic_square_3x3'){
     const grid=values.map(BigInt);
@@ -305,6 +318,7 @@ function validatedScene(value) {
   for(const name of ['moving','isPrime','selected']) {
     if(typeof value[name]==='boolean')scene[name]=value[name];
   }
+  if (scenes.has(value.previousFeatureId)) scene.previousFeatureId = value.previousFeatureId;
   if (Buffer.byteLength(JSON.stringify(scene))>2500) throw new HttpError(413,'payload_too_large');
   return scene;
 }

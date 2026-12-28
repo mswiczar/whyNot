@@ -529,6 +529,23 @@ test('the selected 26/32 corner supplies catalog factors and counts to DeepSeek'
   assert.match(prompt, /26 prime and 6 composite vertices/);
 });
 
+test('compares the previous penteract with the selected 16/16 without mixing their counts', async t=>{
+  let prompt;
+  const url = await start(t, { contextFor: realContextFor, fetch: async (_, {body}) => {
+    prompt = JSON.parse(body).messages[0].content;
+    return completion();
+  } });
+  const response = await post(url, {
+    ...input, topic:'observatory', featureId:'hypercube_4d_823251199',
+    message:'qué cambia entre las dos figuras y por qué acá los 16 son primos',
+    scene:{activeNumber:'823251199',previousFeatureId:'penteract_5d_26_32'},
+  });
+  assert.equal(response.status,200);
+  assert.match(prompt,/32 points, 26 prime and 6 composite/);
+  assert.match(prompt,/Current figure: 16 vertices, 16 prime, 0 composite/);
+  assert.match(prompt,/exact trial division up to its integer square root/);
+});
+
 test('the previous vertex supplies a signed exact difference from the same catalog',async t=>{
   const prompts=[];
   const url=await start(t,{contextFor:realContextFor,fetch:async(_,options)=>{

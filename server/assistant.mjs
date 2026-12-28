@@ -81,6 +81,16 @@ function sceneReference(input) {
       const start=index-index%3, col=index%3;
       lines.push('The colored dot for '+grid[index]+' has sorted digits '+family(grid[index])+'. Its decimal family '+(family(grid[index])===family(grid[0])?'matches':'differs from')+' the first corner '+grid[0]+'.');
       lines.push('Row '+(start/3+1)+': '+grid.slice(start,start+3).join(' + ')+'. Column '+(col+1)+': '+[grid[col],grid[col+3],grid[col+6]].join(' + ')+'.');
+      const previousIndex = values.indexOf(prior);
+      if (previousIndex >= 0) {
+        const position = i => 'row ' + (Math.floor(i / 3) + 1) + ', column ' + (i % 3 + 1);
+        const sameRow = Math.floor(previousIndex / 3) === Math.floor(index / 3);
+        lines.push('For the comparison, use these two cells. Previous ' + prior + ' is at ' + position(previousIndex)
+          + ' with sorted digits ' + family(prior) + '. Active ' + grid[index] + ' is at ' + position(index)
+          + ' with sorted digits ' + family(grid[index]) + '. They ' + (sameRow ? 'share the same row' : 'are in different rows')
+          + ' and ' + (previousIndex % 3 === col ? 'share the same column' : 'are in different columns')
+          + '. If asked about a row, use the horizontal row listed above. The corner used for color is a separate reference.');
+      }
     }
   }
   const notes = sceneNotes[feature.id];

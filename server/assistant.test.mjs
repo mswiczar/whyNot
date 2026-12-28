@@ -447,6 +447,25 @@ test('the composite corner supplies each exact exchange and separates it from pr
   assert.match(systemPrompt, /swaps define the neighbors and do not explain or guarantee primality/);
 });
 
+test('comparing two magic-square cells keeps their row, column and decimal family distinct', async (t) => {
+  let prompt;
+  const url = await start(t, { contextFor: realContextFor, fetch: async (_, { body }) => {
+    prompt = JSON.parse(body).messages[0].content;
+    return completion();
+  } });
+  const result = await post(url, {
+    ...squareScene,
+    message: 'qué cambia entre estos dos números y qué pasa con la suma de la fila',
+    scene: { view: 'figure', activeNumber: '801585403063', previousNumber: '401585403463' },
+  });
+  assert.equal(result.status, 200);
+  assert.match(prompt, /Previous 401585403463 is at row 2, column 2 with sorted digits 001334445568/);
+  assert.match(prompt, /Active 801585403063 is at row 3, column 1 with sorted digits 000133455688/);
+  assert.match(prompt, /are in different rows and are in different columns/);
+  assert.match(prompt, /Row 3: 801585403063 \+ 1185803863 \+ 401985003463/);
+  assert.match(prompt, /celda inferior izquierda/);
+});
+
 test('the previous vertex supplies a signed exact difference from the same catalog',async t=>{
   const prompts=[];
   const url=await start(t,{contextFor:realContextFor,fetch:async(_,options)=>{

@@ -8,8 +8,8 @@ export const figureNotes = {
     'The center of this square is one third of the magic sum, so two opposite cells on a line through it must add up to twice the center. In the middle column, 140,845,091 + 40,045,991 = 180,891,082 = 2 × 90,445,541.',
   ],
   magic_square_3x3_strict_9of9_b10: [
-    'Mover una ת del último bloque de tres cifras al primero cambia el número en 399.999.999.600, porque suma 400 × 1.000.000.000 en un bloque y resta 400 en el otro. Del centro a la celda de la derecha, 401 | 585 | 403 | 463 pasa a 801 | 585 | 403 | 063.',
-    'Moving one ת from the last three-digit block to the first increases the number by 399,999,999,600, because it adds 400 × 1,000,000,000 in one block and subtracts 400 in the other. From the center to the cell on its right, 401 | 585 | 403 | 463 becomes 801 | 585 | 403 | 063.',
+    'Mover una ת del último bloque de tres cifras al primero cambia el número en 399.999.999.600, porque suma 400 × 1.000.000.000 en un bloque y resta 400 en el otro. Del centro a la celda inferior izquierda, 401 | 585 | 403 | 463 pasa a 801 | 585 | 403 | 063.',
+    'Moving one ת from the last three-digit block to the first increases the number by 399,999,999,600, because it adds 400 × 1,000,000,000 in one block and subtracts 400 in the other. From the center to the bottom-left cell, 401 | 585 | 403 | 463 becomes 801 | 585 | 403 | 063.',
   ],
   mirror_23_pairs_1050: [
     'Como 2.100 es múltiplo de 2, 3, 5 y 7, reflejar un número en 1.050 conserva si es divisible por cada uno de esos cuatro primos. El primo 829 pasa esos filtros y su reflejo también, pero 2.100 − 829 = 1.271 = 31 × 41 y por eso queda afuera de las 23 parejas.',

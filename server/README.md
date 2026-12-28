@@ -50,6 +50,8 @@ La salida está limitada a 450 tokens y el cuerpo enviado a DeepSeek a 24 KiB. S
 
 El tema de página `observatory` acepta un `featureId` opcional del catálogo de 27 figuras. El servidor selecciona la ficha bilingüe de `constellation-guide.mjs` y consulta la copia de `data/discoveries.json` para identificar los valores, ejes y filas de la figura. La copia del catálogo debe pertenecer a la misma versión del sitio. El navegador envía la vista, el número elegido y la pregunta actual. Las únicas acciones admisibles para este tema se declaran en `assistant-content.mjs` y se aplican en `observatory.js`. El asistente puede cambiar de vista o seleccionar otro punto sin salir de la figura.
 
+Los módulos `server/scene-cubes.mjs` y `server/scene-figures.mjs` aportan ejemplos bilingües comprobables para las 27 figuras. DeepSeek recibe solo el ejemplo de la constelación activa, junto con el punto elegido, el anterior si corresponde y los datos calculados para esa vista.
+
 ## Buzón de ideas
 
 `POST /api/research-ideas` recibe `idea` (12–500 caracteres), `lang` y `topic`. Devuelve `201 {"ok":true}` cuando guarda el texto en `research-ideas.jsonl`, con su fecha UTC, idioma y sección. El archivo queda en el directorio de estado con permisos `0600` y se consulta en el servidor. El buzón funciona sin clave de DeepSeek y solo guarda los campos indicados. Configurá `access_log off` en la ubicación del buzón para evitar registrar la IP en Nginx.
@@ -63,6 +65,7 @@ sudo install -d -m 0755 /opt/whynot/server /opt/whynot/data
 sudo install -m 0644 data/discoveries.json /opt/whynot/data/
 sudo install -m 0644 assistant-content.mjs constellation-guide.mjs /opt/whynot/
 sudo install -m 0644 server/assistant.mjs server/assistant-state.mjs /opt/whynot/server/
+sudo install -m 0644 server/scene-cubes.mjs server/scene-figures.mjs /opt/whynot/server/
 sudo install -m 0644 server/whynot-assistant.service /etc/systemd/system/
 ```
 

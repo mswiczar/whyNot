@@ -8,6 +8,8 @@ import { pathToFileURL } from 'node:url';
 import { contextFor as siteContextFor } from '../assistant-content.mjs';
 import { guides } from '../constellation-guide.mjs';
 import { createAssistantState } from './assistant-state.mjs';
+import { cubeNotes } from './scene-cubes.mjs';
+import { figureNotes } from './scene-figures.mjs';
 
 const ROUTE = '/api/assistant';
 const RESEARCH_ROUTE = '/api/research-ideas';
@@ -25,6 +27,7 @@ const MINUTE_MS = 60_000;
 const DAY_MS = 1_440 * MINUTE_MS;
 const { featured } = JSON.parse(readFileSync(new URL('../data/discoveries.json', import.meta.url),'utf8'));
 const scenes = new Map(featured.map(entry=>[entry.id,entry]));
+const sceneNotes = { ...cubeNotes, ...figureNotes };
 
 // Only catalog values enter the reference. The current number is an index
 // into the selected figure, never free-form text supplied to the system role.
@@ -79,6 +82,11 @@ function sceneReference(input) {
       lines.push('The colored dot for '+grid[index]+' has sorted digits '+family(grid[index])+'. Its decimal family '+(family(grid[index])===family(grid[0])?'matches':'differs from')+' the first corner '+grid[0]+'.');
       lines.push('Row '+(start/3+1)+': '+grid.slice(start,start+3).join(' + ')+'. Column '+(col+1)+': '+[grid[col],grid[col+3],grid[col+6]].join(' + ')+'.');
     }
+  }
+  const notes = sceneNotes[feature.id];
+  if (notes) {
+    const language = input.lang === 'es' ? 0 : 1;
+    lines.push('Verified example for this figure. Use it when relevant to the visitor’s question, and answer in the visitor’s language. ' + notes[language]);
   }
   return lines.join('\n');
 }

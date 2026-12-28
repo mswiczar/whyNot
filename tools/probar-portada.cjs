@@ -432,6 +432,22 @@ async function run() {
             && send.bottom <= visualViewport.offsetTop + visualViewport.height
             && hit?.id === 'cosmosCanvas';
         });
+        if (height === 410) {
+          const tapVertex = async number => {
+            const position = await page.evaluate(async number => {
+              const appUrl = performance.getEntriesByType('resource').find(entry => entry.name.includes('/app.js?v=')).name;
+              const { planetarium } = await (await import(appUrl)).ready;
+              const vertex = planetarium.rigNodes.find(node => String(node.data.number) === number);
+              const projected = vertex.pos.clone().project(planetarium.camera);
+              return { x: (projected.x + 1) * innerWidth / 2, y: (1 - projected.y) * innerHeight / 2 };
+            }, number);
+            await page.mouse.click(position.x, position.y);
+            await get('#whynot-assistant-title').getByText('Punto ' + Number(number).toLocaleString('es-AR'), {exact:true}).waitFor();
+            assert.equal(await page.evaluate(() => document.activeElement.id), 'whynot-assistant-message');
+          };
+          await tapVertex('113731');
+          await tapVertex('713131');
+        }
       }
       await page.evaluate(() => {
         delete visualViewport.height;

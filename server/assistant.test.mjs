@@ -301,6 +301,35 @@ test('calls DeepSeek once on an uncertain, malformed, or timed-out Jev response'
   assert.deepEqual(scores, [0.5, undefined, undefined, undefined, undefined]);
 });
 
+test('every constellation has its own bilingual example and only the selected note reaches inference', async (t) => {
+  const { cubeNotes } = await import('./scene-cubes.mjs');
+  const { figureNotes } = await import('./scene-figures.mjs');
+  const { guides } = await import('../constellation-guide.mjs');
+  const notes = { ...cubeNotes, ...figureNotes };
+  assert.deepEqual(Object.keys(notes).sort(), Object.keys(guides).sort());
+  assert.equal(Object.keys(notes).length, Object.keys(cubeNotes).length + Object.keys(figureNotes).length);
+  for (const [es, en] of Object.values(notes)) {
+    assert.ok(es.trim().length > 50 && en.trim().length > 50);
+    assert.notEqual(es, en);
+  }
+  const prompts = [];
+  const url = await start(t, {
+    contextFor: realContextFor,
+    fetch: async (_, { body }) => {
+      prompts.push(JSON.parse(body).messages[0].content);
+      return completion();
+    },
+  });
+  for (const lang of ['es', 'en']) {
+    const reply = await post(url, { ...squareScene, lang, message: 'qué significa' });
+    assert.equal(reply.status, 200);
+  }
+  for (const [index, prompt] of prompts.entries()) {
+    assert.ok(prompt.includes(notes[squareScene.featureId][index]));
+    assert.ok(!prompt.includes(notes.broken_cube_47[index]));
+  }
+});
+
 test('a question about the active drawing returns 503 without a provider', async (t) => {
   let calls = 0;
   const url = await start(t, { env: {}, contextFor: realContextFor, fetch: async () => { calls += 1; } });

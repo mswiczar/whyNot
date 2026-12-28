@@ -908,7 +908,8 @@ export class Planetarium4D {
     const centerY = (top + bottom) / 2;
     const compactRig = compactChat && this.rigNodes.length > 0 && bottom - top >= 32;
     const pin = keepPointVisible && compactRig;
-    this.pointFraming = compactRig ? { x: centerX, y: centerY + 5, selected: pin } : null;
+    this.pointFraming = compactRig ? { x: centerX, y: centerY + (pin ? 5 : 0), selected: pin,
+      halfWidth: (right-left)/2, halfHeight: (bottom-top)/2 } : null;
     this.labelsContainer.classList.toggle('is-point-framed', compactRig);
     if(right-left<100 || bottom-top<(compactChat?30:60))return;
     if(!this.rigNodes.length) {
@@ -950,6 +951,25 @@ export class Planetarium4D {
     if (point.z < -1 || point.z > 1) return;
     const w = window.innerWidth;
     const h = window.innerHeight;
+    if (!this.pointFraming.selected && !this.camAnim && !this.rigMotion) {
+      // Fit against the live camera so the keyboard and chat leave a touch margin.
+      const x = point.x;
+      const y = point.y;
+      let extentX = 0, extentY = 0;
+      for (const node of this.rigNodes) {
+        point.copy(node.pos).project(camera);
+        extentX = Math.max(extentX, Math.abs(point.x-x)*w/2);
+        extentY = Math.max(extentY, Math.abs(point.y-y)*h/2);
+      }
+      const fit = Math.min(1,
+        Math.max(8,this.pointFraming.halfWidth-18)/(extentX||1),
+        Math.max(8,this.pointFraming.halfHeight-15)/(extentY||1));
+      if (fit < .99) {
+        camera.zoom *= fit;
+        camera.updateProjectionMatrix();
+      }
+      point.copy(anchor).project(camera);
+    }
     const dx = (point.x + 1) * w / 2 - this.pointFraming.x;
     const dy = (1 - point.y) * h / 2 - this.pointFraming.y;
     if (Math.abs(dx) < .25 && Math.abs(dy) < .25) return;

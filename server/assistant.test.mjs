@@ -492,6 +492,8 @@ test('the composite corner supplies each exact exchange and separates it from pr
   assert.equal(response.status, 200);
   assert.match(systemPrompt, /713 \| 131: hundreds \(7 ↔ 1\) gives 113731 \(113 \| 731\); tens \(1 ↔ 3\) gives 733111 \(733 \| 111\); units \(3 ↔ 1\) gives 711133 \(711 \| 133\)/);
   assert.match(systemPrompt, /One exchange changes TWO positions/);
+  assert.match(systemPrompt, /8 vertices, 7 prime, 1 composite/);
+  assert.match(systemPrompt, /713131 = 47 × 15173/);
   assert.match(systemPrompt, /swaps define the neighbors and do not explain or guarantee primality/);
 });
 

@@ -14,7 +14,7 @@
 - **Prime hypercubes in arbitrary dimensions** · [English](https://whynot.moshito.work/dimension-arbitraria/en/) · [Español](https://whynot.moshito.work/dimension-arbitraria/)
 - **3×3 magic squares of nine primes sharing the same letters** · [English](https://whynot.moshito.work/cuadrado-magico/en/) · [Español](https://whynot.moshito.work/cuadrado-magico/)
 
-## Home page, observatory and assistant · v3.3.15
+## Home page, observatory and assistant · v3.3.16
 
 The bilingual home page follows 97 from the number line to a grid of tens and ones. Choose **Listen and play** for a narrated introduction. **Open the observatory** starts a six-step tour in [English](https://whynot.moshito.work/?demo=1&lang=en) or [Spanish](https://whynot.moshito.work/?demo=1&lang=es). Use **ES / EN** to switch the language of the guide, number and word explorer, filters and lab panels without losing your place or your selection.
 

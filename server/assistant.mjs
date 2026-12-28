@@ -85,6 +85,12 @@ function sceneReference(input) {
     lines.push('Previous point '+prior+'. Signed difference, active minus previous: '+delta+'.');
   }
   if (feature.id === 'broken_cube_47' || feature.id === 'broken_cube_2') {
+    const composite = feature.missing.find(item => String(item.number) === active);
+    lines.push('Current figure: 8 vertices, 7 prime, 1 composite. Its three independent exchanges give 2 × 2 × 2 vertices.');
+    if (composite?.factors) {
+      lines.push('Verified factorization of the active composite: ' + composite.number + ' = '
+        + composite.factors.split(' (')[0] + '. Use this equality to explain why the selected corner is composite.');
+    }
     lines.push('This cube uses three independent pairwise exchanges. Split the six decimal digits into two blocks of three. An edge swaps the two hundreds, the two tens, or the two units between blocks. In the displayed Sofit gematria, those swaps exchange a pair of valued symbols between blocks and preserve the inventory. The swaps define the neighbors and do not explain or guarantee primality.');
     lines.push('When explaining a move, say “se intercambian dos cifras entre los bloques, una de cada bloque” in Spanish, or “two digits trade places, one from each block” in English. One exchange changes TWO positions. A statement that one digit or one letter changes is mathematically incorrect. On a follow-up about a corner, give one complete before-and-after example from the list below, and name the place and both values.');
     if (index >= 0) {

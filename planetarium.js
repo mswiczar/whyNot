@@ -823,6 +823,7 @@ export class Planetarium4D {
     const centerY = (top + bottom) / 2;
     const pin = keepPointVisible && this.rigNodes.length > 0 && bottom - top >= 32;
     this.pointFraming = pin ? { x: centerX, y: centerY + 5 } : null;
+    this.labelsContainer.classList.toggle('is-point-framed', pin);
     if(right-left<100 || (!pin && bottom-top<60))return;
     if(!this.rigNodes.length) {
       camera.setViewOffset(w,h,(w-left-right)/2,(h-top-bottom)/2,w,h);
@@ -842,7 +843,7 @@ export class Planetarium4D {
     const targetWidth=right-left-90, targetHeight=bottom-top-94;
     if (pin) {
       // Leave room for the label and its marker even in a narrow band above the chat.
-      camera.zoom = Math.max(.08, Math.min(1, targetWidth / (dx || 1), (bottom - top - 24) / (2 * (dy || 1))));
+      camera.zoom = Math.max(.08, Math.min(1, targetWidth / (dx || 1), (bottom - top - 30) / (dy || 1)));
     }else if(this.rigView==='figure'){
       camera.zoom=Math.max(.25,Math.min(1,targetWidth/(dx||1),targetHeight/(dy||1)));
     }else{
@@ -973,6 +974,10 @@ export class Planetarium4D {
 
     this.canvas.addEventListener("pointerdown", (e) => {
       this.pointerDownPos = { x: e.clientX, y: e.clientY };
+      // Selecting from the canvas while typing should keep focus in the composer.
+      if (this.pointFraming && document.activeElement?.id === 'whynot-assistant-message') {
+        e.preventDefault();
+      }
     });
 
     this.canvas.addEventListener("pointerup", (e) => {

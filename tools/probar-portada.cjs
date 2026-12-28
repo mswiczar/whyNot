@@ -430,7 +430,7 @@ async function run() {
           const hit = document.elementFromPoint((bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2);
           return bounds.top >= topbar.bottom && bounds.bottom <= chat.top
             && send.bottom <= visualViewport.offsetTop + visualViewport.height
-            && point.contains(hit);
+            && hit?.id === 'cosmosCanvas';
         });
       }
       await page.evaluate(() => {

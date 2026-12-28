@@ -122,6 +122,11 @@ body {
   white-space: nowrap;
 }
 
+/* In the keyboard's tight viewport, let a tap reach the nearest actual vertex. */
+.holo-labels.is-point-framed .holo-label {
+  pointer-events: none;
+}
+
 .holo-label .heb {
   font-family: "Frank Ruhl Libre", "SBL Hebrew", "Arial Hebrew", serif;
   font-size: 0.96rem;

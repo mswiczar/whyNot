@@ -413,6 +413,32 @@ async function run() {
       assert.equal(await page.evaluate(()=>document.activeElement.id),'whynot-assistant-message');
       await get('.wn-assistant-mode[data-mode=remote]').waitFor();
       assert.match(await msg(),/713\.131/);
+      for (const [height, offsetTop] of [[410, 0], [320, 86]]) {
+        await page.evaluate(({height, offsetTop}) => {
+          Object.defineProperties(visualViewport, {
+            height: { configurable: true, value: height },
+            offsetTop: { configurable: true, value: offsetTop },
+          });
+          visualViewport.dispatchEvent(new Event('resize'));
+        }, {height, offsetTop});
+        await page.waitForFunction(() => {
+          const point = document.querySelector('.holo-label.is-broken.is-active');
+          const bounds = point.getBoundingClientRect();
+          const topbar = document.querySelector('.hud-topbar').getBoundingClientRect();
+          const chat = document.querySelector('#whynot-assistant').getBoundingClientRect();
+          const send = document.querySelector('.wn-assistant-send').getBoundingClientRect();
+          const hit = document.elementFromPoint((bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2);
+          return bounds.top >= topbar.bottom && bounds.bottom <= chat.top
+            && send.bottom <= visualViewport.offsetTop + visualViewport.height
+            && point.contains(hit);
+        });
+      }
+      await page.evaluate(() => {
+        delete visualViewport.height;
+        delete visualViewport.offsetTop;
+        visualViewport.dispatchEvent(new Event('resize'));
+      });
+      await get('.holo-label.is-prime').first().waitFor();
       await ask('Why is this point composite?');
       const pointReply=get('.wn-assistant-log').getByText(/equals 47 × 15,173/);
       await pointReply.waitFor();

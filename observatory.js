@@ -51,7 +51,8 @@ export function installObservatory(app) {
     cancelAnimationFrame(pendingFrame);
     pendingFrame=requestAnimationFrame(()=>{
       const rect=selector=>document.querySelector(selector).getBoundingClientRect();
-      const dock=document.querySelector('.wn-docked[open]')?.getBoundingClientRect();
+      const chat=document.querySelector('.wn-docked[open]');
+      const dock=chat?.getBoundingClientRect();
       const side=dock && matchMedia('(min-width: 1100px) and (min-height: 620px)').matches;
       const left=rect('.hud-left'), right=side?dock:rect('.hud-right');
       const bottom=[rect('#timelineBar'),rect('#guidedCard'),box.getBoundingClientRect(),...(!side && dock?[dock]:[])]
@@ -62,7 +63,9 @@ export function installObservatory(app) {
         top:Math.max(rect('.hud-topbar').bottom,mapKey?.querySelector('summary').getBoundingClientRect().bottom||0),
         bottom:Math.min(window.innerHeight,...bottom)
       };
-      app.planetarium.frameRig(area);
+      const keepPointVisible = dock && !side && chat.classList.contains('wn-assistant-compact')
+        && box.dataset.picked === 'true';
+      app.planetarium.frameRig(area, keepPointVisible);
       const first=app.guidedActive && app.guidedIdx===0 && !hasRig() && view()==='line';
       const zoom=first && area.bottom-area.top>=115;
       introLine.hidden=!zoom;

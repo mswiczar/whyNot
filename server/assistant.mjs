@@ -49,6 +49,19 @@ function sceneReference(input) {
     const delta=BigInt(values[index])-BigInt(prior);
     lines.push('Previous point '+prior+'. Signed difference, active minus previous: '+delta+'.');
   }
+  if (feature.id === 'broken_cube_47' || feature.id === 'broken_cube_2') {
+    lines.push('This cube uses three independent pairwise exchanges. Split the six decimal digits into two blocks of three. An edge swaps the two hundreds, the two tens, or the two units between blocks. In the displayed Sofit gematria, those swaps exchange a pair of valued symbols between blocks and preserve the inventory. One edge does not replace one letter with a new letter. The swaps define the neighbors and do not explain or guarantee primality.');
+    if (index >= 0) {
+      const digits = String(values[index]).split('');
+      const places = ['hundreds', 'tens', 'units'];
+      const exchanges = places.map((place, i) => {
+        const exchanged = digits.slice();
+        [exchanged[i], exchanged[i + 3]] = [exchanged[i + 3], exchanged[i]];
+        return place + ' (' + digits[i] + ' ↔ ' + digits[i + 3] + ') gives ' + exchanged.join('');
+      });
+      lines.push('Exact exchanges from ' + digits.slice(0, 3).join('') + ' | ' + digits.slice(3).join('') + ': ' + exchanges.join('; ') + '.');
+    }
+  }
   if(feature.layout==='hypercube_4d'){
     const steps=[1,2,4,8].map(i=>BigInt(values[i])-BigInt(values[0]));
     if(index>=0)lines.push('Changing one switch at this vertex reaches '+[1,2,4,8].map(bit=>values[index^bit]).join(', ')+'.');

@@ -396,6 +396,27 @@ test('answers follow-ups about the selected tesseract and square with both provi
   assert.match(prompt, /Row 2: 1985003863 \+ 401585403463 \+ 801185803063/);
 });
 
+test('the composite corner supplies each exact exchange and separates it from primality', async (t) => {
+  let systemPrompt;
+  const url = await start(t, {
+    contextFor: realContextFor,
+    fetch: async (_, options) => {
+      systemPrompt = JSON.parse(options.body).messages[0].content;
+      return completion();
+    },
+  });
+  const response = await post(url, {
+    ...input,
+    topic: 'observatory',
+    message: 'explicame más',
+    featureId: 'broken_cube_47',
+    scene: { view: 'figure', focus: 'point', activeNumber: '713131' },
+  });
+  assert.equal(response.status, 200);
+  assert.match(systemPrompt, /713 \| 131: hundreds \(7 ↔ 1\) gives 113731; tens \(1 ↔ 3\) gives 733111; units \(3 ↔ 1\) gives 711133/);
+  assert.match(systemPrompt, /swaps define the neighbors and do not explain or guarantee primality/);
+});
+
 test('the previous vertex supplies a signed exact difference from the same catalog',async t=>{
   const prompts=[];
   const url=await start(t,{contextFor:realContextFor,fetch:async(_,options)=>{

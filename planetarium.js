@@ -121,6 +121,8 @@ export class Planetarium4D {
     this.rigNodes = [];
     this.timeOrb = null;
     this.camAnim = null;
+    this.pointFraming = null;
+    this.projectedPoint = new THREE.Vector3();
 
     // Buffers activos actualmente en GPU para picking exacto
     this.activePrimes = null;
@@ -810,14 +812,18 @@ export class Planetarium4D {
     this.flyTo(center, center.clone().add(camOffset));
   }
 
-  frameRig({left,top,right,bottom}) {
+  frameRig({left,top,right,bottom}, keepPointVisible = false) {
     const w=window.innerWidth,h=window.innerHeight;
     const camera=this.camera;
     camera.clearViewOffset();
     camera.zoom=1;
     camera.aspect=w/h;
     camera.updateProjectionMatrix();
-    if(right-left<100 || bottom-top<60)return;
+    const centerX = (left + right) / 2;
+    const centerY = (top + bottom) / 2;
+    const pin = keepPointVisible && this.rigNodes.length > 0 && bottom - top >= 32;
+    this.pointFraming = pin ? { x: centerX, y: centerY + 5 } : null;
+    if(right-left<100 || (!pin && bottom-top<60))return;
     if(!this.rigNodes.length) {
       camera.setViewOffset(w,h,(w-left-right)/2,(h-top-bottom)/2,w,h);
       return;
@@ -834,12 +840,31 @@ export class Planetarium4D {
       dy=Math.max(dy,Math.abs(projected.y)*h);
     }
     const targetWidth=right-left-90, targetHeight=bottom-top-94;
-    if(this.rigView==='figure'){
+    if (pin) {
+      // Leave room for the label and its marker even in a narrow band above the chat.
+      camera.zoom = Math.max(.08, Math.min(1, targetWidth / (dx || 1), (bottom - top - 24) / (2 * (dy || 1))));
+    }else if(this.rigView==='figure'){
       camera.zoom=Math.max(.25,Math.min(1,targetWidth/(dx||1),targetHeight/(dy||1)));
     }else{
       camera.zoom=Math.max(.25,Math.min(1,(right-left)/w*1.15,(bottom-top)/h*1.3));
     }
     camera.setViewOffset(w,h,(w-left-right)/2,(h-top-bottom)/2,w,h);
+  }
+
+  keepFramedPointVisible() {
+    if (!this.pointFraming) return;
+    const node = this.rigNodes[this.activeRigIdx];
+    if (!node) return;
+    const camera = this.camera;
+    camera.updateMatrixWorld();
+    const point = this.projectedPoint.copy(node.pos).project(camera);
+    if (point.z < -1 || point.z > 1) return;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const dx = (point.x + 1) * w / 2 - this.pointFraming.x;
+    const dy = (1 - point.y) * h / 2 - this.pointFraming.y;
+    if (Math.abs(dx) < .25 && Math.abs(dy) < .25) return;
+    camera.setViewOffset(w, h, (camera.view?.offsetX ?? 0) + dx, (camera.view?.offsetY ?? 0) + dy, w, h);
   }
 
   // Cambiar la proyección conserva los mismos nodos y el mismo índice activo.
@@ -1009,7 +1034,8 @@ export class Planetarium4D {
     const v = new THREE.Vector3();
 
     for (const node of this.rigNodes) {
-      if ((this.compactLabels && node.labelEl.dataset.keepVisible !== "1")
+      if (this.pointFraming ? node !== this.rigNodes[this.activeRigIdx]
+        : (this.compactLabels && node.labelEl.dataset.keepVisible !== "1")
         || ((this.rigView!=='figure' || (w<620 && this.rigNodes.length>8)) && !node.labelEl.classList.contains('is-active') && !node.labelEl.classList.contains('is-broken'))) {
         node.labelEl.style.display = "none";
         continue;
@@ -1058,6 +1084,7 @@ export class Planetarium4D {
     }
 
     this.controls.update();
+    this.keepFramedPointVisible();
     this.updateLabelsProjection();
     this.renderer.render(this.scene, this.camera);
   }

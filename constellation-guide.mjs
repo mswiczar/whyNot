@@ -470,7 +470,7 @@ export const guides = {
   broken_cube_47: {
     es: {
       title: "El cubo de Tal Vez",
-      meaning: "Tres cambios de letras dibujan las ocho esquinas de un cubo. Siete son primas y la esquina 713.131 es compuesta. El nombre viene de אולי, «tal vez», que suma 47 en guematría.",
+      meaning: "Separá cada número en dos bloques de tres cifras. Cada arista intercambia las centenas, las decenas o las unidades entre los bloques. Podés hacer o saltear cada uno de los tres intercambios, lo que da ocho esquinas. Siete son primas y la 713.131 es compuesta. El nombre viene de אולי, «tal vez», que suma 47 en guematría.",
       distinctive: "El cubo hace visible el lugar de 713.131 aunque sea compuesto. Está a un movimiento de cada uno de tres primos distintos: 113.731, 711.133 y 733.111.",
       look: "Encontrá el punto compuesto 713.131 entre esquinas primas como 711.133 y 733.111.",
       ask: "Recorré las tres aristas que tocan 713.131. ¿Qué diferencia numérica corresponde a cada movimiento?",
@@ -482,7 +482,7 @@ export const guides = {
     },
     en: {
       title: "The Maybe Cube",
-      meaning: "Three letter moves form the eight corners of a cube. Seven are prime and the corner 713,131 is composite. The name comes from אולי, meaning “maybe,” which has a gematria value of 47.",
+      meaning: "Split each number into two blocks of three digits. An edge swaps the hundreds, the tens, or the ones between the two blocks. Taking or skipping each of the three swaps gives eight corners. Seven are prime, and 713,131 is composite. The name comes from אולי, meaning “maybe,” which has a gematria value of 47.",
       distinctive: "The cube shows where 713,131 belongs even though it is composite. It sits one move away from each of three different primes: 113,731, 711,133, and 733,111.",
       look: "Find the composite point 713,131 among prime corners such as 711,133 and 733,111.",
       ask: "Follow the three edges that touch 713,131. What numerical difference goes with each move?",

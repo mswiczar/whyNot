@@ -44,6 +44,11 @@ function sceneReference(input) {
   const index=values.findIndex(n=>String(n)===active);
   lines.push('Selected figure takes precedence over other examples. Layout: '+(feature.layout||'group')+'. Points in catalog order: '+values.join(', ')+'.');
   if(index>=0)lines.push('Active point: '+values[index]+'.');
+  const prior=values.find(n=>String(n)===input.scene?.previousNumber);
+  if(index>=0 && prior!==undefined) {
+    const delta=BigInt(values[index])-BigInt(prior);
+    lines.push('Previous point '+prior+'. Signed difference, active minus previous: '+delta+'.');
+  }
   if(feature.layout==='hypercube_4d'){
     const steps=[1,2,4,8].map(i=>BigInt(values[i])-BigInt(values[0]));
     if(index>=0)lines.push('Changing one switch at this vertex reaches '+[1,2,4,8].map(bit=>values[index^bit]).join(', ')+'.');
@@ -52,8 +57,11 @@ function sceneReference(input) {
   if(feature.layout==='magic_square_3x3'){
     const grid=values.map(BigInt);
     lines.push('The square is a flat 3 by 3 grid seen in perspective. The three gold rows and three gold columns and the two pink diagonals each sum to '+(grid[4]*3n)+'. Center '+grid[4]+'. All nine circles are prime. The pink circles differ from the first point in decimal digit family; the white marker tracks selection. The ellipsis shortens the Hebrew label.');
+    const family=n=>String(n).split('').sort().join('');
+    lines.push('COLOR REFERENCE: use the first corner '+grid[0]+' (sorted decimal digits '+family(grid[0])+') for the comparison, NEVER the center '+grid[4]+'. The center determines the magic sum only. The pink diagonal lines and the pink dots have different meanings.');
     if(index>=0){
       const start=index-index%3, col=index%3;
+      lines.push('The colored dot for '+grid[index]+' has sorted digits '+family(grid[index])+'. Its decimal family '+(family(grid[index])===family(grid[0])?'matches':'differs from')+' the first corner '+grid[0]+'.');
       lines.push('Row '+(start/3+1)+': '+grid.slice(start,start+3).join(' + ')+'. Column '+(col+1)+': '+[grid[col],grid[col+3],grid[col+6]].join(' + ')+'.');
     }
   }

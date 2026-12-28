@@ -391,7 +391,27 @@ test('answers follow-ups about the selected tesseract and square with both provi
   assert.doesNotMatch(prompt, /Active point: 401185803463|Marca blanca en el punto elegido/);
   assert.match(prompt, /flat 3 by 3 grid seen in perspective/);
   assert.match(prompt, /each sum to 1204756210389/);
+  assert.match(prompt, /first corner 401185803463 \(sorted decimal digits 001133445688\)/);
+  assert.match(prompt, /1985003863 has sorted digits 0013356889/);
   assert.match(prompt, /Row 2: 1985003863 \+ 401585403463 \+ 801185803063/);
+});
+
+test('the previous vertex supplies a signed exact difference from the same catalog',async t=>{
+  const prompts=[];
+  const url=await start(t,{contextFor:realContextFor,fetch:async(_,options)=>{
+    prompts.push(JSON.parse(options.body).messages[0].content);
+    return completion();
+  }});
+  for(const previousNumber of ['123831797179','123931797079','999999999999']){
+    const response=await post(url,{...input,topic:'observatory',message:'¿Y el anterior?',
+      featureId:'hypercube_4d_uniform12_123831797179',scene:{
+        activeNumber: previousNumber==='123831797179'?'123931797079':'123831797179',previousNumber
+      }});
+    assert.equal(response.status,200);
+  }
+  assert.match(prompts[0],/active minus previous: 99999900\./);
+  assert.match(prompts[1],/active minus previous: -99999900\./);
+  assert.doesNotMatch(prompts[2],/active minus previous/);
 });
 
 test('answers the same comparison in both languages even with a low classifier score', async (t) => {

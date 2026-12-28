@@ -18,7 +18,7 @@ if (query.get("demo") === "1" || query.has("feat") || query.has("q")) {
   home.remove();
   demo.replaceWith(demo.content);
   const renderLabels = prepareDemoLanguage();
-  const { ready } = await import("./app.js?v=3.3.4");
+  const { ready } = await import("./app.js?v=3.3.5");
   const app = await ready;
   if (app) {
     app.renderLanguage(localizeCatalog);

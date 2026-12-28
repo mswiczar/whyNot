@@ -48,6 +48,12 @@ function sceneReference(input) {
   const index=values.findIndex(n=>String(n)===active);
   lines.push('Selected figure takes precedence over other examples. Layout: '+(feature.layout||'group')+'. Points in catalog order: '+values.join(', ')+'.');
   if(index>=0)lines.push('Active point: '+values[index]+'.');
+  const vertex = feature.vertices5d?.[index];
+  if (vertex && !vertex.isPrime && vertex.factors) {
+    lines.push('Verified factorization of the active vertex: ' + vertex.val + ' = ' + vertex.factors + '. '
+      + 'This figure has ' + feature.vertices5d.filter(item => item.isPrime).length
+      + ' prime and ' + feature.vertices5d.filter(item => !item.isPrime).length + ' composite vertices.');
+  }
   const prior=values.find(n=>String(n)===input.scene?.previousNumber);
   if(index>=0 && prior!==undefined) {
     const delta=BigInt(values[index])-BigInt(prior);

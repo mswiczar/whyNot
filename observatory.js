@@ -63,9 +63,8 @@ export function installObservatory(app) {
         top:Math.max(rect('.hud-topbar').bottom,mapKey?.querySelector('summary').getBoundingClientRect().bottom||0),
         bottom:Math.min(window.innerHeight,...bottom)
       };
-      const keepPointVisible = dock && !side && chat.classList.contains('wn-assistant-compact')
-        && box.dataset.picked === 'true';
-      app.planetarium.frameRig(area, keepPointVisible);
+      const compactChat = Boolean(dock && !side && chat.classList.contains('wn-assistant-compact'));
+      app.planetarium.frameRig(area, compactChat && box.dataset.picked === 'true', compactChat);
       const first=app.guidedActive && app.guidedIdx===0 && !hasRig() && view()==='line';
       const zoom=first && area.bottom-area.top>=115;
       introLine.hidden=!zoom;

@@ -514,6 +514,21 @@ test('comparing two magic-square cells keeps their row, column and decimal famil
   assert.match(prompt, /celda inferior izquierda/);
 });
 
+test('the selected 26/32 corner supplies catalog factors and counts to DeepSeek', async t=>{
+  let prompt;
+  const url = await start(t, { contextFor: realContextFor, fetch: async (_, { body }) => {
+    prompt = JSON.parse(body).messages[0].content;
+    return completion();
+  } });
+  const response = await post(url, {
+    ...input, topic: 'observatory', featureId: 'penteract_5d_26_32',
+    scene: { view: 'figure', activeNumber: '321619442597' },
+  });
+  assert.equal(response.status, 200);
+  assert.match(prompt, /321619442597 = 17 × 18\.918\.790\.741/);
+  assert.match(prompt, /26 prime and 6 composite vertices/);
+});
+
 test('the previous vertex supplies a signed exact difference from the same catalog',async t=>{
   const prompts=[];
   const url=await start(t,{contextFor:realContextFor,fetch:async(_,options)=>{

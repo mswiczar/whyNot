@@ -63,7 +63,7 @@ Creá un usuario de sistema `whynot` con su grupo homónimo y sin acceso interac
 ```bash
 sudo install -d -m 0755 /opt/whynot/server /opt/whynot/data
 sudo install -m 0644 data/discoveries.json /opt/whynot/data/
-sudo install -m 0644 assistant-content.mjs constellation-guide.mjs /opt/whynot/
+sudo install -m 0644 assistant-content.mjs constellation-guide.mjs gematria.js /opt/whynot/
 sudo install -m 0644 server/assistant.mjs server/assistant-state.mjs /opt/whynot/server/
 sudo install -m 0644 server/scene-cubes.mjs server/scene-figures.mjs /opt/whynot/server/
 sudo install -m 0644 server/whynot-assistant.service /etc/systemd/system/

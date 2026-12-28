@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { contextFor as siteContextFor } from '../assistant-content.mjs';
 import { guides } from '../constellation-guide.mjs';
+import { ALEFBET_KEYS, toMinimalGematria } from '../gematria.js';
 import { createAssistantState } from './assistant-state.mjs';
 import { cubeNotes } from './scene-cubes.mjs';
 import { figureNotes } from './scene-figures.mjs';
@@ -73,6 +74,24 @@ function sceneReference(input) {
   const index=values.findIndex(n=>String(n)===active);
   lines.push('Selected figure takes precedence over other examples. Layout: '+(feature.layout||'group')+'. Points in catalog order: '+values.join(', ')+'.');
   if(index>=0)lines.push('Active point: '+values[index]+'.');
+  if (feature.id === 'vertical_floor3_70primes' && index >= 0) {
+    const value = Number(values[index]);
+    const minimum = toMinimalGematria(value);
+    const weights = new Map(ALEFBET_KEYS.map(({char,val}) => [char,val]));
+    const formulas = minimum.altMinimalForms.map(spelling =>
+      [...spelling].map(letter => letter + ' (' + weights.get(letter) + ')').join(' + ') + ' = ' + value);
+    const keys = [...weights.values()];
+    const hasPair = keys.some(first => keys.includes(value-first));
+    lines.push('Verified 22-letter floor calculation. Minimum for ' + value + ': exactly ' + minimum.floor
+      + ' individual Hebrew letters. ' + formulas.join('. ') + '. Each character counts separately, even when written together.');
+    if (!keys.includes(value) && !hasPair) {
+      const units = value % 10;
+      lines.push('The list of 22 letter values has no single value or pair that adds to ' + value
+        + '. Because the number exceeds 18 and ends in ' + units
+        + ', two letters would need the single units letter worth ' + units + ' and a letter worth '
+        + (value-units) + '. There is no letter with that latter value. Explain the minimality, using these checked formulas.');
+    }
+  }
   const vertex = feature.vertices5d?.[index];
   if (vertex && !vertex.isPrime && vertex.factors) {
     lines.push('Verified factorization of the active vertex: ' + vertex.val + ' = ' + vertex.factors + '. '

@@ -516,6 +516,24 @@ test('comparing two magic-square cells keeps their row, column and decimal famil
   assert.match(prompt, /celda inferior izquierda/);
 });
 
+test('the floor of 607 supplies checked individual letters and rules out a pair', async t=>{
+  let prompt;
+  const url = await start(t, { contextFor: realContextFor, fetch: async (_, {body}) => {
+    prompt = JSON.parse(body).messages[0].content;
+    return completion();
+  } });
+  const response = await post(url, {
+    ...input, topic:'observatory', featureId:'vertical_floor3_70primes',
+    message:'por qué el 607 está en ese piso',
+    scene:{activeNumber:'607',previousFeatureId:'magic_square_3x3_strict_9of9_b10'},
+  });
+  assert.equal(response.status,200);
+  assert.match(prompt,/Minimum for 607: exactly 3 individual Hebrew letters/);
+  assert.match(prompt,/ת \(400\) \+ ר \(200\) \+ ז \(7\) = 607/);
+  assert.match(prompt,/no single value or pair that adds to 607/);
+  assert.match(prompt,/single units letter worth 7 and a letter worth 600/);
+});
+
 test('the selected 26/32 corner supplies catalog factors and counts to DeepSeek', async t=>{
   let prompt;
   const url = await start(t, { contextFor: realContextFor, fetch: async (_, { body }) => {

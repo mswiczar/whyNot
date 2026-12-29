@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Why some jumps in whyNot’s 160 columns reach primes more often, and what happened when we used the columns’ history to search for large primes.">
+  <title>Prime patterns in 160 columns · whyNot</title>
+  <link rel="stylesheet" href="../paper.css">
+  <link rel="alternate" hreflang="es" href="../">
+</head>
+<body>
+  <header>
+    <a class="brand" href="../../../../?lang=en">whyNot</a>
+    <a href="../" lang="es">Español</a>
+  </header>
+  <main>
+    <p class="kicker">Recreational mathematics · whyNot v3.3.19</p>
+    <h1>Can 160 columns tell us where the next prime is?</h1>
+    <p class="lead">Add 798 to 4,003 and you get 4,801. Both are prime. Yet the next prime after 4,003 is 4,007. Can a pattern linking two primes help us predict where the next one will appear?</p>
+    <section>
+      <h2>From letters to numbers</h2>
+      <p>In gematria, each of the 22 Hebrew letters has a numerical value. Tav (<bdi lang="he">ת</bdi>) is 400 and gimel (<bdi lang="he">ג</bdi>) is 3. Ten tavs and one gimel give 4,003. Twelve tavs and one gimel give 4,803, a multiple of 3. Replace the gimel with aleph (<bdi lang="he">א</bdi>), worth 1, and you get the prime 4,801.</p>
+      <p class="formula">4,003 + 2 × 400 − 2 = 4,801</p>
+    </section>
+
+    <section aria-labelledby="two-rows">
+      <h2 id="two-rows">Three jumps, the same starting primes</h2>
+      <p>Write a number as 400q + r. The row is q, and the 160 columns are the remainders r that share no factor with 400. Moving two rows up and shifting the remainder by −2, 0 or +2 adds 798, 800 or 802. We chose 78 columns where all three destinations stay inside the row and in one of the 160 columns.</p>
+      <div class="scroll" role="region" aria-labelledby="jump-caption" tabindex="0">
+        <table>
+          <caption id="jump-caption">All three jumps start at the same 153,892 twelve-digit primes.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Jump</th>
+              <th scope="col">Prime count</th>
+              <th scope="col">Share</th>
+              <th scope="col">After sieve</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">+798</th><td>27,207</td><td>17.68%</td><td>32.79%</td></tr>
+            <tr><th scope="row">+800</th><td>10,750</td><td>6.99%</td><td>32.86%</td></tr>
+            <tr><th scope="row">+802</th><td>10,691</td><td>6.95%</td><td>32.76%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Adding 798 reached a prime <strong>2.54 times</strong> as often as adding 802. “After sieve” gives the share of prime destinations among those that survive checking divisibility by primes up to 97. Each jump has a different number of survivors. Other primes can lie between a starting prime and its destination.</p>
+      <p class="formula">400q + r ≡ q + r (mod 399), with 399 = 3 × 7 × 19</p>
+      <p>Adding 798 preserves the remainder modulo 399, so a prime above 19 and its destination both avoid 3, 7 and 19. This leaves 216 possible starting remainders. With either other jump, only 85 remainders avoid all three divisors at both ends. The exact ratio 216/85 ≈ 2.541 counts eligible remainders and comes close to the observed ratio of prime pairs.</p>
+    </section>
+
+    <section aria-labelledby="prediction">
+      <h2 id="prediction">What happened when we used the history?</h2>
+      <p>We counted primes in groups of 9, 33 and 160 columns over the previous 1, 4 and 16 rows. We also grouped numbers by shared letters and by the fewest letters needed to write them. Across 316,379 predictions after a twelve-digit prime, the sieve and the model each predicted the exact next position 104,228 times.</p>
+      <p>A follow-up used three earlier positions, 798, 800 and 802 below each candidate. With only multiples of 2 and 5 removed, exact hits rose from 6.93% to 10.29%. With the sieve up to 97, both methods hit 32.85%.</p>
+      <p>For the family built from powers of three, the first 256 checks at 299 digits yielded 5 exact hits with the sieve and 9 with shared history. A new set of 2,048 checks with the same model yielded 54 and 48, respectively. At 1,000 digits neither method had an exact hit across 48 checks. These forecasts concern the next prime within the chosen family, which can skip ordinary primes.</p>
+    </section>
+
+    <section aria-labelledby="times">
+      <h2 id="times">Time to find and prove a prime</h2>
+      <p>We examined 2,299 combinations of one to three letters, including aleph + mem + tav, which sum to 441. We also found and certified a 5,000-digit prime. Choosing numbers of a special form made proofs easier using Pocklington’s classical criterion. Would the history of the columns also speed up the search?</p>
+      <p>With the history already available, the mean search and proof times at 299 digits were 5.87 ms in ascending order, 6.39 ms with shared history and 7.05 ms for the Proth control. At 1,000 digits, the corresponding times were 637.41, 616.08 and 453.43 ms. The two search orders used the same power-of-three candidates. The Proth control searched a power-of-two family from the same starting value.</p>
+      <p>Each size used eight regions. All four paired comparisons had 95% intervals that included equal times. Charging each batch for building its history and fitting the model raised the shared-history averages to 29.91 ms at 299 digits and 1,417.80 ms at 1,000 digits. The separate cost of creating the earlier training file is outside those figures.</p>
+      <p><strong>The jump of 798 helps explain where pairs of primes occur.</strong> To confirm the next prime in numerical order, we also need to rule out every candidate in between. In these tests, the history of the columns did not reliably save time or improve predictions over a conventional sieve.</p>
+    </section>
+
+    <section aria-labelledby="data">
+      <h2 id="data">Report and data</h2>
+      <p><a href="https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/historia-160/INFORME.md" hreflang="es">Full report in Spanish</a> · <a href="../contrastes.csv">Jump comparison CSV</a> · <a href="../velocidad.csv">Timing results CSV</a></p>
+    </section>
+  </main>
+</body>
+</html>

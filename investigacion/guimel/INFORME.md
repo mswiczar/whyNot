@@ -4,6 +4,9 @@
 
 ## Estudios posteriores
 
+- [¿Pueden 160 columnas anticipar el próximo primo?](historia-160/index.html) · [Informe, datos y réplica](historia-160/INFORME.md). Historial de varios pisos y saltos de 798, 800 y 802.
+- [Traspaso de la investigación](https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/HANDOFF.md). Resultados y guía para continuar los ensayos.
+
 - [Predicción de distancias entre las 160 columnas](distancias-160/INFORME.md). Pronósticos con primos anteriores y prueba de velocidad frente a Proth y Pocklington.
 - [Combinaciones de las 22 letras](combinaciones-tiempo/INFORME.md). Comparación de 731 reglas y análisis del tiempo por candidato.
 - [Álef, mem, tav y otras letras](otras-letras/INFORME.md). Comparación de bases y comprobación abreviada con la potencia de 7.

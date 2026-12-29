@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Por qué sumar 798 llega a otro primo más veces que sumar 802 y qué pasó cuando intentamos anticipar la distancia al próximo primo.">
+  <title>El próximo primo en 160 columnas · whyNot</title>
+  <link rel="stylesheet" href="./paper.css">
+  <link rel="alternate" hreflang="en" href="./en/">
+</head>
+<body>
+  <header>
+    <a class="brand" href="../../../?lang=es">whyNot</a>
+    <a href="./en/" lang="en">English</a>
+  </header>
+  <main>
+    <p class="kicker">Matemática recreativa · whyNot v3.3.19</p>
+    <h1>¿Pueden 160 columnas anticipar el próximo primo?</h1>
+    <p class="lead">Si a 4.003 le sumás 798, llegás a 4.801. Los dos son primos. Pero el siguiente primo después de 4.003 es 4.007. ¿Podemos usar un patrón que conecta dos primos para saber dónde aparece el próximo?</p>
+    <section>
+      <h2>De las letras a los números</h2>
+      <p>En la guematría, cada una de las 22 letras hebreas tiene un valor. Una tav (<bdi lang="he">ת</bdi>) vale 400 y una guímel (<bdi lang="he">ג</bdi>) vale 3. Por eso 4.003 se escribe con diez tav y una guímel. Con doce tav y una guímel obtenés 4.803, que es divisible por 3. Si cambiás la guímel por una álef (<bdi lang="he">א</bdi>), que vale 1, llegás al primo 4.801.</p>
+      <p class="formula">4.003 + 2 × 400 − 2 = 4.801</p>
+      <p>Para comparar los números, armamos una tabla. Cada fila abarca 400 enteros. Cada columna reúne los que dejan el mismo resto al dividir por 400. En esta tabla, 4.003 está en la fila 10 y la columna 3.</p>
+      <p>Un primo mayor que 5 solo puede terminar en 1, 3, 7 o 9. Como el resto está entre 0 y 399, hay cuatro opciones para las centenas, diez para las decenas y cuatro para las unidades. Así llegamos a 4 × 10 × 4 = 160 columnas.</p>
+    </section>
+    <section>
+      <h2>Dos filas más arriba</h2>
+      <p>Subir dos filas suma 800. Si además movés el resto dos unidades hacia un lado o el otro, el salto pasa a ser 798 u 802. Para comparar los tres movimientos en igualdad de condiciones, pasamos a primos de doce cifras y elegimos las 78 columnas donde los tres destinos quedan en la misma fila y evitan los múltiplos de 2 y de 5.</p>
+      <div class="scroll" role="region" aria-labelledby="saltos" tabindex="0">
+        <table>
+          <caption id="saltos">Los tres saltos parten de los mismos 153.892 primos de doce cifras.</caption>
+          <thead><tr><th scope="col">Salto</th><th scope="col">Primos</th><th scope="col">Tasa</th><th scope="col">Tras la criba</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">+798</th><td>27.207</td><td>17,68 %</td><td>32,79 %</td></tr>
+            <tr><th scope="row">+800</th><td>10.750</td><td>6,99 %</td><td>32,86 %</td></tr>
+            <tr><th scope="row">+802</th><td>10.691</td><td>6,95 %</td><td>32,76 %</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Con el salto de 798 encontramos <strong>2,54 veces</strong> la cantidad de primos que con el de 802. Luego aplicamos una criba, que descarta los múltiplos de todos los primos hasta 97. La última columna muestra el porcentaje de primos entre los destinos que pasaron ese filtro. Las tres tasas quedaron cerca del 33 %.</p>
+      <p class="formula">798 = 2 × 399 = 2 × 3 × 7 × 19</p>
+      <p>Si el número de partida es un primo mayor que 19, al sumarle 798 sigue sin ser divisible por 3, 7 ni 19. Entre los restos de dividir por 399 hay 216 que evitan esos tres divisores. Sumar 798 conserva los 216. Al sumar 800 u 802, solo 85 los evitan en ambos extremos. El cociente 216/85 da 2,54 al redondear.</p>
+    </section>
+    <section>
+      <h2>¿Cuánto falta para el siguiente?</h2>
+      <p>Contamos los primos de la fila anterior. Después ampliamos la mirada a las últimas 4 filas y luego a las últimas 16. En cada caso estudiamos tanto las columnas individuales como los grupos de 9, 33 y 160 columnas. También agrupamos los números por las letras que comparten y por la cantidad mínima de letras necesarias para escribirlos.</p>
+      <p>En 316.379 pronósticos después de un primo, la criba y el modelo con historial acertaron exactamente 104.228 veces cada uno. En otra muestra, mirar tres posiciones anteriores subió los aciertos del 6,93 % al 10,29 % al quitar solo los múltiplos de 2 y 5. Con la criba hasta 97, ambos métodos llegaron al 32,85 %.</p>
+      <p>Para números de 299 cifras usamos una familia construida con potencias de 3, que puede saltar otros primos. En 256 consultas, el historial acertó 9 distancias y la criba 5. Repetimos la prueba en 2.048 consultas nuevas sin cambiar el modelo. Esta vez el historial acertó 48 y la criba 54. A 1.000 cifras ninguno acertó el salto exacto en las 48 consultas.</p>
+    </section>
+    <section>
+      <h2>¿Cuánto tardamos en encontrar un primo y demostrar que lo es?</h2>
+      <p>Probamos 2.299 combinaciones de una a tres letras, entre ellas álef + mem + tav, que suma 441. También construimos y certificamos un primo de 5.000 cifras. Elegir números con una forma especial facilitó la demostración mediante el criterio clásico de Pocklington. Quedaba medir si la información de las columnas aceleraba la búsqueda.</p>
+      <p>Con 299 cifras, buscar en orden creciente llevó en promedio 5,87 milisegundos por primo certificado. Usar el historial llevó 6,39 ms y el método de Proth, 7,05 ms.</p>
+      <p>Con 1.000 cifras, el método de Proth tuvo el menor promedio, 453,43 ms. La búsqueda guiada por las columnas tardó 616,08 ms y la búsqueda en orden creciente, 637,41 ms.</p>
+      <p>Esos tiempos suponen que el historial ya estaba disponible. Al incluir su preparación y el ajuste del modelo, el promedio de la búsqueda con historial subió a 29,91 ms y 1.417,80 ms. Se reutilizó un archivo de entrenamiento anterior. La variación entre las ocho regiones de cada tamaño impide concluir que haya una ventaja estable.</p>
+      <p><strong>El patrón de 798 nos ayuda a entender dónde aparecen pares de primos.</strong> Para afirmar que uno de ellos es el siguiente también hay que descartar todos los candidatos intermedios. En estas pruebas, las letras no permitieron ahorrar ese trabajo.</p>
+    </section>
+    <section>
+      <h2>Informe y datos</h2>
+      <p><a href="https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/historia-160/INFORME.md">Informe y demostración</a> · <a href="./contrastes.csv">Saltos en CSV</a> · <a href="./velocidad.csv">Tiempos en CSV</a> · <a href="https://github.com/mswiczar/whyNot/tree/main/investigacion/guimel">Ensayos anteriores</a></p>
+    </section>
+  </main>
+</body>
+</html>

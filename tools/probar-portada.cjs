@@ -99,12 +99,16 @@ async function run() {
       assert.equal(await get('#logros [data-result]').count(),4);
       assert.equal(await get('#cosmosCanvas').count(),0);
       assert.equal(await get('html').getAttribute('lang'),'es');
+      const historyLinks = get('[data-mh-paper="investigacion/guimel/historia-160"]');
+      assert.equal(await historyLinks.count(),2);
+      assert.equal(await historyLinks.first().getAttribute('href'),'./investigacion/guimel/historia-160/');
       assert.equal(await page.evaluate(()=>window.readings.length),0);
       if([320,375,1440].includes(w)) await screen('portada-'+w,w===1440);
       await click('.mh-unfold');
       assert.match(await state(),/plano/);
       await click('[data-mh-lang=en]');
       assert.equal(await get('html').getAttribute('lang'),'en');
+      assert.equal(await historyLinks.first().getAttribute('href'),'./investigacion/guimel/historia-160/en/');
       assert.match(await get('.mh-open').getAttribute('href'),/demo=1&lang=en/);
       await fits();
       await open();
@@ -123,6 +127,19 @@ async function run() {
       await close();
     }
     console.log('Portada ES/EN y chat sin desborde en seis anchos');
+    for (const width of [320, 768, 1440]) {
+      await page.setViewportSize({width,height:840});
+      await page.goto(new URL('./investigacion/guimel/historia-160/',root).href);
+      for (const lang of ['es','en']) {
+        assert.equal(await get('html').getAttribute('lang'),lang);
+        assert.equal(await get('tbody tr').count(),3);
+        assert.match(await get('.lead').innerText(),lang==='es'?/4\.007/:/4,007/);
+        await fits();
+        await screen('historia-'+lang+'-'+width,true);
+        await click('header a[lang]');
+        await page.waitForURL(lang==='es'?'**/historia-160/en/':'**/historia-160/');
+      }
+    }
     await page.setViewportSize({width:375,height:812});
     await visit('./?lang=es');
     await click('[data-listen-tour]');

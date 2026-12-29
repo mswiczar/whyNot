@@ -55,7 +55,10 @@ const COPY = {
     hypercube: "Hipercubo 4D",
     square: "Cuadrados mágicos",
     arbitrary: "Dimensión arbitraria",
-    disjoint: "Sumas disjuntas"
+    disjoint: "Sumas disjuntas",
+    primeHistory: "El próximo primo en 160 columnas",
+    jumpTitle: "¿Qué pasa si a un primo le sumás 798?",
+    jumpText: "De 4.003 llegás a 4.801. Los dos son primos, pero el siguiente después de 4.003 es 4.007. ¿Qué nos dice ese salto?"
   },
   en: {
     title: "whyNot · Primes beyond the number line",
@@ -113,7 +116,10 @@ const COPY = {
     hypercube: "4D hypercube",
     square: "Magic squares",
     arbitrary: "Arbitrary dimension",
-    disjoint: "Disjoint sums"
+    disjoint: "Disjoint sums",
+    primeHistory: "The next prime in 160 columns",
+    jumpTitle: "What if you add 798 to a prime?",
+    jumpText: "Start at 4,003 and you land on 4,801. Both are prime, yet the next prime after 4,003 is 4,007. What can that jump tell us?"
   }
 };
 
@@ -207,6 +213,10 @@ const HOME = `
           <strong><span data-mh-text="exampleTitle"></span><span aria-hidden="true">→</span></strong>
           <span data-mh-text="exampleText"></span>
         </a>
+        <a data-mh-paper="investigacion/guimel/historia-160">
+          <strong><span data-mh-text="jumpTitle"></span><span aria-hidden="true">→</span></strong>
+          <span data-mh-text="jumpText"></span>
+        </a>
         <button type="button" data-assistant="juego">
           <strong><span data-mh-text="gamesTitle"></span><span aria-hidden="true">→</span></strong>
           <span data-mh-text="gamesText"></span>
@@ -226,6 +236,7 @@ const HOME = `
           <a data-mh-paper="cuadrado-magico" data-mh-text="square"></a>
           <a data-mh-paper="dimension-arbitraria" data-mh-text="arbitrary"></a>
           <a data-mh-paper="sumas-disjuntas" data-mh-text="disjoint"></a>
+          <a data-mh-paper="investigacion/guimel/historia-160" data-mh-text="primeHistory"></a>
         </div>
       </nav>
     </footer>

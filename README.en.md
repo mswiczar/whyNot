@@ -15,7 +15,9 @@
 - **3×3 magic squares of nine primes sharing the same letters** · [English](https://whynot.moshito.work/cuadrado-magico/en/) · [Español](https://whynot.moshito.work/cuadrado-magico/)
 - **Disjoint sums with the 22 Hebrew letter values** · The seven primes with disjoint shortest representations and the unique gap at 1200. [English PDF](sumas-disjuntas/disjoint-sums.pdf) · [PDF en español](sumas-disjuntas/sumas-disjuntas.pdf) · [Interactive article and verification](sumas-disjuntas/)
 
-## Home page, observatory and assistant · v3.3.18
+- **The next prime in 160 columns** · [English summary](investigacion/guimel/historia-160/en/index.html) · [Español](investigacion/guimel/historia-160/index.html) · [Report and replication in Spanish](investigacion/guimel/historia-160/INFORME.md).
+
+## Home page, observatory and assistant · v3.3.19
 
 In [Play with the 22 letters](https://whynot.moshito.work/?lang=en#sumas), build a second sum for 613 or any of the other six primes. You can use a tile more than once in your sum. The second challenge asks where the pattern breaks for 1,200. Both run in the browser without calling the assistant.
 

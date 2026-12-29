@@ -1,0 +1,44 @@
+:root {
+  color-scheme: light dark;
+  --bg: #fcfbf7;
+  --ink: #172239;
+  --text: #374157;
+  --accent: #135d8f;
+  --gold: #885409;
+  --rule: #d7dce2;
+  --wash: #edf3f7;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #080e1b;
+    --ink: #f4f6fb;
+    --text: #c4cfe3;
+    --accent: #a1d9ff;
+    --gold: #ffdb88;
+    --rule: #30405d;
+    --wash: #12213b;
+  }
+}
+body { margin: 0 auto; padding: 0 clamp(1rem,5vw,3rem) 4rem; max-width: 46rem; }
+header { display: flex; align-items: center; justify-content: space-between; padding-block: 1.1rem; border-bottom: 1px solid var(--rule); }
+a { color: var(--accent); text-underline-offset: .18em; }
+a:hover { color: var(--gold); }
+.brand { font-weight: 800; letter-spacing: -.04em; font-size: 1.45rem; text-decoration: none; color: var(--ink); }
+h1, h2 { text-wrap: balance; line-height: 1.1; }
+h1 { margin: .4em 0; font: bold clamp(2.25rem,6vw,3.7rem)/1.08 Georgia, serif; letter-spacing: -.035em; }
+h2 { margin: 0 0 .8em; font-size: clamp(1.4rem,4vw,1.85rem); letter-spacing: -.025em; }
+section { margin-top: 2.25rem; border-top: 1px solid var(--rule); padding-top: 1.8rem; }
+p { color: var(--text); margin: 1em 0 0; font-size: clamp(1.02rem,2.5vw,1.12rem); line-height: 1.7; }
+.lead { font-size: clamp(1.15rem,3vw,1.35rem); line-height: 1.55; }
+.kicker { margin-top: 2.8rem; font-size: .82rem; font-weight: 700; color: var(--gold); letter-spacing: .045em; }
+.formula { background: var(--wash); color: var(--ink); font: 600 clamp(1rem,3vw,1.35rem)/1.55 Georgia, serif; text-align: center; padding: 1rem; border-radius: .6rem; }
+.scroll { overflow-x: auto; margin-block: 1.5rem; }
+table { width: 100%; border-collapse: collapse; text-align: right; font-size: clamp(.83rem,2.7vw,1rem); font-variant-numeric: tabular-nums; }
+caption { color: var(--text); text-align: left; line-height: 1.5; margin-bottom: .7rem; }
+td, th { padding: .85rem clamp(.23rem,1.2vw,.8rem); border-bottom: 1px solid var(--rule); }
+th:first-child { text-align: left; }
+td { white-space: nowrap; }
+tbody tr:first-child { background: var(--wash); color: var(--accent); font-weight: 700; }

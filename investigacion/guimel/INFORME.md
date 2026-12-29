@@ -2,6 +2,13 @@
 
 **Acertamos el salto del segundo ensayo.** El siguiente primo de guímel está 13 pisos por encima del anterior. El número aumentó en 5.200 y tiene 299 cifras. En ese piso hay un segundo primo, en el resto 323. Solo el primero ocupa el casillero reservado a guímel sola.
 
+## Estudios posteriores
+
+- [Predicción de distancias entre las 160 columnas](distancias-160/INFORME.md). Pronósticos con primos anteriores y prueba de velocidad frente a Proth y Pocklington.
+- [Combinaciones de las 22 letras](combinaciones-tiempo/INFORME.md). Comparación de 731 reglas y análisis del tiempo por candidato.
+- [Álef, mem, tav y otras letras](otras-letras/INFORME.md). Comparación de bases y comprobación abreviada con la potencia de 7.
+- [Potencias de tres](potencias-de-tres/INFORME.md). Construcción de primos certificados de hasta 5.000 cifras.
+
 ## Qué se predijo
 
 En el [espacio de las 22 letras](../prediccion-22/INFORME.md) el valor de guímel en un piso de longitud mínima L es $G(L)=400(L-1)+3$. La pregunta se refiere al siguiente piso de la columna ordinaria a partir de $L_1=6M+491$, excluido. En el [ensayo anterior](ensayo-01/INFORME.md) también se examinó la subsecuencia especial $hM$. El resultado 31M pertenece a esa otra búsqueda.

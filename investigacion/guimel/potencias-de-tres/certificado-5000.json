@@ -1,0 +1,14 @@
+{
+  "cifras": 5000,
+  "exponente": 10460,
+  "u_inicial": 512408,
+  "u": 516282,
+  "posicion": 3875,
+  "coeficiente": 206512802,
+  "testigo": 7,
+  "procesos": 4,
+  "limite": 32768,
+  "ensayos_probables": 732,
+  "busqueda_s": 71.401879,
+  "prueba_s": 1.901143
+}

@@ -1,6 +1,7 @@
 (() => {
   const explorer = document.getElementById("disjoint-explorer");
-  if (!explorer) return;
+  const game = document.getElementById("mh-sums-game");
+  if (!explorer && !game) return;
 
   const primes = [
     { value: 11, left: [10, 1], right: [9, 2] },
@@ -17,6 +18,13 @@
     { value: 5, count: 0, left: [300, 300, 300, 200, 100], right: [300, 300, 200, 200, 200] },
     { value: 6, count: 41, left: [200, 200, 200, 200, 200, 200], right: [400, 400, 300, 90, 9, 1] }
   ];
+
+  // The paper also runs from disk as a classic script. Only the home page
+  // needs the game, which uses the same witnesses as the two explorations.
+  if (game) {
+    import("./play.js?v=3.3.18").then(({ installSums }) => installSums(game, primes, lengths));
+    return;
+  }
 
   const letters = {
     1: "א", 2: "ב", 3: "ג", 4: "ד", 7: "ז", 8: "ח", 9: "ט", 10: "י",

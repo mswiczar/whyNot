@@ -15,7 +15,9 @@
 - **Publicación · Cuadrados mágicos `3×3` de nueve primos con las mismas letras:** [Español](https://whynot.moshito.work/cuadrado-magico/) · [English](https://whynot.moshito.work/cuadrado-magico/en/)
 - **Sumas disjuntas con los 22 valores hebreos** · Los siete primos con dos escrituras mínimas sin letras comunes y la única interrupción en 1200. [PDF en español](sumas-disjuntas/sumas-disjuntas.pdf) · [English PDF](sumas-disjuntas/disjoint-sums.pdf) · [Artículo interactivo y verificación](sumas-disjuntas/)
 
-## Portada, observatorio y asistente · v3.3.17
+## Portada, observatorio y asistente · v3.3.18
+
+En [Jugá con las 22 letras](https://whynot.moshito.work/?lang=es#sumas) podés armar una segunda suma para el 613 o para cualquiera de los otros seis primos. Se permite repetir una ficha dentro de tu suma. El segundo desafío pregunta con cuántas letras se interrumpe el patrón del 1.200. Ambos funcionan en el navegador sin consultas al asistente.
 
 La portada en español e inglés invita a seguir el 97 desde la recta hasta una cuadrícula de decenas y unidades. **Escuchar y jugar** inicia un recorrido narrado. **Abrir el observatorio** lleva al [explorador de seis pasos en español](https://whynot.moshito.work/?demo=1&lang=es) o [en inglés](https://whynot.moshito.work/?demo=1&lang=en). El selector **ES / EN** cambia el idioma de la guía, el oráculo, los filtros y los paneles del laboratorio sin perder el paso ni la selección.
 

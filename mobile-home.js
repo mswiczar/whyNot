@@ -43,6 +43,10 @@ const COPY = {
     examplesTitle: "Probá un ejemplo",
     numberTitle: "Seguí al primo 97",
     numberText: "Explorá cómo se escribe en letras hebreas y qué números están relacionados.",
+    sumsJump: "Jugá con las 22 letras",
+    sumsTitle: "Dos sumas sin letras en común",
+    sumsIntro: "En guematría, cada letra hebrea vale un número. El desafío es llegar al mismo total con dos sumas de igual largo que no compartan ninguna letra.",
+    sumsRead: "Leer las dos demostraciones",
     exampleTitle: "Un cubo con siete primos",
     exampleText: "Tres intercambios de letras dan ocho números, uno por esquina. Siete son primos.",
     gamesTitle: "Elegí un juego",
@@ -97,6 +101,10 @@ const COPY = {
     examplesTitle: "Try an example",
     numberTitle: "Follow the prime 97",
     numberText: "Explore how it’s written in Hebrew letters and see which numbers are related.",
+    sumsJump: "Play with the 22 letters",
+    sumsTitle: "Two sums that share no letters",
+    sumsIntro: "In gematria, each Hebrew letter has a numerical value. Can you reach the same total in two sums with the same number of letters, without sharing any letters between them?",
+    sumsRead: "Read both proofs",
     exampleTitle: "A cube with seven primes",
     exampleText: "Three letter swaps give eight numbers, one at each corner. Seven of them are prime.",
     gamesTitle: "Pick a game",
@@ -162,12 +170,20 @@ const HOME = `
       <div class="mh-enter">
         <a class="mh-open" href="./?demo=1"><span data-mh-text="observatory"></span><span class="mh-arrow" aria-hidden="true">→</span></a>
         <button type="button" class="mh-assistant" data-assistant data-mh-text="assistant"></button>
+        <a class="mh-jump" href="#sumas"><span data-mh-text="sumsJump"></span><span aria-hidden="true">↓</span></a>
       </div>
     </div>
 
     <section class="mh-about" aria-labelledby="mh-about-title">
       <h2 id="mh-about-title" data-mh-text="aboutTitle"></h2>
       <p data-mh-text="aboutText"></p>
+    </section>
+
+    <section class="mh-section mh-sums" id="sumas" aria-labelledby="mh-sums-title">
+      <h2 id="mh-sums-title" data-mh-text="sumsTitle"></h2>
+      <p data-mh-text="sumsIntro"></p>
+      <div id="mh-sums-game"></div>
+      <a class="mh-sums-read" data-mh-paper="sumas-disjuntas"><span data-mh-text="sumsRead"></span> <span aria-hidden="true">→</span></a>
     </section>
 
     <section class="mh-section" aria-labelledby="mh-ways-title">

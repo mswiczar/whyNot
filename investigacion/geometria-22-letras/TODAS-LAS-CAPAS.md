@@ -4,6 +4,8 @@
 
 [Censo de 2 a 47.999](todas-las-capas.csv) · [Programa de verificación](todas_las_capas.py) · [Estudio de las escrituras mínimas](ANGULOS.md)
 
+La [continuación sobre los puntos interiores](INTERIORES.md) estudia qué cambia al excluir los bordes.
+
 ## Dos triángulos idénticos a la vista
 
 Una coordenada cuenta cuántas veces usamos una letra. Los valores disponibles son 1 a 9, de 10 en 10 hasta 90, y 100, 200, 300 y 400. Cada eje tiene la misma escala. Dos escrituras del mismo valor y con la misma cantidad de letras forman 90° desde el origen si no comparten ninguna letra. Esto se deduce del [producto interno](https://interactivetextbooks.tudelft.nl/linear-algebra/Chapter1/Inner_Product.html), ya que todas las coordenadas son no negativas.
@@ -35,7 +37,7 @@ Como los soportes de $X$ e $Y$ son disjuntos, la condición de ser entero se ver
 | 6 | 2 + 2 + 2 | 1 + 1 + 4 |
 | 9 | 3 + 3 + 3 | 1 + 2 + 6 |
 
-Para justificar la construcción en la última longitud, si $m=2t$ usá $t$ copias de 2 de un lado. En el otro lado, cada pareja de doses se cambia por 1 y 3. Si $t$ es impar empezá sustituyendo tres doses por 1, 1 y 4. Si $m=2t+1$ con $t\ge2$, usá $t-1$ doses y un 3. En el otro lado empezá con $t$ unos y agregá $t+1$ repartido en incrementos 3, 4 o 5 sobre fichas distintas. Esto siempre se puede hacer porque todo entero desde 3 se escribe con esos incrementos, usando a lo sumo $t$ de ellos. Quedan solo letras de valores 1, 4, 5 o 6.
+Para justificar la construcción en la última longitud, si $m=2t$ usá $t$ copias de 2 de un lado. En el otro lado, cada pareja de doses se cambia por 1 y 3. Si $t$ es impar empezá sustituyendo tres doses por 1, 1 y 4. Si $m=2t+1$ con $t\ge2$, usá $t-1$ doses y un 3. En el otro lado empezá con $t$ unos y agregá $t+1$ repartido en incrementos 3, 4 o 5 sobre fichas distintas. Todo entero desde 3 se escribe con esos incrementos. Para sumar $t+1$ se usan a lo sumo $\lfloor(t+1)/3\rfloor\le t$ de ellos. Quedan solo letras de valores 1, 4, 5 o 6.
 
 La distinción es global. **Un solo triángulo sin puntos adicionales no certifica que el número sea primo.** El 4.002 también puede tener triángulos sin puntos adicionales. La prueba expresa geométricamente la divisibilidad. No demuestra una ventaja para reconocer primos y ya funciona con las seis primeras letras.
 

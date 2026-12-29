@@ -4,6 +4,8 @@
 
 **Continuación.** [La primera capa de repetición de cada compuesto](PRIMERAS-CAPAS.md) incluye la muestra de 7.216 casos y el recuento completo de los 43.052 compuestos menores que 48.000.
 
+El estudio sigue con [ángulos en las escrituras mínimas](ANGULOS.md), [perpendicularidades en todas las capas](TODAS-LAS-CAPAS.md) y [distribución de puntos interiores y criterio de primalidad](INTERIORES.md).
+
 ## Un experimento con guímel
 
 Una tav vale 400 y una guímel vale 3. Abrí la guímel en tres álef de valor 1. Si mantenés las otras veinte letras en cero, podés dibujar cada escritura en un plano. El eje horizontal cuenta las tav y el vertical cuenta las álef.

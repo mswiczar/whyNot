@@ -13,6 +13,7 @@
 - **Publicación · Hipercubo de 16 primos con las mismas diez letras:** [Español](https://whynot.moshito.work/hipercubo/) · [English](https://whynot.moshito.work/hipercubo/en/)
 - **Publicación · Hipercubos de primos de dimensión arbitraria:** [Español](https://whynot.moshito.work/dimension-arbitraria/) · [English](https://whynot.moshito.work/dimension-arbitraria/en/)
 - **Publicación · Cuadrados mágicos `3×3` de nueve primos con las mismas letras:** [Español](https://whynot.moshito.work/cuadrado-magico/) · [English](https://whynot.moshito.work/cuadrado-magico/en/)
+- **Sumas disjuntas con los 22 valores hebreos** · Los siete primos con dos escrituras mínimas sin letras comunes y la única interrupción en 1200. [PDF en español](sumas-disjuntas/sumas-disjuntas.pdf) · [English PDF](sumas-disjuntas/disjoint-sums.pdf) · [Artículo interactivo y verificación](sumas-disjuntas/)
 
 ## Portada, observatorio y asistente · v3.3.17
 

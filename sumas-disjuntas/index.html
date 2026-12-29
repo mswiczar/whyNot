@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Sumas disjuntas con los 22 valores hebreos · whyNot</title>
+  <meta name="description" content="Dos resultados de combinatoria aditiva. Siete primos tienen escrituras mínimas disjuntas y 1200 es el único entero con una interrupción entre longitudes admisibles.">
+  <meta name="citation_title" content="Sumas disjuntas con los 22 valores hebreos">
+  <meta name="citation_author" content="Swiczar, Moises">
+  <meta name="citation_publication_date" content="2026/12/29">
+  <meta name="citation_language" content="es">
+  <link rel="alternate" hreflang="en" href="./en/index.html">
+  <link rel="alternate" type="application/pdf" href="./sumas-disjuntas.pdf">
+  <link rel="stylesheet" href="../hipercubo/styles.css">
+  <link rel="stylesheet" href="./paper.css">
+  <link rel="stylesheet" href="./explorer.css">
+  <script defer src="./explorer.js"></script>
+</head>
+<body>
+<header class="site-nav"><div class="site-nav-inner">
+  <a class="brand-link" href="../index.html?lang=es"><span class="brand-badge" dir="rtl">א׳</span>whyNot · Investigación</a>
+  <nav class="nav-links" aria-label="Artículo">
+    <a href="#seven">Siete primos</a><a href="#gap">El caso 1200</a><a href="#data">Datos</a>
+    <div class="lang-switch"><a href="./index.html" aria-current="page">ES</a><a href="./en/index.html" lang="en">EN</a></div>
+    <a class="btn-observatory" href="./sumas-disjuntas.pdf">Leer PDF</a>
+  </nav>
+</div></header>
+<main class="paper">
+<article id="manuscript">
+<section class="leaf" id="intro">
+  <p class="paper-kicker">Combinatoria aditiva · Prepublicación 1.0</p>
+  <h1 class="paper-title">Sumas disjuntas con los 22 valores hebreos</h1>
+  <p class="author-byline"><strong>Moises Swiczar</strong> · Investigador independiente · 29 de diciembre de 2026</p>
+  <p class="abstract"><strong>Resumen.</strong> ¿Cuándo se puede escribir un entero de dos maneras, con igual cantidad de letras y sin compartir ninguna? Para los 22 valores de la guematría clásica probamos dos resultados. Entre los 67 enteros que admiten ese par en la longitud mínima, exactamente siete son primos. Para todo entero desde 4, las longitudes que admiten un par forman un intervalo con una sola excepción. El 1200 admite cuatro letras y todas las longitudes de seis a seiscientas, pero falla con cinco. La prueba combina un cálculo finito reproducible con una construcción válida para todas las longitudes a partir de 200.</p>
+  <h2>1. Dos maneras de sumar 613</h2>
+  <p>Una escritura usa 400 y 200. La otra usa dos veces la letra de valor 300. Las dos llegan a 613 en cuatro términos sin compartir ningún valor.</p>
+  <div class="example" aria-label="Dos sumas de 613">
+    <p>613 = 400 + 200 + 10 + 3</p>
+    <p>613 = 300 + 300 + 9 + 4</p>
+  </div>
+  <p>Usamos los valores clásicos de las letras hebreas [1, 2]. Permitimos repetir cualquier valor, ignoramos el orden y sumamos sin posiciones de miles.</p>
+  <p class="formula">A = {1, 2, …, 9, 10, 20, …, 90, 100, 200, 300, 400}.</p>
+  <p>Una escritura de <i>n</i> es un multiconjunto de elementos de <i>A</i> que suman <i>n</i>. Su longitud <i>L</i> cuenta todas las copias. Su soporte reúne los valores que aparecen. Dos escrituras son <b>disjuntas</b> cuando sus soportes no se intersectan [3]. Si cada coordenada cuenta las copias de una letra, esto equivale a que el producto interno de los dos vectores sea cero.</p>
+  <p>Sea <i>m(n)</i> la longitud mínima de una escritura y sea <i>D(n)</i> el conjunto de longitudes para las que hay dos escrituras disjuntas de <i>n</i>, ambas de ese largo. Distinguimos dos preguntas. ¿Cuándo pertenece el mínimo a <i>D(n)</i>? Una vez que aparece un par, ¿hasta qué longitud podemos seguir encontrando pares?</p>
+</section>
+<aside id="disjoint-explorer" aria-label="Explorar las sumas"></aside>
+<section class="leaf" id="seven">
+  <h2>2. Siete primos en la longitud mínima</h2>
+  <p class="theorem"><b>Teorema 1.</b> Los únicos primos <i>p</i> para los cuales <i>m(p)</i> pertenece a <i>D(p)</i> son 11, 13, 17, 113, 613, 617 y 911.</p>
+  <table>
+    <caption>Tabla 1. Una pareja testigo por primo</caption>
+    <thead><tr><th>Primo</th><th>L</th><th>Primera suma</th><th>Segunda suma</th></tr></thead>
+    <tbody>
+      <tr><th>11</th><td>2</td><td>10 + 1</td><td>9 + 2</td></tr>
+      <tr><th>13</th><td>2</td><td>10 + 3</td><td>9 + 4</td></tr>
+      <tr><th>17</th><td>2</td><td>10 + 7</td><td>9 + 8</td></tr>
+      <tr><th>113</th><td>3</td><td>100 + 9 + 4</td><td>90 + 20 + 3</td></tr>
+      <tr><th>613</th><td>4</td><td>400 + 200 + 10 + 3</td><td>300 + 300 + 9 + 4</td></tr>
+      <tr><th>617</th><td>4</td><td>400 + 200 + 10 + 7</td><td>300 + 300 + 9 + 8</td></tr>
+      <tr><th>911</th><td>5</td><td>400 + 400 + 100 + 10 + 1</td><td>300 + 300 + 300 + 9 + 2</td></tr>
+    </tbody>
+  </table>
+  <h3>Prueba. Reducción a un intervalo finito</h3>
+  <p>Escribimos <i>n</i> = 400<i>q</i> + <i>r</i> con 0 ≤ <i>r</i> &lt; 400. Para el resto bastan a lo sumo tres letras, una por cada cifra no nula de centenas, decenas y unidades. Así <i>m(n)</i> ≤ <i>q</i> + 3. Si un par mínimo fuera disjunto, al menos una de las dos escrituras evitaría el valor 400. Todos sus términos valdrían a lo sumo 300. En consecuencia,</p>
+  <p class="formula">400q ≤ n ≤ 300 m(n) ≤ 300(q + 3).</p>
+  <p>Se sigue que <i>q</i> ≤ 9. Basta por lo tanto revisar los enteros de 1 a 3999.</p>
+  <h3>Enumeración de los mínimos</h3>
+  <p>Partimos de la suma vacía para cero. Para cada <i>n</i> tomamos el menor de los valores 1 + <i>m(n − v)</i> con <i>v</i> en <i>A</i> y <i>v</i> ≤ <i>n</i>. Conservamos todas las alternativas que empatan. En efecto, si a una suma mínima le quitamos una letra, lo que queda también es mínimo para su valor. De otro modo se podría acortar la suma original [4].</p>
+  <p>Al comparar soportes en cada mínimo, obtenemos 18 enteros de largo 2, 17 de largo 3, 24 de largo 4 y 8 de largo 5. No hay casos de otros largos. De los 67 enteros resultantes, la división de prueba deja exactamente los siete de la tabla 1. Esto completa la verificación finita.</p>
+  <p class="note"><b>Alcance.</b> También 14 = 10 + 4 = 9 + 5 cumple la condición. Es compuesto. La lista clasifica una propiedad de este alfabeto y no proporciona un criterio para buscar primos grandes.</p>
+</section>
+<section class="leaf" id="gap">
+  <h2>3. La única interrupción</h2>
+  <p class="theorem"><b>Teorema 2.</b> Para cada entero <i>n</i> ≥ 4, el conjunto <i>D(n)</i> es un intervalo de enteros que termina en ⌊<i>n</i>/2⌋, salvo en un solo caso. Se tiene <i>D(1200)</i> = {4} ∪ {6, 7, …, 600}.</p>
+  <h3>Los extremos posibles</h3>
+  <p>Al menos un lado evita 1 y al menos uno evita 400. Por tanto, 2<i>L</i> ≤ <i>n</i> ≤ 300<i>L</i>. El extremo superior de longitud se alcanza siempre. Si <i>n</i> = 2<i>t</i>, usamos <i>t</i> copias de 2 frente a parejas de 1 y 3. Para <i>t</i> impar sustituimos primero tres copias de 2 por 1, 1 y 4.</p>
+  <p>Si <i>n</i> = 2<i>t</i> + 1, usamos <i>t</i> − 1 copias de 2 y un 3. En el otro lado empezamos con <i>t</i> unos y distribuimos <i>t</i> + 1 como incrementos de 3, 4 o 5, uno por ficha elegida. Esto es posible porque todo entero desde 3 es uno de esos tres valores más un múltiplo de 3. Para <i>t</i> + 1 se requieren a lo sumo ⌊(<i>t</i> + 1)/3⌋ incrementos. Los únicos valores posibles en ese lado son 1, 4, 5 y 6.</p>
+  <h3>El caso 1200</h3>
+  <table>
+    <caption>Tabla 2. Pares sin distinguir el orden de los dos lados</caption>
+    <thead><tr><th>Longitud</th><th>Escrituras</th><th>Pares disjuntos</th></tr></thead>
+    <tbody>
+      <tr><th>4</th><td>4</td><td>1</td></tr>
+      <tr class="missing"><th>5</th><td>11</td><td>0</td></tr>
+      <tr><th>6</th><td>56</td><td>41</td></tr>
+    </tbody>
+  </table>
+  <p>Con tres letras solo existe 400 + 400 + 400. Con cuatro, podemos usar cuatro veces 300 frente a dos veces 400 y dos veces 200. Con seis, podemos usar seis veces 200 frente a 400 + 400 + 300 + 90 + 9 + 1.</p>
+  <p>Con cinco letras, el lado sin 400 debe descontar 300 del máximo de 1500. Los únicos descuentos posibles que suman 300 son 100 + 200 y 100 + 100 + 100. Un descuento mayor que 200 dejaría un saldo positivo menor que 100. Por eso ese lado usa tanto 200 como 300. Al otro lado, con dos copias de 400 a lo sumo, el máximo es 1100. Con tres o más ya se supera 1200 al completar las cinco fichas.</p>
+  <p>Falta demostrar que esta pérdida temporal de la propiedad no se repite para ningún otro valor. Para ello separamos el cálculo finito de la extensión a longitudes arbitrarias.</p>
+</section>
+<section class="leaf" id="finite">
+  <h2>4. Certificado finito y continuidad</h2>
+  <p>Escribimos <i>F(L)</i> para el conjunto de enteros que admiten un par disjunto de longitud <i>L</i>. Una interrupción equivale a encontrar un valor en <i>F(L)</i> que no esté en <i>F(L + 1)</i> a pesar de cumplir <i>n</i> ≥ 2(<i>L</i> + 1).</p>
+  <h3>Longitudes de 1 a 200</h3>
+  <p>Para un subconjunto <i>B</i> del alfabeto, <i>S(B,L)</i> recoge las sumas de exactamente <i>L</i> elementos de <i>B</i>, con repeticiones. Desde <i>S(B,0)</i> = {0}, cada paso suma a los valores anteriores cada elemento de <i>B</i>. Si una suma se alcanza tanto en <i>B</i> como en su complemento, tenemos un par disjunto. Recíprocamente, para cada par podemos tomar como <i>B</i> el soporte de la primera escritura.</p>
+  <p class="formula">F(L) = ⋃  [ S(B,L) ∩ S(A ∖ B,L) ]  para B ⊆ A.</p>
+  <p>El verificador usa 36 divisiones del alfabeto solo para certificar casos positivos. Para cada valor pendiente que cumpla <i>n</i> ≥ 2<i>L</i> y sea alcanzable sin 400, enumera exhaustivamente sus escrituras de largo <i>L</i> sin 400 y busca cada suma en el complemento de su soporte. Toda pareja tiene un lado sin 400. Por ello el segundo paso decide también los casos negativos.</p>
+  <p>Las 200 filas del certificado reúnen 5.900.825 pares admisibles (<i>n</i>, <i>L</i>). El paso exhaustivo resolvió 1.141 candidatos. En las 199 transiciones, con el rango completo hasta 300<i>L</i>, hay una sola pérdida antes del límite, la de 1200 al pasar de 4 a 5. Los trabajos sobre cantidad de representaciones [5] y grafos de soporte [6] ayudan a distinguir dos escrituras distintas de dos disjuntas.</p>
+  <h3>Zona baja para L ≥ 200</h3>
+  <p>Fijamos <i>B</i> = {2, 3, 7, 10, 20, 40, 80, 200, 300} y <i>C</i> = <i>A</i> ∖ <i>B</i>. En <i>L</i> = 200 la recurrencia verifica las dos inclusiones siguientes.</p>
+  <p class="formula">[2L, 240L] ⊆ S(B,L)     y     [L + 6, 240L] ⊆ S(C,L).</p>
+  <p>Todos los intervalos se entienden sobre los enteros. Para pasar al largo siguiente se traslada el primer intervalo por 2 y por 300, y el segundo por 1 y por 400. En cada caso los dos intervalos trasladados se solapan y cubren el intervalo requerido para <i>L</i> + 1. Como <i>L</i> + 6 ≤ 2<i>L</i>, ambas sumas existen en toda la zona de 2<i>L</i> a 240<i>L</i>.</p>
+</section>
+<section class="leaf" id="infinite">
+  <h2>5. La zona alta y el cierre de la prueba</h2>
+  <p>Supongamos <i>L</i> ≥ 200 y 240<i>L</i> &lt; <i>n</i> ≤ 300<i>L</i>. En el lado sin 400 medimos el déficit <i>d</i> = 300<i>L</i> − <i>n</i> respecto de usar solo letras de 300. Cada ficha descuenta un elemento de</p>
+  <p class="formula">{0, 100, 200, 210, …, 290, 291, 292, …, 299}.</p>
+  <h3>El mínimo por resto</h3>
+  <p>La tabla 3 da el menor déficit según el resto <i>r</i> de <i>d</i> al dividir por 100.</p>
+  <table>
+    <caption>Tabla 3. Déficits posibles en el lado sin 400</caption>
+    <thead><tr><th>Resto r</th><th>Mínimo</th></tr></thead>
+    <tbody>
+      <tr><th>0</th><td>0</td></tr>
+      <tr><th>10, 20, …, 90 o 91 a 99</th><td>200 + r</td></tr>
+      <tr><th>Los restantes</th><td>500 + r</td></tr>
+    </tbody>
+  </table>
+  <p>Los dos primeros casos se leen en la lista. Para el último hace falta un descuento entre 291 y 299 y otro de al menos 210 que modifique el resto. El total es al menos 501. Si <i>r</i> = 10<i>t</i> + <i>u</i>, con 0 ≤ <i>t</i> ≤ 8 y 1 ≤ <i>u</i> ≤ 9, se alcanza 500 + <i>r</i> con (210 + 10<i>t</i>) + (290 + <i>u</i>).</p>
+  <p>Todo déficit mayor con el mismo resto se obtiene añadiendo descuentos de 100. Como <i>d</i> &lt; 60<i>L</i>, caben todos y se completa con ceros. Esta elección usa solo letras de 300, 200, a lo sumo un valor de decenas y a lo sumo una unidad. Deja libres 100, 400 y al menos ocho unidades.</p>
+  <h3>Construcción del lado disjunto</h3>
+  <p>Sea <i>s</i> = 100 + (<i>n</i> mod 100). Aun descartando una unidad, cada entero de 4 a 16 se obtiene con dos unidades entre 1 y 9. Hay al menos dos parejas sin valores comunes para cada suma de ese intervalo. Con <i>k</i> unidades, para <i>k</i> igual a 26, 28 o 30, se cubre entonces todo el intervalo [2<i>k</i>, 8<i>k</i>], que contiene a <i>s</i>.</p>
+  <p>Elegimos el único <i>k</i> de esos tres con (<i>n</i> − <i>s</i>)/100 ≡ <i>L</i> − <i>k</i> (mod 3). Basta completar las <i>L</i> − <i>k</i> fichas con 100 y 400. En efecto, 100(<i>L</i> − <i>k</i>) ≤ <i>n</i> − <i>s</i> ≤ 400(<i>L</i> − <i>k</i>) por las cotas de la zona, y cada sustitución de 100 por 400 agrega 300.</p>
+  <p><b>Conclusión.</b> La condición de la tabla 3 es necesaria y suficiente en la zona alta. Al aumentar <i>L</i> en uno, el déficit aumenta 300 y conserva su resto. Si el valor entra en la zona baja, se aplica la sección 4. No hay otra interrupción mientras 2(<i>L</i> + 1) ≤ <i>n</i>. Queda probado el teorema 2.</p>
+</section>
+<section class="leaf" id="data">
+  <h2>6. Reproducción y contexto</h2>
+  <p>El archivo de verificación y la tabla de resultados se distribuyen con esta prepublicación. Para repetir los cálculos guardá ambos archivos en una carpeta y ejecutá el comando siguiente con Python 3.9 o posterior. No se necesitan bibliotecas externas.</p>
+  <p class="command">python3 verify.py</p>
+  <p class="files"><a href="./verify.py" download="verify.py">verify.py</a> · <a href="./certificate.csv" download="certificate.csv">certificate.csv</a> · <a href="https://github.com/mswiczar/whyNot/tree/main/sumas-disjuntas">Repositorio del artículo</a></p>
+  <p>El programa recalcula los resultados desde el alfabeto, comprueba los testigos y contrasta los datos con el certificado. Las secciones 4 y 5 justifican la extensión más allá de la parte finita. No se requiere ninguna hipótesis sobre la distribución de los primos.</p>
+  <h3>Relación con la literatura</h3>
+  <p>Matveyev [2] describe cálculos de particiones con estos valores. Erdős y Nathanson [3] estudian representaciones disjuntas en bases aditivas. Aquí fijamos un alfabeto finito y preguntamos por cada longitud de un mismo entero. En particular, tener once escrituras de cinco letras no garantiza que dos sean disjuntas. La prioridad de estos enunciados concretos queda abierta.</p>
+  <h3>Referencias</h3>
+  <p class="ref">[1] Asher Auel. <a href="https://oeis.org/A051596">Numerical values or Gematriot of Hebrew letters</a>. OEIS, A051596.</p>
+  <p class="ref">[2] Yoel Matveyev (2010). <a href="https://doi.org/10.31826/9781463224318-012">Symbolic Computation and Digital Philosophy in Early Ashkenazic Kabbalah</a>. Judaic Logic, 245–256, §2.1.</p>
+  <p class="ref">[3] Paul Erdős y Melvyn B. Nathanson (1988). <a href="https://doi.org/10.1016/0022-314X(88)90088-1">Partitions of Bases into Disjoint Unions of Bases</a>. Journal of Number Theory 29, 1–9, p. 5.</p>
+  <p class="ref">[4] Dexter Kozen y Shmuel Zaks (1994). <a href="https://doi.org/10.1016/0304-3975(94)90134-1">Optimal bounds for the change-making problem</a>. Theoretical Computer Science 123, 377–388.</p>
+  <p class="ref">[5] Christian Táfula (2023). <a href="https://arxiv.org/abs/2304.08694">On the size and structure of t-representable sumsets</a>. arXiv:2304.08694.</p>
+  <p class="ref">[6] Mariah Moschetti y Christopher O’Neill (2025). <a href="https://doi.org/10.2140/involve.2025.18.861">Counting edges in factorization graphs of numerical semigroup elements</a>. Involve 18, 861–871, §3.1.</p>
+  <p class="note"><b>Transparencia.</b> Se utilizó ChatGPT para explorar las demostraciones, escribir y probar código, revisar bibliografía y preparar las dos versiones del texto. Esta prepublicación no ha pasado por revisión por pares.</p>
+</section>
+</article>
+<footer class="paper-footer"><a href="../index.html?lang=es">Volver a whyNot</a><a href="./en/index.html" lang="en">Read in English</a><a href="./sumas-disjuntas.pdf" download>Descargar PDF</a></footer>
+</main>
+</body>
+</html>

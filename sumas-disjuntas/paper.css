@@ -1,0 +1,50 @@
+.paper { max-inline-size: 55rem; }
+.leaf, #disjoint-explorer { scroll-margin-block-start: 6rem; }
+.leaf + .leaf { border-top: 1px solid var(--border-color); margin-top: 2.25rem; }
+.leaf p, .leaf th, .leaf td { overflow-wrap: anywhere; }
+.leaf .abstract, .leaf .theorem, .leaf .note {
+  padding: .9rem 1.15rem;
+  background: var(--bg-subtle);
+  border-inline-start: 3px solid var(--accent-fill);
+  margin: 1.25rem 0;
+}
+.leaf .note { border-color: var(--ok-fg); font-size: .95rem; }
+.example, .formula, .command {
+  margin: 1.25rem auto;
+  padding: .75rem .6rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: .5rem;
+  text-align: center;
+  font: 1.15rem/1.55 "Cambria Math", Georgia, serif;
+  font-variant-numeric: tabular-nums;
+}
+.example { display: flex; flex-wrap: wrap; justify-content: space-evenly; gap: .6rem; }
+.example p { margin: 0; font-weight: 600; }
+.example p:first-child { color: var(--fg-accent); }
+.example p:last-child { color: var(--ok-fg); }
+.command { font: 1rem/1.6 ui-monospace, monospace; }
+.leaf table {
+  margin: 1rem 0 1.6rem;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+}
+.leaf thead, .leaf tbody th { position: static; }
+.leaf .missing > * { color: var(--warn-fg); background: var(--warn-bg); font-weight: 700; }
+.leaf .files { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; }
+.leaf .ref { font-size: .92rem; line-height: 1.5; padding-inline-start: 1.5rem; text-indent: -1.5rem; }
+@media (max-width: 620px) {
+  .site-nav { position: static; }
+  .leaf { scroll-margin-block-start: .75rem; }
+  .leaf table { font-size: .86rem; }
+  .leaf td, .leaf th { white-space: normal; padding: .5rem .32rem; }
+  .formula, .example { font-size: 1rem; }
+  .leaf .abstract, .leaf .note, .leaf .theorem { padding: .7rem .8rem; }
+}
+@media print {
+  .site-nav, .paper-footer, #disjoint-explorer { display: none; }
+  .paper { max-inline-size: none; padding: 0; font-size: 11pt; line-height: 1.4; }
+  .leaf table, .theorem, .note, .example { break-inside: avoid; }
+  .leaf h2, .leaf h3 { break-after: avoid; }
+}

@@ -50,7 +50,8 @@ const COPY = {
     papers: "Publicaciones",
     hypercube: "Hipercubo 4D",
     square: "Cuadrados mágicos",
-    arbitrary: "Dimensión arbitraria"
+    arbitrary: "Dimensión arbitraria",
+    disjoint: "Sumas disjuntas"
   },
   en: {
     title: "whyNot · Primes beyond the number line",
@@ -103,7 +104,8 @@ const COPY = {
     papers: "Publications",
     hypercube: "4D hypercube",
     square: "Magic squares",
-    arbitrary: "Arbitrary dimension"
+    arbitrary: "Arbitrary dimension",
+    disjoint: "Disjoint sums"
   }
 };
 
@@ -207,6 +209,7 @@ const HOME = `
           <a data-mh-paper="hipercubo" data-mh-text="hypercube"></a>
           <a data-mh-paper="cuadrado-magico" data-mh-text="square"></a>
           <a data-mh-paper="dimension-arbitraria" data-mh-text="arbitrary"></a>
+          <a data-mh-paper="sumas-disjuntas" data-mh-text="disjoint"></a>
         </div>
       </nav>
     </footer>

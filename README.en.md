@@ -13,6 +13,7 @@
 - **A hypercube of 16 primes sharing the same ten letters** · [English](https://whynot.moshito.work/hipercubo/en/) · [Español](https://whynot.moshito.work/hipercubo/)
 - **Prime hypercubes in arbitrary dimensions** · [English](https://whynot.moshito.work/dimension-arbitraria/en/) · [Español](https://whynot.moshito.work/dimension-arbitraria/)
 - **3×3 magic squares of nine primes sharing the same letters** · [English](https://whynot.moshito.work/cuadrado-magico/en/) · [Español](https://whynot.moshito.work/cuadrado-magico/)
+- **Disjoint sums with the 22 Hebrew letter values** · The seven primes with disjoint shortest representations and the unique gap at 1200. [English PDF](sumas-disjuntas/disjoint-sums.pdf) · [PDF en español](sumas-disjuntas/sumas-disjuntas.pdf) · [Interactive article and verification](sumas-disjuntas/)
 
 ## Home page, observatory and assistant · v3.3.17
 

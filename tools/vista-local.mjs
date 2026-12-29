@@ -13,7 +13,8 @@ const mime = {
   '.html':'text/html; charset=utf-8', '.js':'application/javascript', '.mjs':'application/javascript',
   '.css':'text/css', '.json':'application/json', '.gz':'application/gzip', '.csv':'text/csv; charset=utf-8',
   '.md':'text/plain; charset=utf-8', '.txt':'text/plain; charset=utf-8', '.py':'text/plain; charset=utf-8',
-  '.c':'text/plain; charset=utf-8','.cpp':'text/plain; charset=utf-8','.svg':'image/svg+xml'
+  '.c':'text/plain; charset=utf-8','.cpp':'text/plain; charset=utf-8','.svg':'image/svg+xml',
+  '.pdf':'application/pdf'
 };
 const server = createServer(async (request, response) => {
   try {
@@ -25,7 +26,7 @@ const server = createServer(async (request, response) => {
     const path = decodeURIComponent(new URL(request.url,'http://localhost').pathname);
     const segments = path.split('/').filter(Boolean);
     if (segments.some(x=>x.startsWith('.')) ||
-        (segments.length > 1 && !['vendor','data','hipercubo','cuadrado-magico','dimension-arbitraria','investigacion'].includes(segments[0]))) {
+        (segments.length > 1 && !['vendor','data','hipercubo','cuadrado-magico','dimension-arbitraria','sumas-disjuntas','investigacion'].includes(segments[0]))) {
       response.writeHead(404).end(); return;
     }
     if (path.endsWith('/')) segments.push('index.html');

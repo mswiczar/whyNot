@@ -115,3 +115,37 @@ test('Las tres tablas y el primo de 613 coinciden con sus datos publicados', asy
     assert.match(html,/href="[^"]*\/tablas-400-1495\/primo-613-5000\.txt"/);
   }
 });
+
+test('La comparación de restos 1 y 7 y el primo de 5000 cifras reproducen el banco', async () => {
+  const ruta = '../613-columnas/';
+  const [frio] = (await csv(ruta+'resumen.csv')).filter(row => row[0] === 'frio_estimado');
+  const pares = await csv(ruta+'pares.csv');
+  assert.equal(pares.length,6);
+  const [corte] = pares.filter(row => row[0] === '5');
+  const [dato] = (await csv(ruta+'certificados.csv')).filter(row => row[0] === 'reserva' && row[1] === '5' && row[2] === '7');
+  const [, , , , coeficiente, exponente, testigo] = dato;
+  assert.equal(testigo,'5');
+  const decimal = (await read(ruta+'primo-resto-7-5000.txt')).trim();
+  const primo = BigInt(coeficiente) * 3n ** BigInt(exponente) + 1n;
+  assert.match(decimal,/^\d{5000}$/);
+  assert.equal(BigInt(decimal),primo);
+  assert.equal(primo%613n,7n);
+
+  for (const [archivo, locale] of [['index.html','es-AR'],['en/index.html','en-US']]) {
+    const html = await read(archivo);
+    const num = (n, digits=0) => Number(n).toLocaleString(locale,{minimumFractionDigits:digits,maximumFractionDigits:digits});
+    const filas = [...html.matchAll(/<tr data-613-residue="(1|7)"><th scope="row">[^<]+<\/th><td>([^<]+)<\/td><td>([^<]+)<\/td><td>([^<]+)<\/td><\/tr>/g)];
+    assert.equal(filas.length,2);
+    for (const [, resto, media, pruebas, ganadas] of filas) {
+      const lado = resto==='1'?0:1;
+      const evaluados = pares.reduce((suma, row)=>suma+Number(row[5+lado]),0)/pares.length;
+      const victorias = pares.filter(row=>Number(row[7+lado])<Number(row[8-lado])).length;
+      assert.equal(media,num(frio[1+lado],2)+' s');
+      assert.equal(pruebas,num(evaluados));
+      assert.equal(ganadas,`${victorias}/${pares.length}`);
+    }
+    assert.ok(html.includes(num(corte[8],2)+' s'));
+    assert.ok(html.includes('data-prime-coefficient="resto-7">'+num(coeficiente)+'</span>'));
+    assert.match(html,/href="[^"]*\/613-columnas\/primo-resto-7-5000\.txt"/);
+  }
+});

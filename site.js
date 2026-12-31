@@ -11,7 +11,7 @@ if (query.get("demo") === "1" || query.has("feat") || query.has("q")) {
     document.head.append(link);
   }
   const [{ initialLanguage }, { prepareDemoLanguage }, { localizeCatalog }, observatory, { installAssistant }] = await Promise.all([
-    import("./mobile-home.js?v=3.3.22"), import("./demo-language.js"), import("./demo-catalog-en.js"),
+    import("./mobile-home.js?v=3.3.23"), import("./demo-language.js"), import("./demo-catalog-en.js"),
     import("./observatory.js"), import("./assistant-ui.js")
   ]);
   document.documentElement.lang = initialLanguage();
@@ -32,7 +32,7 @@ if (query.get("demo") === "1" || query.has("feat") || query.has("q")) {
 } else {
   demo.remove();
   document.documentElement.classList.add("presentation");
-  const { installMobileHome } = await import("./mobile-home.js?v=3.3.22");
+  const { installMobileHome } = await import("./mobile-home.js?v=3.3.23");
   installMobileHome(home);
   import("./sumas-disjuntas/explorer.js?v=3.3.18");
   import("./story.js").then(({ installStory }) => installStory(home));

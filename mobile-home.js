@@ -56,9 +56,9 @@ const COPY = {
     square: "Cuadrados mágicos",
     arbitrary: "Dimensión arbitraria",
     disjoint: "Sumas disjuntas",
-    primeHistory: "Tres tablas y un primo de 5.000 cifras",
-    jumpTitle: "Buscá un primo en la tabla de 613",
-    jumpText: "403, 803 y 1.203 comparten la columna guímel. Comparamos tres tablas y certificamos un primo de 5.000 cifras en la columna de resto 1 de la tabla de 613."
+    primeHistory: "Restos 1 y 7 en la tabla de 613",
+    jumpTitle: "¿Qué columna llega antes al primo?",
+    jumpText: "403, 803 y 1.203 comparten la columna guímel. Comparamos los restos 1 y 7 de la tabla de 613 y certificamos un primo de 5.000 cifras en el resto 7."
   },
   en: {
     title: "whyNot · Primes beyond the number line",
@@ -117,9 +117,9 @@ const COPY = {
     square: "Magic squares",
     arbitrary: "Arbitrary dimension",
     disjoint: "Disjoint sums",
-    primeHistory: "Three grids and a 5,000-digit prime",
-    jumpTitle: "Find a prime in the 613 grid",
-    jumpText: "403, 803 and 1,203 share the gimel column. We compared three grids and certified a 5,000-digit prime in column 1 of the 613 grid."
+    primeHistory: "Remainders 1 and 7 in the 613 grid",
+    jumpTitle: "Which column reaches a prime sooner?",
+    jumpText: "403, 803 and 1,203 share the gimel column. We compared remainders 1 and 7 in the 613 grid and certified a 5,000-digit prime at remainder 7."
   }
 };
 

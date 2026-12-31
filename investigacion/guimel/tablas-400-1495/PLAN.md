@@ -1,0 +1,16 @@
+# Comparación de las tablas de ancho 400 y 1.495
+
+Se usa el mismo orden numérico y se elimina la paridad en ambos diseños. El ancho impar 1.495 conserva el resto módulo 1.495 y alterna la paridad entre filas. Para las ruedas solas se comparan los divisores 2 y 5 frente a 2, 5, 13 y 23. El control de igualdad agrega 13 y 23 a la tabla de 400. La máscara resultante debe coincidir bit a bit.
+
+## Siguiente primo ordinario
+
+- Usar 20 bloques de un millón de enteros para ajuste y 32 bloques nuevos, no superpuestos, para prueba. Inicios en las cercanías de $3\cdot10^{11}$ con separación de dos millones. El rango de prueba empieza $10^8$ más arriba que el de ajuste. Se consulta inmediatamente después de cada primo. La etiqueta verdadera sale de una criba exacta.
+- Con las ruedas solas y el control de divisores iguales, pronosticar como siguiente primo el primer superviviente. Contar, además de aciertos, cuántas pruebas individuales harían falta si se recorrieran los supervivientes en orden.
+- Con criba común hasta 97 y 997, medir una tasa uniforme y un modelo de riesgo por distancia. Para cada ancho sumar al mismo modelo de distancia un ajuste por columna de destino y otro por el par ordenado de columnas, con regularización fija. El ajuste usa los candidatos que se alcanzarían al buscar en orden hasta el primer primo. El candidato futuro se describe por su resto calculable. Se congelan los pesos antes de ver los bloques de prueba.
+- Métricas primarias: acierto exacto del candidato modal y error absoluto de la mediana pronosticada. Métrica secundaria: error de probabilidad de que el próximo primo caiga entre los siguientes 24 enteros. Para el contraste entre anchos, remuestrear bloques completos de forma emparejada.
+
+## Primos grandes
+
+- Se mantiene la familia especial $N=2jF+1$, con $F=3^{2040}$ o $3^{10460}$. Los candidatos se recorren en orden creciente desde el mismo corte. Se comparan ruedas de ancho 400 y 1.495, integradas con la misma criba hasta 65.536 y el mismo certificador clásico de Pocklington. Se mide también la criba previa sin rueda, como referencia de implementación. Los tres métodos deben entregar los mismos supervivientes de cada bloque. Ningún método recibe previamente el primo de llegada.
+- A 1.000 cifras se usan 64 cortes nuevos en ocho regiones, con una prueba común por candidato mediante el certificador anterior. A 5.000 cifras se usan cuatro cortes nuevos y seis procesos para el filtro de probable primo, seguido de un certificado de Pocklington. Se mide por separado el marcado de cada variante y se carga a todas el mismo costo observado de evaluar y certificar. Estos totales son comparaciones por etapas. Para contrastarlos con tiempo de pared se repite el primer corte de cada tamaño por separado, en frío, con las dos ruedas. Esa repetición no agrega un corte independiente.
+- Se registra el costo inicial, el marcado de bloques, los candidatos y el certificado. Se informa el costo en frío y de una tanda, con el arranque de los procesos incluido cuando corresponde. Se prueban los certificados con enteros de Python fuera del reloj. Los resultados se limitan al siguiente primo de esta familia especial, que en general salta números primos ordinarios.

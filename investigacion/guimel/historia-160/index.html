@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Para qué sirve ordenar números en columnas de guematría y qué medimos al reutilizar la criba para primos de 1.000 y 5.000 cifras.">
-  <title>¿Para qué sirve ordenar los primos en columnas? · whyNot</title>
-  <link rel="stylesheet" href="./paper.css">
+  <meta name="description" content="Comparamos tablas de 400, 1.495 y 613 para anticipar el siguiente primo y certificamos un primo de 5.000 cifras en la columna de resto 1 de la tabla de 613.">
+  <title>Tres tablas y un primo de 5.000 cifras · whyNot</title>
+  <link rel="stylesheet" href="./paper.css?v=3.3.22">
   <link rel="alternate" hreflang="en" href="./en/">
 </head>
 <body>
@@ -14,14 +14,16 @@
     <a href="./en/" lang="en">English</a>
   </header>
   <main>
-    <p class="kicker">Matemática recreativa · whyNot v3.3.21</p>
-    <h1>¿Para qué sirve ordenar los primos en columnas?</h1>
-    <p class="lead">403, 803 y 1.203 quedan en la misma columna. Entre uno y otro sumás una tav de 400. Esta forma de ordenar los números nos llevó a estudiar el salto de 20.806 y a medir cuánto se puede ahorrar al preparar la criba para primos grandes.</p>
+    <p class="kicker">Matemática recreativa · whyNot v3.3.22</p>
+    <h1>Tres tablas y un primo de 5.000 cifras</h1>
+    <p class="lead">Si cambiás el ancho de una tabla, cambia qué números quedan juntos. El salto de 20.806 nos dio una pista sobre qué divisores mirar. Ahora comparamos tablas de 400, 1.495 y 613 columnas en más de un millón de pronósticos y certificamos un primo de 5.000 cifras en una columna de la tabla de 613.</p>
     <section>
       <h2>Quedarte en una columna o cambiar de dirección</h2>
       <p>En la guematría, una tav (<bdi lang="he">ת</bdi>) vale 400 y una guímel (<bdi lang="he">ג</bdi>) vale 3. Escribís 403 con una tav y una guímel, 803 con dos tav y una guímel, y 1.203 con tres tav y una guímel. Si quitás todas las tav, siempre quedan 3. Por eso van en la misma columna.</p>
       <p class="formula">403 = 400 + 3 · 803 = 800 + 3 · 1.203 = 1.200 + 3</p>
       <p><strong>La utilidad es que podés controlar qué cambia.</strong> Pasar a la fila siguiente de una columna suma 400 y conserva el resto. Moverte a otra columna cambia ese resto. Así elegís una familia de números y podés comparar si un salto dentro de ella, o hacia otra, llega a un primo con mayor frecuencia.</p>
+      <h3>¿Por qué empezamos por guímel?</h3>
+      <p>Si la tabla fuera un mueble con casilleros, 403 y 803 irían al casillero 3, el de guímel. En cambio, 407 y 807 irían al casillero 7, el de záyin. Empezamos por guímel porque los números que queríamos seguir dejaban resto 3. Podíamos elegir otras columnas, como la de álef, con resto 1. La letra indica dónde buscar. Para saber si un número es primo hay que comprobarlo.</p>
       <p>Si el resto comparte un divisor mayor que 1 con 400, todos los números de esa columna comparten ese divisor. Para un primo mayor que 5 quedan 160 restos posibles entre 0 y 399. Son cuatro opciones para las centenas, diez para las decenas y cuatro para las unidades, que pueden ser 1, 3, 7 o 9.</p>
       <h3>¿Qué pasa con shin?</h3>
       <p>Shin (<bdi lang="he">ש</bdi>) vale 300. En la tabla de tav, la columna de resto 300 contiene solo múltiplos de 100. Si sumás álef (<bdi lang="he">א</bdi>), que vale 1, obtenés el resto 301. Ahí aparecen 301, que es 7 × 43, y 701, que es primo. También podés armar una tabla distinta con filas que avancen de 300 en 300. La columna de resto 1 de esa tabla contiene el primo 601.</p>
@@ -29,6 +31,34 @@
       <p>Si tomás una vez cada letra, las centenas suman 1.000, las decenas 450 y las unidades 45. El total es <strong>1.495</strong>. Si podés elegir qué letras usar sin repetir ninguna, podés formar los 1.495 números positivos del 1 al 1.495. Al agregar las letras de menor a mayor, cada valor es como máximo uno más que la suma anterior, así que las sumas nuevas se agregan sin dejar huecos.</p>
       <p>En la tabla de tav, 1.495 = 3 × 400 + 295. Queda en la columna 295, junto a otros múltiplos de 5. Si elegís 1.495 como ancho de una tabla nueva, cada fila avanza 1.495 números. Como 1.495 = 5 × 13 × 23, quedan <strong>1.056 columnas</strong> compatibles con primos mayores que 23. Pasar de una fila a la siguiente en una misma columna conserva el resto al dividir por 5, 13 y 23 y alterna la paridad.</p>
     </section>
+    <section id="tres-tablas">
+      <h2>Qué cambia con 400, 1.495 y 613</h2>
+      <p>Cada ancho trae un filtro inicial. Con 400, descartamos los múltiplos de 2 y 5. Con 1.495, que vale 5 × 13 × 23, descartamos los múltiplos de esos tres primos. Con 613, que es primo, descartamos sus múltiplos. Para comparar en los mismos números, también excluimos los pares en las tablas de ancho impar.</p>
+      <p>Partimos de <strong>1.210.828 primos</strong>. Para cada uno pronosticamos que el siguiente sería el primer número que pasara el filtro de la tabla.</p>
+      <div class="scroll" role="region" aria-labelledby="comparacion-tablas" tabindex="0">
+        <table>
+          <caption id="comparacion-tablas">Pronóstico con el filtro inicial de cada tabla, sin agregar otros divisores.</caption>
+          <thead><tr><th scope="col">Ancho</th><th scope="col">Aciertos exactos</th><th scope="col">Tasa</th></tr></thead>
+          <tbody>
+            <tr data-grid-wheel="400"><th scope="row">400</th><td>80.522</td><td>6,65 %</td></tr>
+            <tr data-grid-wheel="1495"><th scope="row">1.495</th><td>97.581</td><td>8,06 %</td></tr>
+            <tr data-grid-wheel="613"><th scope="row">613</th><td>60.655</td><td>5,01 %</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>1.495 ayudó porque ya descartaba los múltiplos de 13 y 23.</strong> Agregar esos dos divisores a la tabla de 400 dejó exactamente los mismos candidatos y los mismos aciertos. Con la criba hasta 997, ambas llegaron al 46,76 %. Agregar el divisor 613 a la criba hasta 97 dio 633 aciertos extra. La criba hasta 997 ya lo incluía.</p>
+      <p>Para primos de 1.000 y 5.000 cifras comparamos 400 y 1.495 con la misma criba completa. Los candidatos y certificados coincidieron en cada corte. Los promedios por primo en tanda, reconstruidos por etapas, fueron de unos 428 ms y 29,72 s, respectivamente, con ambas tablas.</p>
+    </section>
+    <section id="primo-613">
+      <h2>Un primo de 5.000 cifras en la tabla de 613</h2>
+      <p>Con ancho 613, la columna 0 contiene 613, 1.226, 1.839 y los demás múltiplos de 613. El único primo de esa columna es el propio 613. Para esta búsqueda elegimos la columna de resto 1. Ahí están 1, 614, 1.227 y 1.840. Cada paso suma 613 y conserva ese resto.</p>
+      <p>Para llegar a 5.000 cifras, dimos saltos más grandes que también son múltiplos de 613. Como 1.226 es dos veces 613, todo número de la forma 1.226 × u × 3<sup>e</sup> + 1 sigue en la misma columna. Con u = 460.672 y e = 10.460 encontramos este primo.</p>
+      <p class="formula"><span data-prime-coefficient="613">564.783.872</span> × 3<sup>10.460</sup> + 1</p>
+      <p>La potencia de 3 es una parte grande y conocida del número menos uno. El certificado de Pocklington se comprobó con el testigo 3. La columna fija el resto. La prueba usa esa potencia conocida y el testigo para demostrar la primalidad.</p>
+      <p><a href="../tablas-400-1495/primo-613-5000.txt">Las 5.000 cifras en texto</a> · <a href="../tablas-400-1495/columna-1-613.csv">Datos del certificado</a></p>
+    </section>
+    <details class="ensayos-previos">
+      <summary>Ver los ensayos anteriores</summary>
     <section>
       <h2>El salto de 20.806</h2>
       <p>Sumar 20.806 equivale a dar 52 pasos de 400 y sumar 6 al resto. En la tabla, 4.003 pasa de la fila 10 y la columna 3 a la fila 62 y la columna 9.</p>
@@ -97,8 +127,10 @@
       <p>Priorizar las diagonales llevó en promedio <strong>465,03 ms</strong> por primo certificado de 1.000 cifras. Recorrer los mismos candidatos en orden creciente con Pocklington tardó <strong>420,99 ms</strong>. El modelo bajó el error de distancia de 477,33 a 476,13 posiciones y acertó 0 saltos exactos en 48 consultas.</p>
       <p>La prueba mide cuánto lleva encontrar <em>algún</em> primo y demostrarlo. Para afirmar que es el siguiente también hay que descartar todos los candidatos anteriores. La diagonal sirve para entender qué números pasan el filtro. En esta prueba, darle prioridad no ahorró tiempo hasta el certificado.</p>
     </section>
+    </details>
     <section>
       <h2>Informes y datos</h2>
+      <p><a href="https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/tablas-400-1495/INFORME.md">Comparación de las tres tablas</a> · <a href="../tablas-400-1495/resumen-613.csv">Resultados del próximo primo</a> · <a href="../tablas-400-1495/resumen-grandes-5000.csv">Tiempos a 5.000 cifras</a></p>
       <p><a href="https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/criba-escala/INFORME.md">Informe a 1.000 y 5.000 cifras</a> · <a href="../criba-escala/comparacion-mil.csv">Datos a 1.000 cifras</a> · <a href="../criba-escala/comparacion-cinco-mil.csv">Datos a 5.000 cifras</a> · <a href="../criba-escala/frio-cinco-mil.csv">Prueba en frío</a></p>
       <p><a href="https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/diagonales-cribadas/INFORME.md">Informe sobre 20.806</a> · <a href="../diagonales-cribadas/replica-diagonales.csv">Réplica por criba</a> · <a href="../diagonales-cribadas/resumen-tiempos.csv">Tiempos al priorizar diagonales</a></p>
       <p><a href="https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/historia-160/INFORME.md">Informe de los saltos 798, 800 y 802</a> · <a href="./contrastes.csv">Saltos en CSV</a> · <a href="./velocidad.csv">Tiempos en CSV</a> · <a href="https://github.com/mswiczar/whyNot/tree/main/investigacion/guimel">Ensayos anteriores</a></p>

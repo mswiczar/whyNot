@@ -31,6 +31,8 @@ h1, h2 { text-wrap: balance; line-height: 1.1; }
 h1 { margin: .4em 0; font: bold clamp(2.25rem,6vw,3.7rem)/1.08 Georgia, serif; letter-spacing: -.035em; }
 h2 { margin: 0 0 .8em; font-size: clamp(1.4rem,4vw,1.85rem); letter-spacing: -.025em; }
 section { margin-top: 2.25rem; border-top: 1px solid var(--rule); padding-top: 1.8rem; }
+.ensayos-previos { margin-top: 2.25rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+.ensayos-previos > summary { color: var(--accent); cursor: pointer; font-weight: 650; padding-block: .5rem; }
 p { color: var(--text); margin: 1em 0 0; font-size: clamp(1.02rem,2.5vw,1.12rem); line-height: 1.7; }
 .lead { font-size: clamp(1.15rem,3vw,1.35rem); line-height: 1.55; }
 .kicker { margin-top: 2.8rem; font-size: .82rem; font-weight: 700; color: var(--gold); letter-spacing: .045em; }

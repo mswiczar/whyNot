@@ -85,3 +85,33 @@ test('El texto público coincide con los destinos, la réplica y los tiempos med
     }
   }
 });
+
+test('Las tres tablas y el primo de 613 coinciden con sus datos publicados', async () => {
+  const resultados = new Map((await csv('../tablas-400-1495/resumen-613.csv')).map(row => [row[0], row]));
+  const certificado = (await csv('../tablas-400-1495/columna-1-613.csv')).find(row => row[0] === '5000');
+  const [, exponente, , , coeficiente, , , testigo] = certificado;
+  assert.equal(testigo,'3');
+  const cifras = (await read('../tablas-400-1495/primo-613-5000.txt')).trim();
+  const primo = BigInt(coeficiente) * 3n ** BigInt(exponente) + 1n;
+  assert.match(cifras,/^\d{5000}$/);
+  assert.equal(BigInt(cifras),primo);
+  assert.equal(primo%613n,1n);
+
+  for (const [archivo, locale] of [['index.html','es-AR'],['en/index.html','en-US']]) {
+    const html = await read(archivo);
+    const num = (n, digits=0) => Number(n).toLocaleString(locale,{minimumFractionDigits:digits,maximumFractionDigits:digits});
+    const filas = [...html.matchAll(/<tr data-grid-wheel="(400|1495|613)"><th scope="row">[^<]+<\/th><td>([^<]+)<\/td><td>([^<]+)<\/td><\/tr>/g)];
+    assert.equal(filas.length,3);
+    for (const [, ancho, aciertos, tasa] of filas) {
+      const row = resultados.get(ancho);
+      assert.ok(html.includes(num(row[1])));
+      assert.equal(aciertos,num(row[2]));
+      assert.equal(tasa.replace(/\s/g,''),num(100*row[3],2)+'%');
+    }
+    assert.ok(html.includes(num(resultados.get('97+613')[2]-resultados.get('97')[2])));
+    assert.ok(html.includes(num(100*resultados.get('997')[3],2)));
+    assert.ok(html.includes('data-prime-coefficient="613">'+num(coeficiente)+'</span>'));
+    assert.ok(html.includes('<sup>'+num(exponente)+'</sup>'));
+    assert.match(html,/href="[^"]*\/tablas-400-1495\/primo-613-5000\.txt"/);
+  }
+});

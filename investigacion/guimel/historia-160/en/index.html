@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="How gematria’s columns reveal patterns such as the 20,806 jump, and what timing tests show about reusing sieve rules at 1,000 and 5,000 digits.">
+  <meta name="description" content="What widths of 400, 1,495 and 613 reveal about the next prime, and how the 20,806 jump exposes two divisors a sieve missed.">
   <title>What gematria brings to prime searches · whyNot</title>
-  <link rel="stylesheet" href="../paper.css">
+  <link rel="stylesheet" href="../paper.css?v=3.3.22">
   <link rel="alternate" hreflang="es" href="../">
 </head>
 <body>
@@ -14,9 +14,9 @@
     <a href="../" lang="es">Español</a>
   </header>
   <main>
-    <p class="kicker">Recreational mathematics · whyNot v3.3.21</p>
+    <p class="kicker">Recreational mathematics · whyNot v3.3.22</p>
     <h1>What gematria brings to prime searches</h1>
-    <p class="lead">The jump of 20,806 in whyNot’s columns reveals which divisors a sieve up to 97 missed. We also tested whether saving sieve rules speeds up the search for a certified prime at 1,000 and 5,000 digits.</p>
+    <p class="lead">The jump of 20,806 in whyNot’s columns reveals which divisors a sieve up to 97 missed. Comparing grid widths of 400, 1,495 and 613 shows how much those starting filters affect forecasts of the next prime.</p>
 
     <section aria-labelledby="gematria">
       <h2 id="gematria">What the columns make easier to see</h2>
@@ -26,8 +26,41 @@
       <h3>What if we use the sum of all 22 letters?</h3>
       <p>With each letter used once, the hundreds add up to 1,000, the tens to 450, and the units to 45. The total is <strong>1,495</strong>. By choosing letters without repeats, you can make all 1,495 positive integers from 1 through 1,495. Adding the letter values from smallest to largest leaves no gaps because each new value is at most one more than the previous sum.</p>
       <p>In the tav grid, 1,495 = 3 × 400 + 295. It belongs to column 295 with other multiples of 5. If we make 1,495 the width of a new grid, each step to the next row adds 1,495. Since 1,495 = 5 × 13 × 23, <strong>1,056 columns</strong> can contain primes greater than 23. Moving to the next row in a column preserves the remainders modulo 5, 13 and 23 and flips parity.</p>
+      <h3>Why start with gimel?</h3>
+      <p>Gimel is worth 3, which labels the remainder-3 column in the original examples. Using 3 as the base of F = 3<sup>e</sup> is a separate choice. In the family N = 2jF + 1, that power is a known factor of N − 1 for the Pocklington proof. The tests have shown no special speed advantage for the gimel column.</p>
     </section>
 
+    <section aria-labelledby="grid-widths">
+      <h2 id="grid-widths">Comparing widths of 400, 1,495 and 613</h2>
+      <p>In <strong>1,210,828 forecasts</strong>, we started just after a prime and predicted that the first candidate passing each grid’s divisibility and parity checks would be the next prime. The table counts exact hits.</p>
+      <div class="scroll" role="region" aria-labelledby="grid-caption" tabindex="0">
+        <table>
+          <caption id="grid-caption">Forecasts using each grid’s initial filter, with parity included.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Grid width</th>
+              <th scope="col">Exact hits</th>
+              <th scope="col">Hit rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-grid-wheel="400"><th scope="row">400</th><td>80,522</td><td>6.65%</td></tr>
+            <tr data-grid-wheel="1495"><th scope="row">1,495</th><td>97,581</td><td>8.06%</td></tr>
+            <tr data-grid-wheel="613"><th scope="row">613</th><td>60,655</td><td>5.01%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Adding divisibility checks for 13 and 23 to the width-400 filter produced the same candidates and forecasts as the width-1,495 filter. With the sieve up to 997, both reached <strong>46.76%</strong>. Adding 613 to the sieve up to 97 yielded <strong>633 more exact hits</strong>. The sieve up to 997 already checks 613, so the forecasts there stayed the same.</p>
+      <p>In a separate timing comparison, the widths of 400 and 1,495 produced the same ordered candidates. The primality tests and certification ran once per search on that shared list. Reconstructed mean batch times were <strong>428.34 ms and 428.32 ms</strong> at 1,000 digits, and <strong>29.722 s each</strong> at 5,000 digits.</p>
+      <h3>A 5,000-digit prime in column 1</h3>
+      <p>Column 0 of the width-613 grid contains 613, 1,226, 1,839 and the other multiples of 613. Its only prime is 613 itself. For this search we chose column 1, with small examples like 1, 614, 1,227 and 1,840. Each step adds 613 and keeps remainder 1.</p>
+      <p>At 5,000 digits we used larger steps that are multiples of 613, which keep every candidate in that same column. We certified this prime using Pocklington with witness 3.</p>
+      <p class="formula"><span data-prime-coefficient="613">564,783,872</span> × 3<sup>10,460</sup> + 1</p>
+      <p><a href="../../tablas-400-1495/primo-613-5000.txt">All 5,000 decimal digits</a> · <a href="../../tablas-400-1495/columna-1-613.csv">Certificate CSV</a></p>
+    </section>
+
+    <details class="ensayos-previos">
+      <summary>See earlier experiments</summary>
     <section aria-labelledby="jump-20806">
       <h2 id="jump-20806">What the jump of 20,806 reveals</h2>
       <p>Ten tavs and one gimel give 4,003. Adding 20,806 moves 52 rows up and six columns over, from remainder 3 to remainder 9.</p>
@@ -116,8 +149,10 @@
       <p>At 5,000 digits, we measured each sieve separately and timed the common primality tests and certificate once per window. The four-window estimates add that measured work to each sieve’s own costs. In a separate cold-start timing on one of those windows, recalculating took 10.464 s and reusing took 9.877 s. The probable-prime tests alone varied by 0.573 s between the runs. The single-window difference is too sensitive to that variation to establish a repeatable speedup.</p>
     </section>
 
+    </details>
     <section aria-labelledby="data">
       <h2 id="data">Report and data</h2>
+      <p><a href="https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/tablas-400-1495/INFORME.md" hreflang="es">Grid-width report in Spanish</a> · <a href="../../tablas-400-1495/resumen-613.csv">Forecast comparison CSV</a> · <a href="../../tablas-400-1495/resumen-grandes-1000.csv">1,000-digit timings CSV</a> · <a href="../../tablas-400-1495/resumen-grandes-5000.csv">5,000-digit timings CSV</a></p>
       <p><a href="https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/criba-escala/INFORME.md" hreflang="es">Sieve timing report in Spanish</a> · <a href="../../criba-escala/comparacion-mil.csv">1,000-digit comparison CSV</a> · <a href="../../criba-escala/comparacion-cinco-mil.csv">5,000-digit comparison CSV</a> · <a href="../../criba-escala/frio-cinco-mil.csv">Separate cold-start timing CSV</a></p>
       <p><a href="https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/diagonales-cribadas/INFORME.md" hreflang="es">New report in Spanish</a> · <a href="../../diagonales-cribadas/replica-diagonales.csv">Jump replication CSV</a> · <a href="../../diagonales-cribadas/resumen-pronostico.csv">Forecast CSV</a> · <a href="../../diagonales-cribadas/resumen-tiempos.csv">Timing CSV</a></p>
       <p><a href="https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/historia-160/INFORME.md" hreflang="es">Earlier report in Spanish</a> · <a href="../contrastes.csv">Shorter-jump comparison CSV</a></p>

@@ -56,9 +56,9 @@ const COPY = {
     square: "Cuadrados mágicos",
     arbitrary: "Dimensión arbitraria",
     disjoint: "Sumas disjuntas",
-    primeHistory: "Primos en columnas y criba reutilizada",
-    jumpTitle: "¿Para qué sirve poner los números en columnas?",
-    jumpText: "403, 803 y 1.203 comparten la columna guímel. Mirá qué patrones aparecen al moverte entre columnas y qué ahorramos al buscar primos grandes."
+    primeHistory: "Tres tablas y un primo de 5.000 cifras",
+    jumpTitle: "Buscá un primo en la tabla de 613",
+    jumpText: "403, 803 y 1.203 comparten la columna guímel. Comparamos tres tablas y certificamos un primo de 5.000 cifras en la columna de resto 1 de la tabla de 613."
   },
   en: {
     title: "whyNot · Primes beyond the number line",
@@ -117,9 +117,9 @@ const COPY = {
     square: "Magic squares",
     arbitrary: "Arbitrary dimension",
     disjoint: "Disjoint sums",
-    primeHistory: "Prime columns and sieve reuse",
-    jumpTitle: "Why arrange numbers in columns?",
-    jumpText: "403, 803 and 1,203 share the gimel column. See which patterns emerge as you move between columns and what we saved when searching for large primes."
+    primeHistory: "Three grids and a 5,000-digit prime",
+    jumpTitle: "Find a prime in the 613 grid",
+    jumpText: "403, 803 and 1,203 share the gimel column. We compared three grids and certified a 5,000-digit prime in column 1 of the 613 grid."
   }
 };
 

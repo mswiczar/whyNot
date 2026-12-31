@@ -1,0 +1,5 @@
+# Tercera tabla, con ancho 613
+
+Se incorpora 613 como pidió el usuario después del contraste de 400 y 1.495. El ancho 613 es primo e impar. Se exige la misma paridad. En la rueda sola se descarta el resto 0 módulo 613. Se usan las mismas ventanas ordinarias reservadas para comparar el pronóstico del primer superviviente. Los controles adicionales son la criba hasta 97 sola, la misma criba con la rueda de 613, y esa criba con división directa por 613. El último par debe coincidir. Se compara igualmente con y sin la rueda al cribar hasta 997.
+
+Se buscan dos ejemplos certificados en la columna de resto 1 de la tabla de 613, uno de 1.000 cifras y otro de 5.000. Con $F=3^e$ y $j=613u$ se usa $N=1226uF+1$. Se eligen ventanas nuevas mediante una semilla fija y se excluyen los cortes anteriores. Se aplica la criba hasta 65.536 y Pocklington con la potencia conocida de 3. Los tiempos de estas dos búsquedas son ejemplos de la familia restringida. No estiman un cambio de velocidad respecto de las otras tablas.

@@ -15,9 +15,9 @@
 - **Publicación · Cuadrados mágicos `3×3` de nueve primos con las mismas letras:** [Español](https://whynot.moshito.work/cuadrado-magico/) · [English](https://whynot.moshito.work/cuadrado-magico/en/)
 - **Sumas disjuntas con los 22 valores hebreos** · Los siete primos con dos escrituras mínimas sin letras comunes y la única interrupción en 1200. [PDF en español](sumas-disjuntas/sumas-disjuntas.pdf) · [English PDF](sumas-disjuntas/disjoint-sums.pdf) · [Artículo interactivo y verificación](sumas-disjuntas/)
 
-- **El próximo primo en 160 columnas** · [Resumen en español](investigacion/guimel/historia-160/index.html) · [English](investigacion/guimel/historia-160/en/index.html) · [Informe y réplica](investigacion/guimel/historia-160/INFORME.md) · [Guía para seguir investigando](https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/HANDOFF.md).
+- **El salto de 20.806 y el próximo primo en 160 columnas.** La ventaja que queda después de cribar hasta 97 baja al agregar los divisores 101 y 103. [Artículo en español](investigacion/guimel/historia-160/index.html) · [English](investigacion/guimel/historia-160/en/index.html) · [Informe y réplica](investigacion/guimel/diagonales-cribadas/INFORME.md) · [Handoff](https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/HANDOFF.md).
 
-## Portada, observatorio y asistente · v3.3.19
+## Portada, observatorio y asistente · v3.3.20
 
 En [Jugá con las 22 letras](https://whynot.moshito.work/?lang=es#sumas) podés armar una segunda suma para el 613 o para cualquiera de los otros seis primos. Se permite repetir una ficha dentro de tu suma. El segundo desafío pregunta con cuántas letras se interrumpe el patrón del 1.200. Ambos funcionan en el navegador sin consultas al asistente.
 

@@ -57,8 +57,8 @@ const COPY = {
     arbitrary: "Dimensión arbitraria",
     disjoint: "Sumas disjuntas",
     primeHistory: "El próximo primo en 160 columnas",
-    jumpTitle: "¿Qué pasa si a un primo le sumás 798?",
-    jumpText: "De 4.003 llegás a 4.801. Los dos son primos, pero el siguiente después de 4.003 es 4.007. ¿Qué nos dice ese salto?"
+    jumpTitle: "¿Qué pasa si a un primo le sumás 20.806?",
+    jumpText: "De 4.003 llegás a otro primo, el 24.809. El salto evita los múltiplos de 101 y 103. ¿Sirve para encontrar el próximo primo?"
   },
   en: {
     title: "whyNot · Primes beyond the number line",
@@ -118,8 +118,8 @@ const COPY = {
     arbitrary: "Arbitrary dimension",
     disjoint: "Disjoint sums",
     primeHistory: "The next prime in 160 columns",
-    jumpTitle: "What if you add 798 to a prime?",
-    jumpText: "Start at 4,003 and you land on 4,801. Both are prime, yet the next prime after 4,003 is 4,007. What can that jump tell us?"
+    jumpTitle: "What if you add 20,806 to a prime?",
+    jumpText: "Start at 4,003 and you land on another prime, 24,809. The jump avoids multiples of 101 and 103. Can it help find the next prime?"
   }
 };
 

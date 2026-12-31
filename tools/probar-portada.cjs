@@ -132,8 +132,10 @@ async function run() {
       await page.goto(new URL('./investigacion/guimel/historia-160/',root).href);
       for (const lang of ['es','en']) {
         assert.equal(await get('html').getAttribute('lang'),lang);
-        assert.equal(await get('tbody tr').count(),3);
-        assert.match(await get('.lead').innerText(),lang==='es'?/4\.007/:/4,007/);
+        assert.equal(await get('tbody tr').count(),6);
+        assert.equal(await get('tr[data-diagonal-20806]').count(),3);
+        assert.match(await get('.lead').innerText(),lang==='es'?/20\.806/:/20,806/);
+        assert.match(await get('main').innerText(),lang==='es'?/4\.007/:/4,007/);
         await fits();
         await screen('historia-'+lang+'-'+width,true);
         await click('header a[lang]');

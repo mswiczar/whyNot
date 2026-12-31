@@ -13,7 +13,11 @@ test('El ejemplo de la portada distingue llegar a otro primo de hallar el siguie
   }
   assert.equal(4003 + 798, 4801);
   assert.deepEqual([4003,4004,4005,4006,4007,4801,4803].filter(primo), [4003,4007,4801]);
-  assert.match(await read('../../../mobile-home.js'), /4\.003.*4\.801.*4\.007/);
+  assert.equal(4003 + 20806, 24809);
+  assert.ok(primo(24809));
+  assert.equal(4591 + 20806, 109 * 233);
+  assert.ok(primo(4591));
+  assert.match(await read('../../../mobile-home.js'), /4\.003.*24\.809.*101 y 103/);
 });
 
 test('El texto público coincide con los destinos, la réplica y los tiempos medidos', async () => {
@@ -29,9 +33,21 @@ test('El texto público coincide con los destinos, la réplica y los tiempos med
       assert.equal(row[3].replace(/\s/g,''),num(100*hits/total,2)+'%');
       assert.equal(row[4].replace(/\s/g,''),num(100*hits/survivors,2)+'%');
     }
-    for (const row of await csv('velocidad.csv')) assert.ok(html.includes(num(row[7],2)),row[7]);
-    for (const row of await csv('pronosticos.csv')) {
-      if (row[0] === 'replica299') assert.ok(html.includes(num(row[2])) && html.includes(num(row[5])));
+    const diagonales = new Map([...html.matchAll(/<tr data-diagonal-20806="(\d+)"><th scope="row">[^<]+<\/th><td>([^<]+)<\/td><td>([^<]+)<\/td><\/tr>/g)]
+      .map(([, criba, salto, control]) => [criba, [salto, control]]));
+    assert.equal(diagonales.size, 3);
+    for (const row of await csv('../diagonales-cribadas/replica-diagonales.csv')) {
+      if (row[1] !== '20806' || row[2] !== 'separados') continue;
+      const [salto, control] = diagonales.get(row[0]);
+      assert.equal(salto.replace(/\s/g,''), num(100*row[7],3)+'%');
+      assert.equal(control.replace(/\s/g,''), num(100*row[8],3)+'%');
+    }
+    assert.ok(html.includes(num(1230377)));
+    for (const row of await csv('../diagonales-cribadas/resumen-pronostico.csv')) {
+      if (row[1] === 'criba' && ['97','997'].includes(row[0])) assert.ok(html.includes(num(100*row[4],2)));
+    }
+    for (const row of await csv('../diagonales-cribadas/resumen-tiempos.csv')) {
+      if (row[0] === '1000' && row[1] !== 'proth') assert.ok(html.includes(num(row[4],2)));
     }
   }
 });

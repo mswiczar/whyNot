@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Por qué sumar 798 llega a otro primo más veces que sumar 802 y qué pasó cuando intentamos anticipar la distancia al próximo primo.">
+  <meta name="description" content="Qué pasó al sumar 20.806 a un primo, por qué aparecen el 101 y el 103 y qué aportó una criba más fuerte para anticipar el próximo primo.">
   <title>El próximo primo en 160 columnas · whyNot</title>
   <link rel="stylesheet" href="./paper.css">
   <link rel="alternate" hreflang="en" href="./en/">
@@ -14,9 +14,9 @@
     <a href="./en/" lang="en">English</a>
   </header>
   <main>
-    <p class="kicker">Matemática recreativa · whyNot v3.3.19</p>
+    <p class="kicker">Matemática recreativa · whyNot v3.3.20</p>
     <h1>¿Pueden 160 columnas anticipar el próximo primo?</h1>
-    <p class="lead">Si a 4.003 le sumás 798, llegás a 4.801. Los dos son primos. Pero el siguiente primo después de 4.003 es 4.007. ¿Podemos usar un patrón que conecta dos primos para saber dónde aparece el próximo?</p>
+    <p class="lead">Si a 4.003 le sumás 20.806, llegás al primo 24.809. El siguiente primo después de 4.003 es 4.007. Estudiamos por qué el salto largo llega a otro primo más seguido que los saltos cercanos y si esa diferencia ayuda a buscar.</p>
     <section>
       <h2>De las letras a los números</h2>
       <p>En la guematría, cada una de las 22 letras hebreas tiene un valor. Una tav (<bdi lang="he">ת</bdi>) vale 400 y una guímel (<bdi lang="he">ג</bdi>) vale 3. Por eso 4.003 se escribe con diez tav y una guímel. Con doce tav y una guímel obtenés 4.803, que es divisible por 3. Si cambiás la guímel por una álef (<bdi lang="he">א</bdi>), que vale 1, llegás al primo 4.801.</p>
@@ -25,7 +25,26 @@
       <p>Un primo mayor que 5 solo puede terminar en 1, 3, 7 o 9. Como el resto está entre 0 y 399, hay cuatro opciones para las centenas, diez para las decenas y cuatro para las unidades. Así llegamos a 4 × 10 × 4 = 160 columnas.</p>
     </section>
     <section>
-      <h2>Dos filas más arriba</h2>
+      <h2>El salto de 20.806</h2>
+      <p>Sumar 20.806 equivale a dar 52 pasos de 400 y sumar 6 al resto. En la tabla, 4.003 pasa de la fila 10 y la columna 3 a la fila 62 y la columna 9.</p>
+      <p class="formula">20.806 = 52 × 400 + 6 = 2 × 101 × 103</p>
+      <p>Si partís de un primo mayor que 103, sumar un múltiplo de 101 y de 103 conserva el resto en ambas divisiones. El destino sigue evitando esos dos divisores. Puede tener otros factores. Por ejemplo, al sumar 20.806 al primo 4.591 llegás a 25.397, que es 109 × 233.</p>
+      <p>Probamos 16.000 saltos pares hasta 32.000. Primero aplicamos una criba hasta 97, que descarta los múltiplos de los primos hasta ese número. En 32 bloques reservados, el salto de 20.806 dio un <strong>32,52 % de primos</strong> entre los destinos que pasaron el filtro, frente al <strong>31,95 %</strong> de los saltos de control, 20.800, 20.808 y 20.812. Todos los factores primos de esos tres saltos ya estaban incluidos en la criba.</p>
+      <div class="scroll" role="region" aria-labelledby="replica-20806" tabindex="0">
+        <table>
+          <caption id="replica-20806">Porcentaje de primos entre los destinos que pasaron cada criba en 48 bloques nuevos.</caption>
+          <thead><tr><th scope="col">Criba</th><th scope="col">+20.806</th><th scope="col">Saltos de control</th></tr></thead>
+          <tbody>
+            <tr data-diagonal-20806="97"><th scope="row">Hasta 97</th><td>32,584 %</td><td>31,880 %</td></tr>
+            <tr data-diagonal-20806="103"><th scope="row">Hasta 97 + 101 y 103</th><td>32,584 %</td><td>32,522 %</td></tr>
+            <tr data-diagonal-20806="997"><th scope="row">Hasta 997</th><td>47,529 %</td><td>47,467 %</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>¿Para qué sirve?</strong> El salto muestra qué divisores faltaba revisar. Al agregar 101 y 103, la ventaja bajó de 0,70 a 0,06 puntos porcentuales. La criba consigue ese efecto directamente, sin cambiar el orden de búsqueda.</p>
+    </section>
+    <section>
+      <h2>El ensayo anterior con 798</h2>
       <p>Subir dos filas suma 800. Si además movés el resto dos unidades hacia un lado o el otro, el salto pasa a ser 798 u 802. Para comparar los tres movimientos en igualdad de condiciones, pasamos a primos de doce cifras y elegimos las 78 columnas donde los tres destinos quedan en la misma fila y evitan los múltiplos de 2 y de 5.</p>
       <div class="scroll" role="region" aria-labelledby="saltos" tabindex="0">
         <table>
@@ -44,21 +63,18 @@
     </section>
     <section>
       <h2>¿Cuánto falta para el siguiente?</h2>
-      <p>Contamos los primos de la fila anterior. Después ampliamos la mirada a las últimas 4 filas y luego a las últimas 16. En cada caso estudiamos tanto las columnas individuales como los grupos de 9, 33 y 160 columnas. También agrupamos los números por las letras que comparten y por la cantidad mínima de letras necesarias para escribirlos.</p>
-      <p>En 316.379 pronósticos después de un primo, la criba y el modelo con historial acertaron exactamente 104.228 veces cada uno. En otra muestra, mirar tres posiciones anteriores subió los aciertos del 6,93 % al 10,29 % al quitar solo los múltiplos de 2 y 5. Con la criba hasta 97, ambos métodos llegaron al 32,85 %.</p>
-      <p>Para números de 299 cifras usamos una familia construida con potencias de 3, que puede saltar otros primos. En 256 consultas, el historial acertó 9 distancias y la criba 5. Repetimos la prueba en 2.048 consultas nuevas sin cambiar el modelo. Esta vez el historial acertó 48 y la criba 54. A 1.000 cifras ninguno acertó el salto exacto en las 48 consultas.</p>
+      <p>En el estudio de 20.806 hicimos 1.230.377 pronósticos después de un primo. Usar las diagonales dio la misma cantidad de aciertos que la criba sola. Ampliar la criba de 97 a 997 sí subió el acierto exacto del <strong>31,94 % al 47,55 %</strong>.</p>
+      <p>En un ensayo anterior miramos la actividad de grupos de 9, 33 y 160 columnas durante 1, 4 y 16 filas. El historial y la criba acertaron 104.228 veces cada uno en 316.379 pronósticos. A 299 cifras, la réplica dio 48 aciertos con historial y 54 con la criba en 2.048 consultas. La réplica de 299 cifras usó la familia de potencias de 3, que puede dejar otros primos entre dos candidatos.</p>
     </section>
     <section>
       <h2>¿Cuánto tardamos en encontrar un primo y demostrar que lo es?</h2>
-      <p>Probamos 2.299 combinaciones de una a tres letras, entre ellas álef + mem + tav, que suma 441. También construimos y certificamos un primo de 5.000 cifras. Elegir números con una forma especial facilitó la demostración mediante el criterio clásico de Pocklington. Quedaba medir si la información de las columnas aceleraba la búsqueda.</p>
-      <p>Con 299 cifras, buscar en orden creciente llevó en promedio 5,87 milisegundos por primo certificado. Usar el historial llevó 6,39 ms y el método de Proth, 7,05 ms.</p>
-      <p>Con 1.000 cifras, el método de Proth tuvo el menor promedio, 453,43 ms. La búsqueda guiada por las columnas tardó 616,08 ms y la búsqueda en orden creciente, 637,41 ms.</p>
-      <p>Esos tiempos suponen que el historial ya estaba disponible. Al incluir su preparación y el ajuste del modelo, el promedio de la búsqueda con historial subió a 29,91 ms y 1.417,80 ms. Se reutilizó un archivo de entrenamiento anterior. La variación entre las ocho regiones de cada tamaño impide concluir que haya una ventaja estable.</p>
-      <p><strong>El patrón de 798 nos ayuda a entender dónde aparecen pares de primos.</strong> Para afirmar que uno de ellos es el siguiente también hay que descartar todos los candidatos intermedios. En estas pruebas, las letras no permitieron ahorrar ese trabajo.</p>
+      <p>En la prueba nueva, priorizar las diagonales llevó en promedio <strong>465,03 ms</strong> por primo certificado de 1.000 cifras. Recorrer los mismos candidatos en orden creciente con Pocklington tardó <strong>420,99 ms</strong>. El modelo bajó el error de distancia de 477,33 a 476,13 posiciones y acertó 0 saltos exactos en 48 consultas.</p>
+      <p>La prueba mide cuánto lleva encontrar <em>algún</em> primo y demostrarlo. Para afirmar que es el siguiente también hay que descartar todos los candidatos anteriores. La diagonal sirve para entender qué números pasan el filtro. En esta prueba, darle prioridad no ahorró tiempo hasta el certificado.</p>
     </section>
     <section>
-      <h2>Informe y datos</h2>
-      <p><a href="https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/historia-160/INFORME.md">Informe y demostración</a> · <a href="./contrastes.csv">Saltos en CSV</a> · <a href="./velocidad.csv">Tiempos en CSV</a> · <a href="https://github.com/mswiczar/whyNot/tree/main/investigacion/guimel">Ensayos anteriores</a></p>
+      <h2>Informes y datos</h2>
+      <p><a href="https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/diagonales-cribadas/INFORME.md">Informe sobre 20.806</a> · <a href="../diagonales-cribadas/replica-diagonales.csv">Réplica por criba</a> · <a href="../diagonales-cribadas/resumen-tiempos.csv">Tiempos de la prueba nueva</a></p>
+      <p><a href="https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/historia-160/INFORME.md">Informe de los saltos 798, 800 y 802</a> · <a href="./contrastes.csv">Saltos en CSV</a> · <a href="./velocidad.csv">Tiempos en CSV</a> · <a href="https://github.com/mswiczar/whyNot/tree/main/investigacion/guimel">Ensayos anteriores</a></p>
     </section>
   </main>
 </body>

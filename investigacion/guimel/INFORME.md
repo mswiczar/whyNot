@@ -4,6 +4,8 @@
 
 ## Estudios posteriores
 
+- La diagonal 20.806 conserva una ventaja con la criba hasta 97. La réplica mostró cuánto cambia al añadir solo 101 y 103. [Informe y datos](diagonales-cribadas/INFORME.md).
+
 - [¿Pueden 160 columnas anticipar el próximo primo?](historia-160/index.html) · [Informe, datos y réplica](historia-160/INFORME.md). Historial de varios pisos y saltos de 798, 800 y 802.
 - [Traspaso de la investigación](https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/HANDOFF.md). Resultados y guía para continuar los ensayos.
 

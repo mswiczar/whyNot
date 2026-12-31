@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Why some jumps in whyNot’s 160 columns reach primes more often, and what happened when we used the columns’ history to search for large primes.">
+  <meta name="description" content="Why adding 20,806 found more prime pairs after sieving up to 97, and how a stronger sieve improved forecasts of the next prime.">
   <title>Prime patterns in 160 columns · whyNot</title>
   <link rel="stylesheet" href="../paper.css">
   <link rel="alternate" hreflang="es" href="../">
@@ -14,17 +14,39 @@
     <a href="../" lang="es">Español</a>
   </header>
   <main>
-    <p class="kicker">Recreational mathematics · whyNot v3.3.19</p>
+    <p class="kicker">Recreational mathematics · whyNot v3.3.20</p>
     <h1>Can 160 columns tell us where the next prime is?</h1>
-    <p class="lead">Add 798 to 4,003 and you get 4,801. Both are prime. Yet the next prime after 4,003 is 4,007. Can a pattern linking two primes help us predict where the next one will appear?</p>
-    <section>
-      <h2>From letters to numbers</h2>
-      <p>In gematria, each of the 22 Hebrew letters has a numerical value. Tav (<bdi lang="he">ת</bdi>) is 400 and gimel (<bdi lang="he">ג</bdi>) is 3. Ten tavs and one gimel give 4,003. Twelve tavs and one gimel give 4,803, a multiple of 3. Replace the gimel with aleph (<bdi lang="he">א</bdi>), worth 1, and you get the prime 4,801.</p>
-      <p class="formula">4,003 + 2 × 400 − 2 = 4,801</p>
+    <p class="lead">Adding 20,806 reached more primes than nearby jumps among candidates that passed a sieve up to 97. Adding 101 and 103 to the sieve nearly closed that gap in the replication. For predicting the next prime, sieving up to 997 made the clear difference.</p>
+
+    <section aria-labelledby="jump-20806">
+      <h2 id="jump-20806">What the jump of 20,806 reveals</h2>
+      <p>In gematria, tav (<bdi lang="he">ת</bdi>) is worth 400 and gimel (<bdi lang="he">ג</bdi>) is worth 3. Ten tavs and one gimel give 4,003. Adding 20,806 moves 52 rows up and six columns over, from remainder 3 to remainder 9.</p>
+      <p class="formula">4,003 + 20,806 = 24,809</p>
+      <p>Because 20,806 = 2 × 101 × 103, the jump preserves the remainders modulo 101 and 103. A prime above 103 therefore reaches a destination free of those two divisors. Other factors can still occur. Trial division confirms that 24,809 is prime, while 4,591 + 20,806 gives 25,397, or 109 × 233. The next prime after 4,003 is 4,007.</p>
+      <p>We checked 16,000 even jumps up to 32,000. In 32 held-out blocks, 32.52% of the destinations for +20,806 were prime among those that passed the sieve up to 97. Nearby controls reached 31.95%.</p>
+      <div class="scroll" role="region" aria-labelledby="replication-caption" tabindex="0">
+        <table>
+          <caption id="replication-caption">Prime destinations among sieve survivors in 48 new blocks.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Sieve</th>
+              <th scope="col">Jump +20,806</th>
+              <th scope="col">Nearby controls</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-diagonal-20806="97"><th scope="row">Up to 97</th><td>32.584%</td><td>31.880%</td></tr>
+            <tr data-diagonal-20806="103"><th scope="row">Up to 97 plus 101 and 103</th><td>32.584%</td><td>32.522%</td></tr>
+            <tr data-diagonal-20806="997"><th scope="row">Up to 997</th><td>47.529%</td><td>47.467%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The controls are jumps of 20,800, 20,808 and 20,812. Adding 101 and 103 left the survivors of the 20,806 jump unchanged and raised the controls’ prime share. The difference shrank from 0.704 to 0.062 percentage points. For the last two rows, the 95% intervals for the difference included zero.</p>
+      <p><strong>What can we use this for?</strong> The diagonal shows which divisors the sieve was missing. Adding them directly to the sieve captures most of the effect while keeping candidates in order.</p>
     </section>
 
     <section aria-labelledby="two-rows">
-      <h2 id="two-rows">Three jumps, the same starting primes</h2>
+      <h2 id="two-rows">An earlier test of three shorter jumps</h2>
       <p>Write a number as 400q + r. The row is q, and the 160 columns are the remainders r that share no factor with 400. Moving two rows up and shifting the remainder by −2, 0 or +2 adds 798, 800 or 802. We chose 78 columns where all three destinations stay inside the row and in one of the 160 columns.</p>
       <div class="scroll" role="region" aria-labelledby="jump-caption" tabindex="0">
         <table>
@@ -44,29 +66,24 @@
           </tbody>
         </table>
       </div>
-      <p>Adding 798 reached a prime <strong>2.54 times</strong> as often as adding 802. “After sieve” gives the share of prime destinations among those that survive checking divisibility by primes up to 97. Each jump has a different number of survivors. Other primes can lie between a starting prime and its destination.</p>
+      <p>Adding 798 reached a prime <strong>2.54 times</strong> as often as adding 802 before sieving. The jump preserves the remainders modulo 3, 7 and 19. The sieve up to 97 already checks all three divisors, and the shares among survivors are nearly equal.</p>
       <p class="formula">400q + r ≡ q + r (mod 399), with 399 = 3 × 7 × 19</p>
-      <p>Adding 798 preserves the remainder modulo 399, so a prime above 19 and its destination both avoid 3, 7 and 19. This leaves 216 possible starting remainders. With either other jump, only 85 remainders avoid all three divisors at both ends. The exact ratio 216/85 ≈ 2.541 counts eligible remainders and comes close to the observed ratio of prime pairs.</p>
     </section>
 
     <section aria-labelledby="prediction">
-      <h2 id="prediction">What happened when we used the history?</h2>
-      <p>We counted primes in groups of 9, 33 and 160 columns over the previous 1, 4 and 16 rows. We also grouped numbers by shared letters and by the fewest letters needed to write them. Across 316,379 predictions after a twelve-digit prime, the sieve and the model each predicted the exact next position 104,228 times.</p>
-      <p>A follow-up used three earlier positions, 798, 800 and 802 below each candidate. With only multiples of 2 and 5 removed, exact hits rose from 6.93% to 10.29%. With the sieve up to 97, both methods hit 32.85%.</p>
-      <p>For the family built from powers of three, the first 256 checks at 299 digits yielded 5 exact hits with the sieve and 9 with shared history. A new set of 2,048 checks with the same model yielded 54 and 48, respectively. At 1,000 digits neither method had an exact hit across 48 checks. These forecasts concern the next prime within the chosen family, which can skip ordinary primes.</p>
+      <h2 id="prediction">Predicting the next prime</h2>
+      <p>Across <strong>1,230,377 forecasts</strong> after twelve-digit primes, each of the three models hit the exact next prime <strong>31.94%</strong> of the time with the sieve up to 97 and <strong>47.55%</strong> with the sieve up to 997. At each sieve limit, the models using pair data had the same number of exact hits as a constant-rate model. Most of these searches end long before a jump of 20,806.</p>
     </section>
 
     <section aria-labelledby="times">
       <h2 id="times">Time to find and prove a prime</h2>
-      <p>We examined 2,299 combinations of one to three letters, including aleph + mem + tav, which sum to 441. We also found and certified a 5,000-digit prime. Choosing numbers of a special form made proofs easier using Pocklington’s classical criterion. Would the history of the columns also speed up the search?</p>
-      <p>With the history already available, the mean search and proof times at 299 digits were 5.87 ms in ascending order, 6.39 ms with shared history and 7.05 ms for the Proth control. At 1,000 digits, the corresponding times were 637.41, 616.08 and 453.43 ms. The two search orders used the same power-of-three candidates. The Proth control searched a power-of-two family from the same starting value.</p>
-      <p>Each size used eight regions. All four paired comparisons had 95% intervals that included equal times. Charging each batch for building its history and fitting the model raised the shared-history averages to 29.91 ms at 299 digits and 1,417.80 ms at 1,000 digits. The separate cost of creating the earlier training file is outside those figures.</p>
-      <p><strong>The jump of 798 helps explain where pairs of primes occur.</strong> To confirm the next prime in numerical order, we also need to rule out every candidate in between. In these tests, the history of the columns did not reliably save time or improve predictions over a conventional sieve.</p>
+      <p>In 48 searches for a 1,000-digit prime in the same power-of-three family, ascending order averaged <strong>420.99 ms</strong> and prioritizing diagonals averaged <strong>465.03 ms</strong>. Both times include the search and the Pocklington proof. The average error in predicting the distance fell from 477.33 to 476.13 positions, with zero exact hits in either method. The timer stopped at the first certified prime each order found. Confirming the next prime in numerical order also requires ruling out the candidates in between.</p>
     </section>
 
     <section aria-labelledby="data">
       <h2 id="data">Report and data</h2>
-      <p><a href="https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/historia-160/INFORME.md" hreflang="es">Full report in Spanish</a> · <a href="../contrastes.csv">Jump comparison CSV</a> · <a href="../velocidad.csv">Timing results CSV</a></p>
+      <p><a href="https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/diagonales-cribadas/INFORME.md" hreflang="es">New report in Spanish</a> · <a href="../../diagonales-cribadas/replica-diagonales.csv">Jump replication CSV</a> · <a href="../../diagonales-cribadas/resumen-pronostico.csv">Forecast CSV</a> · <a href="../../diagonales-cribadas/resumen-tiempos.csv">Timing CSV</a></p>
+      <p><a href="https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/historia-160/INFORME.md" hreflang="es">Earlier report in Spanish</a> · <a href="../contrastes.csv">Shorter-jump comparison CSV</a></p>
     </section>
   </main>
 </body>

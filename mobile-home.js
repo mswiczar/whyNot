@@ -56,9 +56,9 @@ const COPY = {
     square: "Cuadrados mágicos",
     arbitrary: "Dimensión arbitraria",
     disjoint: "Sumas disjuntas",
-    primeHistory: "El próximo primo en 160 columnas",
-    jumpTitle: "¿Qué pasa si a un primo le sumás 20.806?",
-    jumpText: "De 4.003 llegás a otro primo, el 24.809. El salto evita los múltiplos de 101 y 103. ¿Sirve para encontrar el próximo primo?"
+    primeHistory: "Primos en columnas y criba reutilizada",
+    jumpTitle: "¿Para qué sirve poner los números en columnas?",
+    jumpText: "403, 803 y 1.203 comparten la columna guímel. Mirá qué patrones aparecen al moverte entre columnas y qué ahorramos al buscar primos grandes."
   },
   en: {
     title: "whyNot · Primes beyond the number line",
@@ -117,9 +117,9 @@ const COPY = {
     square: "Magic squares",
     arbitrary: "Arbitrary dimension",
     disjoint: "Disjoint sums",
-    primeHistory: "The next prime in 160 columns",
-    jumpTitle: "What if you add 20,806 to a prime?",
-    jumpText: "Start at 4,003 and you land on another prime, 24,809. The jump avoids multiples of 101 and 103. Can it help find the next prime?"
+    primeHistory: "Prime columns and sieve reuse",
+    jumpTitle: "Why arrange numbers in columns?",
+    jumpText: "403, 803 and 1,203 share the gimel column. See which patterns emerge as you move between columns and what we saved when searching for large primes."
   }
 };
 

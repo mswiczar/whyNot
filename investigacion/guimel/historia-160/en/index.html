@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Why adding 20,806 found more prime pairs after sieving up to 97, and how a stronger sieve improved forecasts of the next prime.">
-  <title>Prime patterns in 160 columns · whyNot</title>
+  <meta name="description" content="How gematria’s columns reveal patterns such as the 20,806 jump, and what timing tests show about reusing sieve rules at 1,000 and 5,000 digits.">
+  <title>What gematria brings to prime searches · whyNot</title>
   <link rel="stylesheet" href="../paper.css">
   <link rel="alternate" hreflang="es" href="../">
 </head>
@@ -14,13 +14,23 @@
     <a href="../" lang="es">Español</a>
   </header>
   <main>
-    <p class="kicker">Recreational mathematics · whyNot v3.3.20</p>
-    <h1>Can 160 columns tell us where the next prime is?</h1>
-    <p class="lead">Adding 20,806 reached more primes than nearby jumps among candidates that passed a sieve up to 97. Adding 101 and 103 to the sieve nearly closed that gap in the replication. For predicting the next prime, sieving up to 997 made the clear difference.</p>
+    <p class="kicker">Recreational mathematics · whyNot v3.3.21</p>
+    <h1>What gematria brings to prime searches</h1>
+    <p class="lead">The jump of 20,806 in whyNot’s columns reveals which divisors a sieve up to 97 missed. We also tested whether saving sieve rules speeds up the search for a certified prime at 1,000 and 5,000 digits.</p>
+
+    <section aria-labelledby="gematria">
+      <h2 id="gematria">What the columns make easier to see</h2>
+      <p>In gematria, tav (<bdi lang="he">ת</bdi>) is worth 400 and gimel (<bdi lang="he">ג</bdi>) is worth 3. One, two or three tavs with one gimel give 403, 803 and 1,203. All have remainder 3 after division by 400. Adding one tav moves up one row in the same column.</p>
+      <p>The 160 columns group the remainders that are coprime to 400. Choosing a column picks a family of candidates, such as 400q + 3 for gimel. A diagonal changes both the row and the remainder. The jump of 20,806 gave us a concrete way to compare destinations and identify the role of 101 and 103.</p>
+      <p>Shin (<bdi lang="he">ש</bdi>) is worth 300. As a remainder, it gives 400q + 300, always a multiple of 100. Shin plus aleph gives remainder 301. That column contains 301 = 7 × 43 and the prime 701. Using shin as the row step instead gives blocks of 300 integers. With remainder 1, the family 300q + 1 includes the prime 601.</p>
+      <h3>What if we use the sum of all 22 letters?</h3>
+      <p>With each letter used once, the hundreds add up to 1,000, the tens to 450, and the units to 45. The total is <strong>1,495</strong>. By choosing letters without repeats, you can make all 1,495 positive integers from 1 through 1,495. Adding the letter values from smallest to largest leaves no gaps because each new value is at most one more than the previous sum.</p>
+      <p>In the tav grid, 1,495 = 3 × 400 + 295. It belongs to column 295 with other multiples of 5. If we make 1,495 the width of a new grid, each step to the next row adds 1,495. Since 1,495 = 5 × 13 × 23, <strong>1,056 columns</strong> can contain primes greater than 23. Moving to the next row in a column preserves the remainders modulo 5, 13 and 23 and flips parity.</p>
+    </section>
 
     <section aria-labelledby="jump-20806">
       <h2 id="jump-20806">What the jump of 20,806 reveals</h2>
-      <p>In gematria, tav (<bdi lang="he">ת</bdi>) is worth 400 and gimel (<bdi lang="he">ג</bdi>) is worth 3. Ten tavs and one gimel give 4,003. Adding 20,806 moves 52 rows up and six columns over, from remainder 3 to remainder 9.</p>
+      <p>Ten tavs and one gimel give 4,003. Adding 20,806 moves 52 rows up and six columns over, from remainder 3 to remainder 9.</p>
       <p class="formula">4,003 + 20,806 = 24,809</p>
       <p>Because 20,806 = 2 × 101 × 103, the jump preserves the remainders modulo 101 and 103. A prime above 103 therefore reaches a destination free of those two divisors. Other factors can still occur. Trial division confirms that 24,809 is prime, while 4,591 + 20,806 gives 25,397, or 109 × 233. The next prime after 4,003 is 4,007.</p>
       <p>We checked 16,000 even jumps up to 32,000. In 32 held-out blocks, 32.52% of the destinations for +20,806 were prime among those that passed the sieve up to 97. Nearby controls reached 31.95%.</p>
@@ -80,8 +90,35 @@
       <p>In 48 searches for a 1,000-digit prime in the same power-of-three family, ascending order averaged <strong>420.99 ms</strong> and prioritizing diagonals averaged <strong>465.03 ms</strong>. Both times include the search and the Pocklington proof. The average error in predicting the distance fell from 477.33 to 476.13 positions, with zero exact hits in either method. The timer stopped at the first certified prime each order found. Confirming the next prime in numerical order also requires ruling out the candidates in between.</p>
     </section>
 
+    <section aria-labelledby="sieve-scale">
+      <h2 id="sieve-scale">Reusing sieve rules at 1,000 and 5,000 digits</h2>
+      <p>At each size, the comparison keeps the search order and the power-of-three family fixed. Both sieves use small primes up to 65,536 and send the same ordered candidates to the primality tests. One recalculates which positions to cross out. The other saves those rules and shifts them to each new starting point. The same shortcut works for the arithmetic progression written without letters.</p>
+      <div class="scroll" role="region" aria-labelledby="scale-caption" tabindex="0">
+        <table>
+          <caption id="scale-caption">Mean time per certified prime, with preparation included.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Scenario</th>
+              <th scope="col">Recalculate</th>
+              <th scope="col">Reuse saved rules</th>
+              <th scope="col">Sample</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-sieve-scale="1000-cold"><th scope="row">1,000 digits · cold start</th><td>995.48 ms</td><td>996.91 ms</td><td>96 windows</td></tr>
+            <tr data-sieve-scale="1000-batch"><th scope="row">1,000 digits · batches of eight</th><td>993.61 ms</td><td>987.87 ms</td><td>96 windows</td></tr>
+            <tr data-sieve-scale="5000-cold"><th scope="row">5,000 digits · cold start</th><td>48.256 s</td><td>48.238 s</td><td>4 windows, reconstructed</td></tr>
+            <tr data-sieve-scale="5000-batch"><th scope="row">5,000 digits · batch of four</th><td>48.111 s</td><td>48.074 s</td><td>4 windows, reconstructed</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>At 1,000 digits, we timed both searches separately in each of the 96 windows and measured setup separately. The cold-start estimate adds setup to each search. The batch estimate spreads it across eight searches. The 95% intervals include equal times in both comparisons.</p>
+      <p>At 5,000 digits, we measured each sieve separately and timed the common primality tests and certificate once per window. The four-window estimates add that measured work to each sieve’s own costs. In a separate cold-start timing on one of those windows, recalculating took 10.464 s and reusing took 9.877 s. The probable-prime tests alone varied by 0.573 s between the runs. The single-window difference is too sensitive to that variation to establish a repeatable speedup.</p>
+    </section>
+
     <section aria-labelledby="data">
       <h2 id="data">Report and data</h2>
+      <p><a href="https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/criba-escala/INFORME.md" hreflang="es">Sieve timing report in Spanish</a> · <a href="../../criba-escala/comparacion-mil.csv">1,000-digit comparison CSV</a> · <a href="../../criba-escala/comparacion-cinco-mil.csv">5,000-digit comparison CSV</a> · <a href="../../criba-escala/frio-cinco-mil.csv">Separate cold-start timing CSV</a></p>
       <p><a href="https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/diagonales-cribadas/INFORME.md" hreflang="es">New report in Spanish</a> · <a href="../../diagonales-cribadas/replica-diagonales.csv">Jump replication CSV</a> · <a href="../../diagonales-cribadas/resumen-pronostico.csv">Forecast CSV</a> · <a href="../../diagonales-cribadas/resumen-tiempos.csv">Timing CSV</a></p>
       <p><a href="https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/historia-160/INFORME.md" hreflang="es">Earlier report in Spanish</a> · <a href="../contrastes.csv">Shorter-jump comparison CSV</a></p>
     </section>

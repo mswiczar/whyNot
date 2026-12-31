@@ -4,6 +4,8 @@
 
 ## Estudios posteriores
 
+- Guardar los restos de la criba permite usar la misma preparación en varias búsquedas. A 1.000 cifras la réplica redujo el tiempo de preparar las reglas y los tiempos totales quedaron cerca. A 5.000, las pruebas de primalidad dominaron el tiempo completo. [Réplica a 1.000 y 5.000 cifras](criba-escala/INFORME.md) · [Banco anterior a 299 y 1.000 cifras](criba-reutilizada/INFORME.md).
+
 - La diagonal 20.806 conserva una ventaja con la criba hasta 97. La réplica mostró cuánto cambia al añadir solo 101 y 103. [Informe y datos](diagonales-cribadas/INFORME.md).
 
 - [¿Pueden 160 columnas anticipar el próximo primo?](historia-160/index.html) · [Informe, datos y réplica](historia-160/INFORME.md). Historial de varios pisos y saltos de 798, 800 y 802.

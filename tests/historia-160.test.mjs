@@ -1,12 +1,13 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {ALEFBET_KEYS} from '../gematria.js';
 
 const dir = new URL('../investigacion/guimel/historia-160/', import.meta.url);
 const read = name => readFile(new URL(name, dir), 'utf8');
 const csv = async name => (await read(name)).trim().split('\n').slice(1).map(line => line.split(','));
 
-test('El ejemplo de la portada distingue llegar a otro primo de hallar el siguiente', async () => {
+test('Los ejemplos de columnas y saltos de la portada son correctos', async () => {
   function primo(n) {
     for (let d = 2; d*d <= n; d++) if (n % d === 0) return false;
     return n > 1;
@@ -17,7 +18,27 @@ test('El ejemplo de la portada distingue llegar a otro primo de hallar el siguie
   assert.ok(primo(24809));
   assert.equal(4591 + 20806, 109 * 233);
   assert.ok(primo(4591));
-  assert.match(await read('../../../mobile-home.js'), /4\.003.*24\.809.*101 y 103/);
+  assert.match(await read('../../../mobile-home.js'), /403, 803 y 1\.203 comparten la columna guímel/);
+  assert.ok([403,803,1203].every(n => n % 400 === 3));
+  assert.ok(primo(601) && primo(701));
+  assert.equal(301, 7*43);
+});
+
+test('Las sumas sin repetir letras cubren del 1 al 1.495 y el nuevo ancho admite 1.056 restos', () => {
+  const valores = [...new Set(ALEFBET_KEYS.map(letra => letra.val))];
+  assert.equal(valores.length, 22);
+  const sumas = new Set([0]);
+  for (const valor of valores) {
+    for (const suma of [...sumas]) sumas.add(suma+valor);
+  }
+  const total = 1495;
+  assert.equal(valores.reduce((suma, valor) => suma+valor, 0), total);
+  assert.equal(sumas.size, total+1);
+  for (let n = 1; n <= total; n++) assert.ok(sumas.has(n));
+  assert.equal(total % 400, 295);
+  assert.equal(total, 5*13*23);
+  const columnaAdmisible = r => [5,13,23].every(p => r % p !== 0);
+  assert.equal(Array.from({length:total}, (_, r) => r).filter(columnaAdmisible).length, 1056);
 });
 
 test('El texto público coincide con los destinos, la réplica y los tiempos medidos', async () => {
@@ -48,6 +69,19 @@ test('El texto público coincide con los destinos, la réplica y los tiempos med
     }
     for (const row of await csv('../diagonales-cribadas/resumen-tiempos.csv')) {
       if (row[0] === '1000' && row[1] !== 'proth') assert.ok(html.includes(num(row[4],2)));
+    }
+    const escala = [...html.matchAll(/<tr data-sieve-scale="([^"]+)"><th scope="row">[^<]+<\/th><td>([^<]+)<\/td><td>([^<]+)<\/td><td>[^<]+<\/td><\/tr>/g)];
+    const filas = new Map(escala.map(([, caso, recalcular, reutilizar]) => [caso, [recalcular, reutilizar]]));
+    assert.equal(filas.size, 4);
+    const mil = new Map((await csv('../criba-escala/comparacion-mil.csv')).map(([escenario, a, b]) => [escenario, [a,b]]));
+    for (const [key, escenario] of [['1000-cold','frio_estimado'],['1000-batch','tanda_de_8']]) {
+      assert.deepEqual(filas.get(key), mil.get(escenario).map(n=>num(n,2)+' ms'));
+    }
+    const cincoMil = await csv('../criba-escala/comparacion-cinco-mil.csv');
+    for (const [key, col] of [['5000-cold',10],['5000-batch',11]]) {
+      const tiempos = ['directa','fases'].map(metodo => cincoMil.filter(row => row[1] === metodo));
+      const medias = tiempos.map(rows => rows.reduce((suma,row)=>suma+Number(row[col]),0)/rows.length);
+      assert.deepEqual(filas.get(key), medias.map(n=>num(n/1000,3)+' s'));
     }
   }
 });

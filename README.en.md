@@ -15,9 +15,9 @@
 - **3×3 magic squares of nine primes sharing the same letters** · [English](https://whynot.moshito.work/cuadrado-magico/en/) · [Español](https://whynot.moshito.work/cuadrado-magico/)
 - **Disjoint sums with the 22 Hebrew letter values** · The seven primes with disjoint shortest representations and the unique gap at 1200. [English PDF](sumas-disjuntas/disjoint-sums.pdf) · [PDF en español](sumas-disjuntas/sumas-disjuntas.pdf) · [Interactive article and verification](sumas-disjuntas/)
 
-- **Remainders 1 and 7 in the 613 grid.** Across six paired searches for 5,000-digit primes, remainder 7 had the lower mean and each column won three pairs. [English article](investigacion/guimel/historia-160/en/index.html) · [Español](investigacion/guimel/historia-160/index.html) · [Report and data in Spanish](investigacion/guimel/613-columnas/INFORME.md) · [The 5,000-digit prime](investigacion/guimel/613-columnas/primo-resto-7-5000.txt).
+- **Checking prime certificates with FLINT.** On the same 5,000-digit Pocklington certificates, the median verification time fell from 6.119 s to 0.291 s. One run verified all 16 certificates in 4.28 s. [English article](investigacion/guimel/historia-160/en/index.html#verificacion-flint) · [Español](investigacion/guimel/historia-160/index.html#verificacion-flint) · [Report and data in Spanish](investigacion/guimel/verificador-pocklington/INFORME.md).
 
-## Home page, observatory and assistant · v3.3.23
+## Home page, observatory and assistant · v3.3.24
 
 In [Play with the 22 letters](https://whynot.moshito.work/?lang=en#sumas), build a second sum for 613 or any of the other six primes. You can use a tile more than once in your sum. The second challenge asks where the pattern breaks for 1,200. Both run in the browser without calling the assistant.
 

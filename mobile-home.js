@@ -56,9 +56,9 @@ const COPY = {
     square: "Cuadrados mágicos",
     arbitrary: "Dimensión arbitraria",
     disjoint: "Sumas disjuntas",
-    primeHistory: "Restos 1 y 7 en la tabla de 613",
-    jumpTitle: "¿Qué columna llega antes al primo?",
-    jumpText: "403, 803 y 1.203 comparten la columna guímel. Comparamos los restos 1 y 7 de la tabla de 613 y certificamos un primo de 5.000 cifras en el resto 7."
+    primeHistory: "Verificar primos con FLINT",
+    jumpTitle: "Cómo verificamos un primo de 5.000 cifras",
+    jumpText: "403, 803 y 1.203 comparten la columna guímel. Al verificar los primos grandes que ya encontramos, FLINT hizo las mismas cuentas de Pocklington unas 21 veces más rápido."
   },
   en: {
     title: "whyNot · Primes beyond the number line",
@@ -117,9 +117,9 @@ const COPY = {
     square: "Magic squares",
     arbitrary: "Arbitrary dimension",
     disjoint: "Disjoint sums",
-    primeHistory: "Remainders 1 and 7 in the 613 grid",
-    jumpTitle: "Which column reaches a prime sooner?",
-    jumpText: "403, 803 and 1,203 share the gimel column. We compared remainders 1 and 7 in the 613 grid and certified a 5,000-digit prime at remainder 7."
+    primeHistory: "Checking prime certificates with FLINT",
+    jumpTitle: "How we verify a 5,000-digit prime",
+    jumpText: "403, 803 and 1,203 share the gimel column. For primes we had already found, FLINT ran the same Pocklington checks about 21 times faster."
   }
 };
 

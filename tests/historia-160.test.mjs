@@ -149,3 +149,24 @@ test('La comparación de restos 1 y 7 y el primo de 5000 cifras reproducen el ba
     assert.match(html,/href="[^"]*\/613-columnas\/primo-resto-7-5000\.txt"/);
   }
 });
+
+test('Las medianas y los tiempos por lote de verificación coinciden con los datos', async () => {
+  const ruta='../verificador-pocklington/';
+  const tiempos=await csv(ruta+'tiempos.csv');
+  const lotes=await csv(ruta+'lotes.csv');
+  assert.deepEqual(lotes.map(row=>row[1]),['16','16']);
+  for (const [archivo,locale] of [['index.html','es-AR'],['en/index.html','en-US']]) {
+    const html=await read(archivo);
+    const num=(n,digits)=>Number(n).toLocaleString(locale,{minimumFractionDigits:digits,maximumFractionDigits:digits});
+    const medianas={};
+    for (const motor of ['python','flint']) {
+      const ns=tiempos.filter(row=>row[6]===motor).map(row=>Number(row[7])).sort((a,b)=>a-b);
+      assert.equal(ns.length,8);
+      medianas[motor]=(ns[3]+ns[4])/2;
+      assert.ok(html.includes('data-pocklington-median="'+motor+'">'+num(medianas[motor]/1e9,3)+' s</span>'));
+    }
+    assert.ok(html.includes(num(medianas.python/medianas.flint,2)));
+    assert.ok(html.includes('data-pocklington-batch="16">'+num(lotes[0][2],2)+' s</span>'));
+    assert.ok(html.includes('data-pocklington-repeat="16">'+num(lotes[1][2],2)+' s</span>'));
+  }
+});

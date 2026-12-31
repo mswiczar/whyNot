@@ -139,7 +139,9 @@ async function run() {
         assert.equal(await get('tr[data-613-residue]:visible').count(),2);
         assert.match(await get('[data-prime-coefficient="613"]').innerText(),lang==='es'?/564\.783\.872/:/564,783,872/);
         assert.match(await get('[data-prime-coefficient="resto-7"]').innerText(),lang==='es'?/1\.588\.042\.038/:/1,588,042,038/);
-        assert.match(await get('.lead').innerText(),lang==='es'?/20\.806/:/20,806/);
+        assert.match(await get('.lead').innerText(),/FLINT/);
+        assert.match(await get('[data-pocklington-batch="16"]').innerText(),lang==='es'?/4,28 s/:/4\.28 s/);
+        assert.match(await get('[data-pocklington-repeat="16"]').innerText(),lang==='es'?/9,05 s/:/9\.05 s/);
         await click('.ensayos-previos summary');
         assert.match(await get('main').innerText(),lang==='es'?/4\.007/:/4,007/);
         await click('.ensayos-previos summary');

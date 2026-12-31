@@ -15,9 +15,9 @@
 - **Publicación · Cuadrados mágicos `3×3` de nueve primos con las mismas letras:** [Español](https://whynot.moshito.work/cuadrado-magico/) · [English](https://whynot.moshito.work/cuadrado-magico/en/)
 - **Sumas disjuntas con los 22 valores hebreos** · Los siete primos con dos escrituras mínimas sin letras comunes y la única interrupción en 1200. [PDF en español](sumas-disjuntas/sumas-disjuntas.pdf) · [English PDF](sumas-disjuntas/disjoint-sums.pdf) · [Artículo interactivo y verificación](sumas-disjuntas/)
 
-- **Restos 1 y 7 en la tabla de 613.** En seis cortes de búsqueda a 5.000 cifras, el resto 7 tuvo menor tiempo medio y cada columna ganó tres cortes. [Artículo en español](investigacion/guimel/historia-160/index.html) · [English](investigacion/guimel/historia-160/en/index.html) · [Informe y datos](investigacion/guimel/613-columnas/INFORME.md) · [Primo de 5.000 cifras](investigacion/guimel/613-columnas/primo-resto-7-5000.txt) · [Handoff](https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/HANDOFF.md).
+- **Verificar primos con FLINT.** Con los mismos certificados de Pocklington a 5.000 cifras, la mediana de verificación pasó de 6,119 s a 0,291 s. Una ejecución verificó los 16 certificados en 4,28 s. [Artículo en español](investigacion/guimel/historia-160/index.html#verificacion-flint) · [English](investigacion/guimel/historia-160/en/index.html#verificacion-flint) · [Informe y datos](investigacion/guimel/verificador-pocklington/INFORME.md) · [Handoff](https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/HANDOFF.md).
 
-## Portada, observatorio y asistente · v3.3.23
+## Portada, observatorio y asistente · v3.3.24
 
 En [Jugá con las 22 letras](https://whynot.moshito.work/?lang=es#sumas) podés armar una segunda suma para el 613 o para cualquiera de los otros seis primos. Se permite repetir una ficha dentro de tu suma. El segundo desafío pregunta con cuántas letras se interrumpe el patrón del 1.200. Ambos funcionan en el navegador sin consultas al asistente.
 

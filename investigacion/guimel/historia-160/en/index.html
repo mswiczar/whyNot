@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A comparison of 5,000-digit prime searches in remainders 1 and 7 of the width-613 grid, and what the 20,806 jump reveals about the sieve.">
-  <title>What gematria brings to prime searches · whyNot</title>
-  <link rel="stylesheet" href="../paper.css?v=3.3.23">
+  <meta name="description" content="We compared Python and FLINT on the same Pocklington certificates for 5,000-digit primes. One batch of 16 was checked in 4.28 seconds.">
+  <title>Checking 5,000-digit prime certificates with FLINT · whyNot</title>
+  <link rel="stylesheet" href="../paper.css?v=3.3.24">
   <link rel="alternate" hreflang="es" href="../">
 </head>
 <body>
@@ -14,9 +14,16 @@
     <a href="../" lang="es">Español</a>
   </header>
   <main>
-    <p class="kicker">Recreational mathematics · whyNot v3.3.23</p>
-    <h1>What gematria brings to prime searches</h1>
-    <p class="lead">The jump of 20,806 in whyNot’s columns reveals which divisors a sieve up to 97 missed. In the width-613 grid, remainder 7 was faster on average in our new 5,000-digit searches, while remainders 1 and 7 were each faster at three of six starting points.</p>
+    <p class="kicker">Recreational mathematics · whyNot v3.3.24</p>
+    <h1>Checking 5,000-digit prime certificates with FLINT</h1>
+    <p class="lead">With the primes from the 613 grid already in hand, we timed the calculations that verify their primality. The median verification time with FLINT was about one twenty-first of the time with Python integers.</p>
+
+    <section id="verificacion-flint" aria-labelledby="flint-heading">
+      <h2 id="flint-heading">Checking a 5,000-digit prime certificate faster</h2>
+      <p>We verified four existing 5,000-digit prime certificates twice with each implementation. Both applied the same Pocklington criterion and produced the same modular remainder for each certificate. The median time per certificate was <strong><span data-pocklington-median="python">6.119 s</span></strong> with Python integers and <strong><span data-pocklington-median="flint">0.291 s</span></strong> with <a href="https://flintlib.org/">FLINT</a>, an open-source library for number theory. The median-time ratio was <strong>21.05</strong>.</p>
+      <p>In a separate run, FLINT verified all 16 saved certificates in <strong><span data-pocklington-batch="16">4.28 s</span></strong>. In a repeat run before publication, all 16 passed again in <span data-pocklington-repeat="16">9.05 s</span>. The clock covered building the candidate number from the certificate and checking the proof. At that stage the prime and its witness were already available.</p>
+      <p><a href="https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/verificador-pocklington/INFORME.md" hreflang="es">Verification report in Spanish</a> · <a href="../../verificador-pocklington/tiempos.csv">Individual timings CSV</a> · <a href="../../verificador-pocklington/lotes.csv">Batch timings CSV</a> · <a href="../../613-columnas/certificados.csv">All 16 certificates</a></p>
+    </section>
 
     <section aria-labelledby="residue-613">
       <h2 id="residue-613">Comparing two columns at 5,000 digits</h2>

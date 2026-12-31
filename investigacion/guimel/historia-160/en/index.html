@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="We compared Python and FLINT on the same Pocklington certificates for 5,000-digit primes. One batch of 16 was checked in 4.28 seconds.">
-  <title>Checking 5,000-digit prime certificates with FLINT · whyNot</title>
-  <link rel="stylesheet" href="../paper.css?v=3.3.24">
+  <meta name="description" content="We counted 3,230,165 primes across four disjoint ranges. The leading column of the 613 grid changed in every range.">
+  <title>Which columns of the 613 grid have the most primes? · whyNot</title>
+  <link rel="stylesheet" href="../paper.css?v=3.3.25">
   <link rel="alternate" hreflang="es" href="../">
 </head>
 <body>
@@ -14,9 +14,36 @@
     <a href="../" lang="es">Español</a>
   </header>
   <main>
-    <p class="kicker">Recreational mathematics · whyNot v3.3.24</p>
-    <h1>Checking 5,000-digit prime certificates with FLINT</h1>
-    <p class="lead">With the primes from the 613 grid already in hand, we timed the calculations that verify their primality. The median verification time with FLINT was about one twenty-first of the time with Python integers.</p>
+    <p class="kicker">Recreational mathematics · whyNot v3.3.25</p>
+    <h1>Which columns of the 613 grid have the most primes?</h1>
+    <p class="lead">We counted 3,230,165 primes across four disjoint ranges. The leading column changed in every range, and no column made the top ten in both halves of any range.</p>
+
+    <section id="ranking-613" aria-labelledby="ranking-heading">
+      <h2 id="ranking-heading">Four ranges, four leaders</h2>
+      <p>Each range contains 19,616,000 consecutive integers and gives each of the 612 nonzero remainder columns exactly 16,000 odd candidates. We count column 0 separately because its only prime is 613.</p>
+      <div class="scroll" role="region" aria-labelledby="ranking-caption" tabindex="0">
+        <table>
+          <caption id="ranking-caption">Leading remainders modulo 613 in four disjoint ranges.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Range</th>
+              <th scope="col">Leading remainder</th>
+              <th scope="col">Primes</th>
+              <th scope="col">Next remainders and counts</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-ranking-613="8"><th scope="row">Near 10<sup>8</sup></th><td>126</td><td>1,797</td><td>191 and 310 (1,794 each)</td></tr>
+            <tr data-ranking-613="10"><th scope="row">Near 10<sup>10</sup></th><td>530</td><td>1,483</td><td>602 (1,468) and 587 (1,467)</td></tr>
+            <tr data-ranking-613="12"><th scope="row">Near 10<sup>12</sup></th><td>496</td><td>1,230</td><td>53 (1,225), then 286 and 338 (1,220 each)</td></tr>
+            <tr data-ranking-613="14"><th scope="row">Near 10<sup>14</sup></th><td>593</td><td>1,067</td><td>491 (1,066) and 433 (1,062)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The two halves of each range shared no top-ten columns, even when we included ties for tenth place. The first-half leaders had about the same prime rate as the other columns in the second half. In the largest range, just one prime separated the first and second places.</p>
+      <p>Remainder 7 had 82, 42, 13 and 1 more primes than remainder 1 in the four ranges, respectively. The intervals for that comparison included equal rates. The census covers ordinary integers in these ranges. The search at 5,000 digits uses a separate family of candidates.</p>
+      <p><a href="../../ranking-613/ranking.csv">Full rankings CSV</a> · <a href="../../ranking-613/mitades.csv">First- and second-half results CSV</a> · <a href="https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/ranking-613/INFORME.md" hreflang="es">Full report in Spanish</a></p>
+    </section>
 
     <section id="verificacion-flint" aria-labelledby="flint-heading">
       <h2 id="flint-heading">Checking a 5,000-digit prime certificate faster</h2>

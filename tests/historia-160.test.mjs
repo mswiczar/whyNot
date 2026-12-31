@@ -170,3 +170,29 @@ test('Las medianas y los tiempos por lote de verificación coinciden con los dat
     assert.ok(html.includes('data-pocklington-repeat="16">'+num(lotes[1][2],2)+' s</span>'));
   }
 });
+
+test('Los líderes de la tabla de 613 coinciden con el censo y se preservan los empates', async () => {
+  const ranking = await csv('../ranking-613/ranking.csv');
+  const mitades = await csv('../ranking-613/mitades.csv');
+  assert.equal(ranking.length, 4 * 612);
+  assert.equal(ranking.reduce((total,row) => total + Number(row[3]),0),3230165);
+  assert.equal(mitades.length,4);
+  assert.ok(mitades.every(row=>Number(row[2])===0));
+
+  for (const [archivo, locale] of [['index.html','es-AR'],['en/index.html','en-US']]) {
+    const html=await read(archivo);
+    const filas=[...html.matchAll(/<tr data-ranking-613="(\d+)"><th scope="row">.*?<\/th><td>(\d+)<\/td><td>([^<]+)<\/td><td>([^<]+)<\/td><\/tr>/g)];
+    assert.deepEqual(filas.map(([, escala])=>escala), ['8','10','12','14']);
+    for (const [, escala, resto, conteo, siguientes] of filas) {
+      const columnas=ranking.filter(row=>row[0]===escala);
+      const [, , lider, primos]=columnas[0];
+      const tercero=Number(columnas[2][3]);
+      assert.equal(resto,lider);
+      assert.equal(conteo,Number(primos).toLocaleString(locale));
+      for (const [, , otro, n] of columnas.slice(1).filter(row=>Number(row[3])>=tercero)) {
+        assert.match(siguientes,new RegExp('\\b'+otro+'\\b'));
+        assert.ok(siguientes.includes(Number(n).toLocaleString(locale)));
+      }
+    }
+  }
+});

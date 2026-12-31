@@ -132,14 +132,16 @@ async function run() {
       await page.goto(new URL('./investigacion/guimel/historia-160/',root).href);
       for (const lang of ['es','en']) {
         assert.equal(await get('html').getAttribute('lang'),lang);
-        assert.equal(await get('tbody tr').count(),15);
+        assert.equal(await get('tbody tr').count(),19);
+        assert.equal(await get('tr[data-ranking-613]:visible').count(),4);
+        assert.equal(await get('tr[data-ranking-613="14"] td').first().innerText(),'593');
         assert.equal(await get('tr[data-diagonal-20806]').count(),3);
         assert.equal(await get('tr[data-sieve-scale]').count(),4);
         assert.equal(await get('tr[data-grid-wheel]:visible').count(),3);
         assert.equal(await get('tr[data-613-residue]:visible').count(),2);
         assert.match(await get('[data-prime-coefficient="613"]').innerText(),lang==='es'?/564\.783\.872/:/564,783,872/);
         assert.match(await get('[data-prime-coefficient="resto-7"]').innerText(),lang==='es'?/1\.588\.042\.038/:/1,588,042,038/);
-        assert.match(await get('.lead').innerText(),/FLINT/);
+        assert.match(await get('.lead').innerText(),/613|3[.,]230[.,]165/);
         assert.match(await get('[data-pocklington-batch="16"]').innerText(),lang==='es'?/4,28 s/:/4\.28 s/);
         assert.match(await get('[data-pocklington-repeat="16"]').innerText(),lang==='es'?/9,05 s/:/9\.05 s/);
         await click('.ensayos-previos summary');

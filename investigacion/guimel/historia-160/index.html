@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Comparamos Python y FLINT al verificar los mismos certificados de Pocklington de primos de 5.000 cifras. Un lote de 16 se verificó en 4,28 segundos.">
-  <title>Verificar primos de 5.000 cifras con FLINT · whyNot</title>
-  <link rel="stylesheet" href="./paper.css?v=3.3.24">
+  <meta name="description" content="Qué columnas de la tabla de 613 reúnen más primos y cómo cambia el primer puesto al comparar cuatro rangos de números.">
+  <title>¿Qué columnas de 613 tienen más primos? · whyNot</title>
+  <link rel="stylesheet" href="./paper.css?v=3.3.25">
   <link rel="alternate" hreflang="en" href="./en/">
 </head>
 <body>
@@ -14,9 +14,28 @@
     <a href="./en/" lang="en">English</a>
   </header>
   <main>
-    <p class="kicker">Matemática recreativa · whyNot v3.3.24</p>
-    <h1>Verificar primos de 5.000 cifras con FLINT</h1>
-    <p class="lead">Con los primos de la tabla de 613 ya encontrados, medimos cuánto tarda repetir las cuentas que demuestran su primalidad. FLINT redujo la mediana de verificación unas 21 veces frente al verificador con enteros de Python.</p>
+    <p class="kicker">Matemática recreativa · whyNot v3.3.25</p>
+    <h1>¿Qué columnas de 613 tienen más primos?</h1>
+    <p class="lead">Contamos 3.230.165 primos en cuatro rangos del mismo tamaño. El primer puesto cambió en cada uno. Los restos que quedaron arriba cerca de 10<sup>8</sup> cedieron el lugar a otros al mirar números mayores.</p>
+    <section id="ranking-613">
+      <h2>Cuatro rangos, cuatro columnas primeras</h2>
+      <p>En la tabla de 613, el resto al dividir un número por 613 indica su columna. Comparamos las 612 columnas de resto distinto de cero. En la columna 0, el único primo es el propio 613. Cada rango de la tabla abarca 19.616.000 enteros y da a cada columna 16.000 candidatos impares.</p>
+      <div class="scroll" role="region" aria-labelledby="ranking-613-caption" tabindex="0">
+        <table>
+          <caption id="ranking-613-caption">Las columnas con más primos en cuatro rangos separados.</caption>
+          <thead><tr><th scope="col">Rango</th><th scope="col">Primer resto</th><th scope="col">Primos</th><th scope="col">Siguientes restos y sus primos</th></tr></thead>
+          <tbody>
+            <tr data-ranking-613="8"><th scope="row">Cerca de 10<sup>8</sup></th><td>126</td><td>1.797</td><td>191 y 310 (1.794 cada uno)</td></tr>
+            <tr data-ranking-613="10"><th scope="row">Cerca de 10<sup>10</sup></th><td>530</td><td>1.483</td><td>602 (1.468) y 587 (1.467)</td></tr>
+            <tr data-ranking-613="12"><th scope="row">Cerca de 10<sup>12</sup></th><td>496</td><td>1.230</td><td>53 (1.225) · 286 y 338 (1.220 cada uno)</td></tr>
+            <tr data-ranking-613="14"><th scope="row">Cerca de 10<sup>14</sup></th><td>593</td><td>1.067</td><td>491 (1.066) y 433 (1.062)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>En el rango mayor, un solo primo separó a los restos 593 y 491. Para ver si quedar arriba servía como pista, elegimos las diez primeras columnas de la primera mitad de cada rango. <strong>Ninguna volvió a quedar entre las diez primeras en la segunda mitad</strong>, incluso contando los empates.</p>
+      <p>El resto 7 tuvo más primos que el 1 en los cuatro rangos, pero la diferencia bajó de 82 a 1. Estos conteos muestran quién quedó arriba en cada intervalo. En las mitades reservadas, elegir columnas por sus resultados previos no dio una ventaja estable.</p>
+      <p><a href="../ranking-613/ranking.csv">Ranking de las 612 columnas</a> · <a href="../ranking-613/mitades.csv">Comparación entre mitades</a> · <a href="https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/ranking-613/INFORME.md">Informe y verificación del censo</a></p>
+    </section>
     <section id="verificacion-flint">
       <h2>Los mismos certificados en menos tiempo</h2>
       <p>Un certificado contiene el número y los datos para comprobar la prueba de Pocklington. Nuestro verificador repite esas cuentas exactas. Comparamos la aritmética de enteros de Python con <a href="https://flintlib.org/">FLINT</a>, una biblioteca de software libre especializada en teoría de números que usamos desde Python. Los certificados y las comprobaciones fueron los mismos.</p>

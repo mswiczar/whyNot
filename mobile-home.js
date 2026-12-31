@@ -56,9 +56,9 @@ const COPY = {
     square: "Cuadrados mágicos",
     arbitrary: "Dimensión arbitraria",
     disjoint: "Sumas disjuntas",
-    primeHistory: "Verificar primos con FLINT",
-    jumpTitle: "Cómo verificamos un primo de 5.000 cifras",
-    jumpText: "403, 803 y 1.203 comparten la columna guímel. Al verificar los primos grandes que ya encontramos, FLINT hizo las mismas cuentas de Pocklington unas 21 veces más rápido."
+    primeHistory: "El ranking de las columnas de 613",
+    jumpTitle: "¿Qué columna reúne más primos?",
+    jumpText: "403, 803 y 1.203 comparten la columna guímel. En la tabla de 613 contamos más de tres millones de primos y vimos que el primer puesto cambia de un rango a otro."
   },
   en: {
     title: "whyNot · Primes beyond the number line",
@@ -117,9 +117,9 @@ const COPY = {
     square: "Magic squares",
     arbitrary: "Arbitrary dimension",
     disjoint: "Disjoint sums",
-    primeHistory: "Checking prime certificates with FLINT",
-    jumpTitle: "How we verify a 5,000-digit prime",
-    jumpText: "403, 803 and 1,203 share the gimel column. For primes we had already found, FLINT ran the same Pocklington checks about 21 times faster."
+    primeHistory: "The 613 column rankings",
+    jumpTitle: "Which column contains the most primes?",
+    jumpText: "403, 803 and 1,203 share the gimel column. We counted more than three million primes in the 613 grid and found that a different column led in each range."
   }
 };
 

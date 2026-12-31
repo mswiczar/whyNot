@@ -4,6 +4,8 @@
 
 ## Estudios posteriores
 
+- Las columnas de resto 126, 530, 496 y 593 encabezaron cuatro rangos separados de la tabla de 613. El liderazgo no se mantuvo al pasar de la primera a la segunda mitad de cada rango. [Censo por restos](ranking-613/INFORME.md) · [Ranking completo](ranking-613/ranking.csv).
+
 - FLINT ejecutó la misma verificación de Pocklington unas 21 veces más rápido que los enteros de Python en la muestra de 5.000 cifras. El primer lote de 16 certificados tardó 4,28 s y una repetición tardó 9,05 s. [Medición y código](verificador-pocklington/INFORME.md) · [Registro por lotes](verificador-pocklington/lotes.csv).
 
 - En seis cortes nuevos de la tabla de 613, el resto 7 tuvo una media menor que el resto 1 y cada columna ganó tres cortes. El primo del quinto corte tiene 5.000 cifras. [Comparación de los restos 1 y 7](613-columnas/INFORME.md) · [Número completo](613-columnas/primo-resto-7-5000.txt) · [Datos del certificado](613-columnas/certificados.csv).

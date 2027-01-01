@@ -196,3 +196,23 @@ test('Los líderes de la tabla de 613 coinciden con el censo y se preservan los 
     }
   }
 });
+
+test('La comparación de 400, 1495 y 613 publica los líderes del mismo censo', async () => {
+  const base='../ranking-400-1495-613/';
+  const lideres=await csv(base+'lideres.csv');
+  const ranking=await csv(base+'ranking.csv');
+  assert.equal(lideres.length,12);
+  assert.deepEqual(ranking.filter(r=>r[0]==='400'&&r[3]==='299').map(r=>Number(r[2])),[25,3,9,5]);
+  for (const [archivo,locale] of [['index.html','es-AR'],['en/index.html','en-US']]) {
+    const html=await read(archivo);
+    const filas=[...html.matchAll(/<tr data-ranking-comparado="(\d+)"><th scope="row">.*?<\/th><td>([^<]+)<\/td><td>([^<]+)<\/td><td>([^<]+)<\/td><\/tr>/g)];
+    assert.deepEqual(filas.map(([, escala])=>escala),['8','10','12','14']);
+    for (const [,escala,...celdas] of filas) {
+      assert.deepEqual(celdas,['400','1495','613'].map(ancho=>{
+        const f=lideres.find(r=>r[0]===ancho&&r[1]===escala);
+        return Number(f[2]).toLocaleString(locale)+' ('+Number(f[4]).toLocaleString(locale)+')';
+      }));
+    }
+    assert.match(html,/<section id="ranking-comparado"[\s\S]*?>[\s\S]*?299[\s\S]*?<\/section>/);
+  }
+});

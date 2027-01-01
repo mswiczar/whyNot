@@ -4,6 +4,8 @@
 
 ## Estudios posteriores
 
+- Al contar los mismos primos en las tablas de 400, 1.495 y 613, el líder cambió de rango a rango en las tres. El resto 299 de la tabla de 400 quedó en el top diez de las tres bandas mayores. [Comparación y rankings completos](ranking-400-1495-613/INFORME.md).
+
 - Las columnas de resto 126, 530, 496 y 593 encabezaron cuatro rangos separados de la tabla de 613. El liderazgo no se mantuvo al pasar de la primera a la segunda mitad de cada rango. [Censo por restos](ranking-613/INFORME.md) · [Ranking completo](ranking-613/ranking.csv).
 
 - FLINT ejecutó la misma verificación de Pocklington unas 21 veces más rápido que los enteros de Python en la muestra de 5.000 cifras. El primer lote de 16 certificados tardó 4,28 s y una repetición tardó 9,05 s. [Medición y código](verificador-pocklington/INFORME.md) · [Registro por lotes](verificador-pocklington/lotes.csv).

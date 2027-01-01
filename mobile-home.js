@@ -56,9 +56,9 @@ const COPY = {
     square: "Cuadrados mágicos",
     arbitrary: "Dimensión arbitraria",
     disjoint: "Sumas disjuntas",
-    primeHistory: "El ranking de las columnas de 613",
+    primeHistory: "Los rankings de 400, 1.495 y 613",
     jumpTitle: "¿Qué columna reúne más primos?",
-    jumpText: "403, 803 y 1.203 comparten la columna guímel. En la tabla de 613 contamos más de tres millones de primos y vimos que el primer puesto cambia de un rango a otro."
+    jumpText: "403, 803 y 1.203 comparten la columna guímel. Contamos los mismos primos en tres tablas y vimos cómo cambia el primer puesto de un rango a otro."
   },
   en: {
     title: "whyNot · Primes beyond the number line",
@@ -117,9 +117,9 @@ const COPY = {
     square: "Magic squares",
     arbitrary: "Arbitrary dimension",
     disjoint: "Disjoint sums",
-    primeHistory: "The 613 column rankings",
+    primeHistory: "Column rankings for 400, 1,495 and 613",
     jumpTitle: "Which column contains the most primes?",
-    jumpText: "403, 803 and 1,203 share the gimel column. We counted more than three million primes in the 613 grid and found that a different column led in each range."
+    jumpText: "403, 803 and 1,203 share the gimel column. We counted the same primes in three grids and tracked which column led in each range."
   }
 };
 

@@ -132,7 +132,9 @@ async function run() {
       await page.goto(new URL('./investigacion/guimel/historia-160/',root).href);
       for (const lang of ['es','en']) {
         assert.equal(await get('html').getAttribute('lang'),lang);
-        assert.equal(await get('tbody tr').count(),19);
+        assert.equal(await get('tbody tr').count(),23);
+        assert.equal(await get('tr[data-ranking-comparado]:visible').count(),4);
+        assert.match(await get('#ranking-comparado').innerText(),/299/);
         assert.equal(await get('tr[data-ranking-613]:visible').count(),4);
         assert.equal(await get('tr[data-ranking-613="14"] td').first().innerText(),'593');
         assert.equal(await get('tr[data-diagonal-20806]').count(),3);

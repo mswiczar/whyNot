@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="We counted 3,230,165 primes across four disjoint ranges. The leading column of the 613 grid changed in every range.">
-  <title>Which columns of the 613 grid have the most primes? · whyNot</title>
-  <link rel="stylesheet" href="../paper.css?v=3.3.25">
+  <meta name="description" content="We ranked the same 3,230,165 primes in grids of width 400, 1,495 and 613. Each grid had a different leader in every range.">
+  <title>Prime rankings in grids of width 400, 1,495 and 613 · whyNot</title>
+  <link rel="stylesheet" href="../paper.css?v=3.3.26">
   <link rel="alternate" hreflang="es" href="../">
 </head>
 <body>
@@ -14,9 +14,36 @@
     <a href="../" lang="es">Español</a>
   </header>
   <main>
-    <p class="kicker">Recreational mathematics · whyNot v3.3.25</p>
-    <h1>Which columns of the 613 grid have the most primes?</h1>
-    <p class="lead">We counted 3,230,165 primes across four disjoint ranges. The leading column changed in every range, and no column made the top ten in both halves of any range.</p>
+    <p class="kicker">Recreational mathematics · whyNot v3.3.26</p>
+    <h1>Do the same prime columns stay on top?</h1>
+    <p class="lead">We counted the same 3,230,165 primes in grids of width 400, 1,495 and 613. Each grid had a different leading remainder in every range.</p>
+
+    <section id="ranking-comparado" aria-labelledby="compared-ranking-heading">
+      <h2 id="compared-ranking-heading">Four ranges, three grid widths</h2>
+      <p>Each grid groups the same primes by remainder. In each range, an admissible column contains 49,040 odd candidates at width 400, 6,560 or 6,561 at width 1,495, and 16,000 at width 613. Each cell gives the leading remainder and its prime count. Ranking by primes per odd candidate gave the same leaders within each grid.</p>
+      <div class="scroll" role="region" aria-labelledby="compared-ranking-caption" tabindex="0">
+        <table>
+          <caption id="compared-ranking-caption">Leading remainder and prime count for each width.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Range</th>
+              <th scope="col">Width 400</th>
+              <th scope="col">Width 1,495</th>
+              <th scope="col">Width 613</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-ranking-comparado="8"><th scope="row">Near 10<sup>8</sup></th><td>253 (6,748)</td><td>803 (1,068)</td><td>126 (1,797)</td></tr>
+            <tr data-ranking-comparado="10"><th scope="row">Near 10<sup>10</sup></th><td>249 (5,489)</td><td>191 (867)</td><td>530 (1,483)</td></tr>
+            <tr data-ranking-comparado="12"><th scope="row">Near 10<sup>12</sup></th><td>241 (4,557)</td><td>777 (743)</td><td>496 (1,230)</td></tr>
+            <tr data-ranking-comparado="14"><th scope="row">Near 10<sup>14</sup></th><td>289 (3,919)</td><td>1,019 (635)</td><td>593 (1,067)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>At width 400, remainder 299 stayed in the top ten in the three highest ranges, finishing third, ninth and fifth. At width 1,495, remainder 1,019 went from second near 10<sup>12</sup> to first near 10<sup>14</sup>.</p>
+      <p>We also picked the ten leading columns from the first half of each range and measured their prime rate in the second half. At all three widths, the intervals included the rate of the other columns. The first-half ranking showed no stable advantage in the new numbers.</p>
+      <p><a href="../../ranking-400-1495-613/ranking.csv">Full rankings and rates CSV</a> · <a href="../../ranking-400-1495-613/mitades.csv">First- and second-half comparisons CSV</a> · <a href="https://github.com/mswiczar/whyNot/blob/main/investigacion/guimel/ranking-400-1495-613/INFORME.md" hreflang="es">Comparison report in Spanish</a></p>
+    </section>
 
     <section id="ranking-613" aria-labelledby="ranking-heading">
       <h2 id="ranking-heading">Four ranges, four leaders</h2>
